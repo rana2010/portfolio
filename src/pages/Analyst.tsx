@@ -121,7 +121,7 @@ export function Analyst() {
           {mode === "preview" ? (
             <div className="stage-preview stage-preview--live" role="tabpanel">
               <iframe
-                title="Tech Care CS AI Analyst"
+                title="CS AI Analyst prototype"
                 src={ANALYST_PREVIEW_SRC}
                 loading="lazy"
               />

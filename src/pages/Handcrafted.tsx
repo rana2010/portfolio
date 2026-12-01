@@ -2,22 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
 
-type Piece = { title: string; year?: string; image: string; alt: string; idea: string; tools: string[] };
+type Piece = { title: string; year?: string; image: string; alt: string; idea: string; concept?: string; tools: string[] };
 
 const pieces: Piece[] = [
   {
     title: "Queen Falling",
-    year: "2021",
+    year: "2019",
     image: "/images/hand/queen-falling.webp",
     alt: "An ink collage of a queen in profile, filled with small drawn icons",
-    idea: "An icon collage in ink and calligraphy pen, from the line “I’d rather watch my kingdom fall. I want it all or not at all.” Kingdom Fall, Claire Wyndham.",
+    idea: "An icon collage built around a verse from Kingdom Fall by Claire Wyndham. I traced each icon on butter paper, curated them, then drew the final piece in ink and calligraphy pen.",
+    concept: "Figure-ground and closure: hundreds of small icons read together as one profile. Hierarchy comes from scale, line weight and negative space, so the eye finds the face first and the details second.",
     tools: ["Paper", "Ink pen", "Tracing paper"],
   },
   {
-    title: "Color Wheel",
+    title: "3D Color Wheel",
+    year: "2019",
     image: "/images/hand/color-wheel.webp",
     alt: "A hand-cut paper color wheel arranged as a starburst",
-    idea: "Cut and arranged by hand. Each point is a step in the spectrum, from the dark outside toward a bright center.",
+    idea: "Can sharp-edged, hand-painted paper diamonds make a color wheel feel smooth and glow? Each point is a step in the spectrum, from dark edges toward a bright center, cut and layered by hand.",
+    concept: "Simultaneous contrast, after Albers’ Interaction of Color: a bright center against dark edges makes the middle seem to give off light. The overlapping spiral borrows from phyllotaxis, the way petals and seeds are arranged.",
     tools: ["Bristol paper", "Acrylic paint"],
   },
   {
@@ -100,9 +103,15 @@ export function Handcrafted() {
             <figcaption>
               <strong>
                 {piece.title}
-                {piece.year ? <span> · {piece.year}</span> : null}
+                {piece.year ? <span className="gallery-view__year">{piece.year}</span> : null}
               </strong>
               <span className="gallery-view__idea">{piece.idea}</span>
+              {piece.concept ? (
+                <span className="gallery-view__concept">
+                  <em>Concept</em>
+                  {piece.concept}
+                </span>
+              ) : null}
               <span className="gallery-view__tools">{piece.tools.join(" · ")}</span>
               <span className="gallery-view__count">
                 {open! + 1} / {pieces.length}

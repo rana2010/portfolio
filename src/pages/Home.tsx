@@ -45,7 +45,7 @@ export function Home() {
         <section className="home-about" id="about">
           <h2 className="home-about__label">About</h2>
           <div className="home-about__body">
-            <p className="home-about__big">Product Designer with 3+ years of experience across e-commerce and fintech.</p>
+            <p className="home-about__big">Product Designer with 3+ years of experience across e&#8209;commerce and fintech.</p>
             <p>
               I work end to end, across user research, product discovery, UX/UI design and coded prototypes, with a focus on
               behavioral design and AI-assisted products.

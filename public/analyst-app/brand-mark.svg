@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="AI Analyst">
+  <rect width="80" height="80" rx="20" fill="#FEEE00" />
+  <g fill="none" stroke="#23211d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 52 V38" />
+    <path d="M34 52 V28" />
+    <path d="M44 52 V34" />
+    <path d="M56 24 l2.2 6.6 L65 33 l-6.8 2.2L56 42 l-2.2-6.8L47 33 l6.8-2.4z" fill="#23211d" stroke="none" />
+  </g>
+</svg>
