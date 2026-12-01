@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Dots, Footer, Nav } from "../components/Chrome";
-import { AnalystPrototype } from "./AnalystPrototype";
 import { Laptop } from "../components/Laptop";
 
 const SNIPPET_PATH = "src/components/Step1Discovery.jsx";
 const SNIPPET_URL =
   "https://github.com/rana2010/AI-Analyst/blob/main/src/components/Step1Discovery.jsx";
+const ANALYST_PREVIEW_SRC = `${import.meta.env.BASE_URL}analyst-app/index.html`;
 
 const SNIPPET = `export default function Step1Discovery({ prompt, onPromptChange, onStart }) {
   return (
@@ -119,8 +119,12 @@ export function Analyst() {
           </div>
 
           {mode === "preview" ? (
-            <div className="stage-preview" role="tabpanel">
-              <AnalystPrototype />
+            <div className="stage-preview stage-preview--live" role="tabpanel">
+              <iframe
+                title="Tech Care CS AI Analyst"
+                src={ANALYST_PREVIEW_SRC}
+                loading="lazy"
+              />
             </div>
           ) : (
             <div className="stage-code" role="tabpanel">
