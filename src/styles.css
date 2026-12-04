@@ -3192,10 +3192,12 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky__ball[hidden] { display: none; }
 .poky__ball { touch-action: none; } /* lets people drag and throw it on touch screens */
 .poky__ball.is-held { cursor: grabbing; }
-/* when Poky is just playing, it is a plain ball; the AI core and waves show when it introduces itself and on hover */
+/* when Poky is just playing, it is a plain ball; the AI core and waves show only with a tip, on hover or while held */
 .poky-mark > i, .poky-mark > b { transition: opacity 360ms var(--ease-expo); }
-.poky__ball.is-quiet:not(:hover) .poky-mark > i,
-.poky__ball.is-quiet:not(:hover) .poky-mark > b { opacity: 0; }
+.poky__ball.is-quiet:not(:hover):not(.is-held):not(:active) .poky-mark > i,
+.poky__ball.is-quiet:not(:hover):not(.is-held):not(:active) .poky-mark > b { opacity: 0; }
+.poky__ball { position: relative; }
+.poky__ball .poky-mark { transform: rotate(var(--spin, 0deg)); } /* the ball turns as it rolls; the tip does not */
 .poky__ball.is-in { opacity: 1; }
 .poky__ball.is-landed { transform: none; }
 .poky__ball:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -3217,6 +3219,9 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 /* the tip sits beside the ball: a small soft pill */
 .poky__tip { position: absolute; right: 40px; bottom: 2px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); color: var(--ink); font-family: var(--font-sans); font-size: 12px; line-height: 18px; letter-spacing: 0.01em; white-space: nowrap; animation: poky-tip 420ms var(--ease-expo); }
 .poky__tip::after { content: ""; position: absolute; top: 50%; right: -3px; width: 7px; height: 7px; border-radius: 1px; background: inherit; transform: translateY(-50%) rotate(45deg); } /* tail toward the ball */
+.poky__tip { pointer-events: none; }
+.poky__ball[data-side="right"] .poky__tip { right: auto; left: 40px; }
+.poky__ball[data-side="right"] .poky__tip::after { right: auto; left: -3px; }
 @keyframes poky-tip { from { opacity: 0; transform: translateX(8px); } }
 @keyframes poky-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
 /* the chat: one soft card, no dividers */

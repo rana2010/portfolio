@@ -1,8 +1,8 @@
-import { place, positionOf, restOf, ripple, rollHome } from "./stage";
+import { place, positionOf, restOf, ripple } from "./stage";
 
 // One small physics world for Poky: gravity, the screen edges, the floor and the tops of the
 // pieces on screen (so a ball can land on them). It runs until Poky comes to rest on the floor,
-// waits a moment like a real ball would, then rolls home.
+// stays where it stopped.
 
 export type Platform = { left: number; right: number; top: number };
 
@@ -16,7 +16,7 @@ export function piecePlatforms(): Platform[] {
 export const GRAVITY = 2400; // px/s²
 const BOUNCE = 0.58; // how much speed a bounce keeps
 const ROLL_DRAG = 140; // px/s² slowing it down while it rolls on a surface
-const REST_PAUSE = 900; // ms it lies still before it rolls home
+const REST_PAUSE = 250; // ms of stillness that count as "at rest"
 
 export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platforms: Platform[], done: () => void) {
   const { size, r, y: floorY } = restOf(el);
@@ -28,7 +28,6 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
   let last = t0;
   let restSince = 0;
   let raf = 0;
-  let stopHome = () => {};
 
   const impact = (cx: number, cy: number, speed: number) => {
     if (speed > 220) ripple(cx, cy, Math.min(1.3, speed / 1600));
@@ -81,17 +80,17 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
     } else if (still) {
       restSince ||= now;
       if (now - restSince > REST_PAUSE) {
-        stopHome = rollHome(el, done);
+        done();
         return;
       }
     } else restSince = 0;
 
     if (now - t0 > 10000) {
-      stopHome = rollHome(el, done);
+      done();
       return;
     }
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
-  return () => (cancelAnimationFrame(raf), stopHome());
+  return () => cancelAnimationFrame(raf);
 }

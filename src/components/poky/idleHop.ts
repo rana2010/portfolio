@@ -2,7 +2,7 @@ import { GRAVITY, piecePlatforms, simulate } from "./physics";
 import { positionOf, restOf } from "./stage";
 
 // Bored after a while: Poky launches itself in a real ballistic arc onto the nearest piece,
-// bounces on its top edge, rolls off, drops to the floor, lies still a moment and rolls home.
+// bounces on its top edge, rolls off, drops to the floor, and stays there.
 export function idleHop(el: HTMLElement, done: () => void) {
   const { size, r } = restOf(el);
   const platforms = piecePlatforms();

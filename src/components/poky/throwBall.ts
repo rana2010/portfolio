@@ -2,7 +2,7 @@ import { piecePlatforms, simulate } from "./physics";
 import { place, positionOf } from "./stage";
 
 // Drag Poky and let go: it flies with real physics (see physics.ts), can land on the pieces,
-// and rolls home once it lies still. A plain click still opens the chat.
+// and stays where it comes to rest. A plain click still opens the chat.
 export function makeThrowable(
   el: HTMLElement,
   hooks: { canStart: () => boolean; onStart: () => void; onEnd: () => void },

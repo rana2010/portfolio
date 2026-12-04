@@ -3,7 +3,7 @@ import { idleHop } from "./idleHop";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
-import { reducedMotion } from "./stage";
+import { reducedMotion, settle } from "./stage";
 import { makeThrowable } from "./throwBall";
 
 const IDLE_MS = 10000;
@@ -47,6 +47,13 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     return () => window.clearTimeout(hide);
   }, [tip, open]);
 
+  // Poky stays where it lands; if the window changes size, it goes back to its corner
+  useEffect(() => {
+    const home = () => ball.current && !busy.current && settle(ball.current);
+    window.addEventListener("resize", home);
+    return () => window.removeEventListener("resize", home);
+  }, []);
+
   // drag and throw
   useEffect(() => {
     const el = ball.current;
@@ -89,19 +96,13 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     };
   }, [landed]);
 
-  const quiet = landed && !tip && !open;
   return (
     <div className="poky">
       {open ? <PokyChat onClose={() => (setOpen(false), ball.current?.focus())} /> : null}
-      {tip && !open ? (
-        <span className="poky__tip" role="status">
-          {TIPS[tip]}
-        </span>
-      ) : null}
       <button
         ref={ball}
         type="button"
-        className={["poky__ball", landed && "is-in is-landed", quiet && "is-quiet"].filter(Boolean).join(" ")}
+        className={["poky__ball", landed && "is-in is-landed", !tip && "is-quiet"].filter(Boolean).join(" ")}
         hidden={open}
         aria-label="Ask Poky"
         aria-expanded={open}
@@ -113,6 +114,11 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
         onMouseEnter={() => landed && !busy.current && !open && setTip("ask")}
       >
         <PokyMark />
+        {tip && !open ? (
+          <span className="poky__tip" role="status">
+            {TIPS[tip]}
+          </span>
+        ) : null}
       </button>
     </div>
   );
