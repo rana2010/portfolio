@@ -6,54 +6,66 @@ import { PokyMark } from "./PokyMark";
 import { reducedMotion, settle } from "./stage";
 import { makeThrowable } from "./throwBall";
 
-const IDLE_MS = 10000;
-const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!" };
+// Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
+//
+//   state     | what it is                                  | core (black ball + waves) | tip
+//   ----------|---------------------------------------------|---------------------------|-----------
+//   waiting   | before the entrance                         | hidden (not on screen)    | none
+//   entering  | dribbled in from the left                   | off                       | none
+//   resting   | still, on the floor or a piece              | ON with a tip or on hover | Ask / Drag
+//   moving    | dragged, thrown, flying, jumping            | off                       | none
+//   chatting  | chat open; the ball hides, mark in header   | ON (in the header)        | none
+//
+// Tips: "Ask Poky!" once after the entrance; "Drag Poky!" after 10s idle. Each shows 6s.
+// Idle (10s without input, once per quiet spell): jump onto a piece if a clean arc fits, then
+// "Drag Poky!"; otherwise "Drag Poky!" where it sits. A click opens the chat; a drag throws it.
 
-// Poky: Rana's AI chat, as a ball. About 2.5s after the page opens it is dribbled in from the left,
-// settles bottom-right and says "Ask Poky!". Its AI core shows only while the mouse rests on it,
-// never in motion. Drag and throw it; it stays where it lands. After 10s idle it jumps onto a piece
-// (when the arc fits on screen) and says "Drag Poky!". A click opens the chat.
+type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
+const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!" };
+type Tip = keyof typeof TIPS;
+const IDLE_MS = 10000;
+const TIP_MS = 6000;
+
 export function Poky({ delay = 2500 }: { delay?: number }) {
   const ball = useRef<HTMLButtonElement>(null);
-  const busy = useRef(true); // the entrance counts as busy
-  const openRef = useRef(false);
-  const [landed, setLanded] = useState(false);
-  const [tip, setTip] = useState<keyof typeof TIPS | null>(null);
-  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<State>("waiting");
+  const [tip, setTip] = useState<Tip | null>(null);
   const [hover, setHover] = useState(false);
-  openRef.current = open;
+  const now = useRef<State>("waiting");
+  now.current = state;
+
+  // every move goes through here: motion clears the tip and the hover, rest may bring a tip
+  const go = (next: State, nextTip: Tip | null = null) => {
+    now.current = next;
+    setState(next);
+    setTip(next === "resting" ? nextTip : null);
+    if (next !== "resting") setHover(false);
+  };
 
   // entrance
   useEffect(() => {
     let stop = () => {};
     const wait = window.setTimeout(() => {
       if (!ball.current) return;
-      stop = kickIn(
-        ball.current,
-        () => {
-          busy.current = false;
-          setLanded(true);
-          setTip("ask");
-        },
-        reducedMotion(),
-      );
+      go("entering");
+      stop = kickIn(ball.current, () => go("resting", "ask"), reducedMotion());
     }, delay);
     return () => (window.clearTimeout(wait), stop());
   }, [delay]);
 
   // a tip shows for a while, then hides
   useEffect(() => {
-    if (!tip || open) return;
-    const hide = window.setTimeout(() => setTip(null), 6000);
+    if (!tip) return;
+    const hide = window.setTimeout(() => setTip(null), TIP_MS);
     return () => window.clearTimeout(hide);
-  }, [tip, open]);
+  }, [tip]);
 
-  // hover comes from where the mouse really is: the browser does not report "left" when Poky
-  // moves or hides under a still cursor, so :hover and pointerleave can get stuck
+  // hover comes from where the mouse really is (the browser keeps a stale :hover when Poky
+  // moves or hides under a still cursor). Only a resting Poky can be hovered.
   useEffect(() => {
     const track = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const over = !!ball.current && ball.current.contains(e.target as Node) && !busy.current;
+      const over = now.current === "resting" && !!ball.current?.contains(e.target as Node);
       setHover((h) => (h === over ? h : over));
     };
     window.addEventListener("pointermove", track, { passive: true });
@@ -62,24 +74,25 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
 
   // Poky stays where it lands; if the window changes size, it goes back to its corner
   useEffect(() => {
-    const home = () => ball.current && !busy.current && settle(ball.current);
+    const home = () => ball.current && now.current === "resting" && settle(ball.current);
     window.addEventListener("resize", home);
     return () => window.removeEventListener("resize", home);
   }, []);
+
+  const landed = state !== "waiting" && state !== "entering";
 
   // drag and throw
   useEffect(() => {
     const el = ball.current;
     if (!el || !landed) return;
     return makeThrowable(el, {
-      canStart: () => !busy.current && !openRef.current,
-      onStart: () => ((busy.current = true), setTip(null), setHover(false)), // it flies out from under the cursor
-      onEnd: () => (busy.current = false),
+      canStart: () => now.current === "resting",
+      onStart: () => go("moving"),
+      onEnd: () => go("resting"),
     });
   }, [landed]);
 
-  // after 10s without input Poky jumps onto a piece (when there is room for a clean arc), lands,
-  // stays there and says "Drag Poky!"; otherwise it just says it where it sits. Once per quiet spell.
+  // idle
   useEffect(() => {
     if (!landed) return;
     let timer = 0;
@@ -90,16 +103,11 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       armed = true;
       timer = window.setTimeout(() => {
         const el = ball.current;
-        if (!el || !armed || busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
+        if (!el || !armed || now.current !== "resting" || document.hidden || document.querySelector(".gallery-view")) return;
         armed = false;
-        setTip(null);
-        setHover(false);
-        if (reducedMotion()) return setTip("drag");
-        busy.current = true;
-        stop = idleHop(el, () => {
-          busy.current = false;
-          setTip("drag"); // they have seen it move: tell them they can play with it
-        });
+        if (reducedMotion()) return go("resting", "drag");
+        go("moving");
+        stop = idleHop(el, () => go("resting", "drag"));
       }, IDLE_MS);
     };
     const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
@@ -112,25 +120,22 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     };
   }, [landed]);
 
+  const core = state === "resting" && (!!tip || hover);
   return (
     <div className="poky">
-      {open ? <PokyChat onClose={() => (setOpen(false), setHover(false), ball.current?.focus())} /> : null}
+      {state === "chatting" ? <PokyChat onClose={() => (go("resting"), ball.current?.focus())} /> : null}
       <button
         ref={ball}
         type="button"
-        className={["poky__ball", landed && "is-in is-landed", hover && "is-talking"].filter(Boolean).join(" ")}
-        hidden={open}
+        data-state={state}
+        className={["poky__ball", landed && "is-in is-landed", core && "is-talking"].filter(Boolean).join(" ")}
+        hidden={state === "chatting"}
         aria-label="Ask Poky"
-        aria-expanded={open}
-        onClick={() => {
-          if (busy.current) return;
-          setOpen((o) => !o);
-          setTip(null);
-          setHover(false);
-        }}
+        aria-expanded={state === "chatting"}
+        onClick={() => now.current === "resting" && go("chatting")}
       >
         <PokyMark />
-        {tip && !open ? (
+        {tip && state === "resting" ? (
           <span className="poky__tip" role="status">
             {TIPS[tip]}
           </span>

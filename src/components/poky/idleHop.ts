@@ -10,7 +10,11 @@ export function idleHop(el: HTMLElement, done: () => void) {
   const platforms = piecePlatforms();
   // only jump to a piece whose top edge leaves room above it for the whole arc to stay on screen
   const from = positionOf(el);
-  const target = platforms.filter((p) => p.top - size - LIFT >= 12).sort((a, b) => b.right - a.right)[0]; // nearest Poky's corner
+  // a real jump only: the piece's top must sit well above Poky (no little shuffle sideways)
+  // and leave room for the whole arc on screen
+  const target = platforms
+    .filter((p) => p.top - size - LIFT >= 12 && from.y - (p.top - size) >= 220)
+    .sort((a, b) => b.right - a.right)[0]; // nearest Poky's corner
   // no piece with room for a clean jump: stay put, Poky just shows its hint
   if (!target) {
     done();
