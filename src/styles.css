@@ -3192,9 +3192,9 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky__ball[hidden] { display: none; }
 .poky__ball { touch-action: none; } /* lets people drag and throw it on touch screens */
 .poky__ball.is-held { cursor: grabbing; }
-/* when Poky is just playing, it is a plain ball; the AI core and waves show only with a tip, on hover or while pressed */
+/* when Poky is just playing, it is a plain ball; the AI core and waves show only on hover or while pressed */
 .poky-mark > i, .poky-mark > b { transition: opacity 360ms var(--ease-expo); }
-.poky__ball:not(.is-talking) .poky-mark { --core: 0; } /* is-talking: a tip is showing, or it is hovered or pressed (set in Poky.tsx) */
+.poky__ball:not(.is-talking) .poky-mark { --core: 0; } /* is-talking: hovered or pressed (set in Poky.tsx); at rest it is a plain ball */
 .poky__ball { position: relative; }
 .poky__ball .poky-mark { transform: rotate(var(--spin, 0deg)); } /* the ball turns as it rolls; the tip does not */
 .poky__ball.is-in { opacity: 1; }

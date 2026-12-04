@@ -104,7 +104,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       <button
         ref={ball}
         type="button"
-        className={["poky__ball", landed && "is-in is-landed", (tip || hover || pressed) && "is-talking"].filter(Boolean).join(" ")}
+        className={["poky__ball", landed && "is-in is-landed", (hover || pressed) && "is-talking"].filter(Boolean).join(" ")}
         hidden={open}
         aria-label="Ask Poky"
         aria-expanded={open}
