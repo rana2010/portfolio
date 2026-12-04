@@ -23,6 +23,7 @@ const pieces: Piece[] = [
   },
   {
     title: "Deciphered Map",
+    year: "2019",
     image: "/images/hand/halftone.webp",
     alt: "A film sheet of a halftone portrait laid over a map",
     idea: "The film sheet deciphers the map.",
