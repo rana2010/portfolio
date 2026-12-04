@@ -3188,27 +3188,27 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 /* ---------- Poky: Rana's AI chat, as a ball (components/poky) ---------- */
 .poky { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
 .poky > * { pointer-events: auto; }
-.poky__ball { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; opacity: 0; transform: translateX(-200vw); }
+.poky__ball { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; opacity: 0; transform: translateX(-200vw); }
 .poky__ball[hidden] { display: none; }
 .poky__ball.is-in { opacity: 1; }
 .poky__ball.is-landed { transform: none; }
 .poky__ball:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 /* the mark: a ball with a smaller ball inside and soft waves around the inner one.
    Dark mode: white ball, black core. Light mode: black ball, light core (both follow --ink / --bg). */
-.poky-mark { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); box-shadow: 0 8px 22px rgba(10, 10, 10, 0.22); overflow: hidden; }
+.poky-mark { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); box-shadow: 0 10px 24px rgba(10, 10, 10, 0.22), 0 2px 6px rgba(10, 10, 10, 0.12); /* same size and shadow as the home ball */ overflow: hidden; }
 :root[data-theme="dark"] .poky-mark { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
 .poky-mark > * { grid-area: 1 / 1; border-radius: 50%; background: var(--bg); }
-.poky-mark b { width: 14px; height: 14px; }
-.poky-mark i { width: 24px; height: 24px; opacity: 0.22; animation: poky-breathe 2.4s ease-in-out infinite; }
-.poky-mark i:first-child { width: 34px; height: 34px; opacity: 0.1; animation-delay: 0.3s; }
+.poky-mark b { width: 10px; height: 10px; }
+.poky-mark i { width: 17px; height: 17px; opacity: 0.22; animation: poky-breathe 2.4s ease-in-out infinite; }
+.poky-mark i:first-child { width: 24px; height: 24px; opacity: 0.1; animation-delay: 0.3s; }
 .poky__ball:hover .poky-mark i { animation-duration: 1.2s; }
 .poky-mark.is-small { width: 20px; height: 20px; box-shadow: none; }
 .poky-mark.is-small b { width: 6px; height: 6px; }
 .poky-mark.is-small i { width: 11px; height: 11px; }
 .poky-mark.is-small i:first-child { width: 16px; height: 16px; }
 @keyframes poky-breathe { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.06); } }
-/* the tip sits beside the ball: quiet text, no box */
-.poky__tip { position: absolute; right: 58px; bottom: 14px; color: var(--ink-2); font-family: var(--font-sans); font-size: 12px; line-height: 20px; letter-spacing: 0.01em; white-space: nowrap; animation: poky-tip 420ms var(--ease-expo); }
+/* the tip sits beside the ball: a small soft pill */
+.poky__tip { position: absolute; right: 40px; bottom: 2px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); color: var(--ink); font-family: var(--font-sans); font-size: 12px; line-height: 18px; letter-spacing: 0.01em; white-space: nowrap; animation: poky-tip 420ms var(--ease-expo); }
 @keyframes poky-tip { from { opacity: 0; transform: translateX(8px); } }
 @keyframes poky-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
 /* the chat: one soft card, no dividers */
