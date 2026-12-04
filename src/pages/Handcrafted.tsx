@@ -99,7 +99,9 @@ export function Handcrafted() {
           role="dialog"
           aria-modal="true"
           aria-label={`${piece.title}. Click outside to close`}
-          onClick={() => show(null)}
+          onClick={() => {
+            if (!drag.current.swiped) show(null); // any click outside the pieces closes; a swipe does not
+          }}
           onPointerDown={(e) => {
             drag.current = { x: e.clientX, swiped: false };
           }}
@@ -119,7 +121,7 @@ export function Handcrafted() {
               <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </button>
-          <div className="gallery-view__stage" onClick={(e) => e.stopPropagation()}>
+          <div className="gallery-view__stage">
             {pieces.map((p, i) => {
               const slot = slots[i];
               return (
@@ -132,7 +134,8 @@ export function Handcrafted() {
                   aria-current={slot === 0 ? "true" : undefined}
                   aria-label={p.title}
                   tabIndex={slot === 0 ? 0 : -1}
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     if (drag.current.swiped) return;
                     jump(i);
                   }}
@@ -142,7 +145,7 @@ export function Handcrafted() {
               );
             })}
           </div>
-          <div className="gallery-view__caption" key={piece.title} onClick={(e) => e.stopPropagation()}>
+          <div className="gallery-view__caption" key={piece.title}>
             <strong>
               {piece.title}
               {piece.year ? <span> · {piece.year}</span> : null}
