@@ -8,8 +8,11 @@ export function idleHop(el: HTMLElement, done: () => void) {
   const platforms = piecePlatforms();
   const from = positionOf(el);
   const target = platforms.sort((a, b) => b.right - a.right)[0]; // the piece nearest Poky's corner
-  // no piece top on screen (scrolled down): a playful bounce up and along the floor instead
-  if (!target) return simulate(el, { vx: -420, vy: -1100 }, platforms, done);
+  // no piece top on screen (scrolled down): stay put, Poky just shows its hint
+  if (!target) {
+    done();
+    return () => {};
+  }
   // aim a bit right of the piece's middle so it rolls across the top and off the left side
   const tx = target.left + (target.right - target.left) * 0.62 - r;
   const ty = target.top - size;
