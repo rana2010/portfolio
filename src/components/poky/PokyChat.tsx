@@ -39,8 +39,9 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
     <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
         <span className="poky-chat__who">
-          <PokyMark small />
+          <PokyMark small busy={thinking} />
           <strong>Poky</strong>
+          <span className="poky-chat__status" aria-live="polite">{thinking ? "thinking…" : ""}</span>
         </span>
         <button type="button" aria-label="Close chat" onClick={onClose}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
