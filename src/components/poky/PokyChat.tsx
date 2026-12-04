@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { PokyMark } from "./PokyMark";
 import { askPoky, LINKEDIN, POKY_FALLBACK, POKY_HELLO, type PokyMessage } from "./reply";
+
+const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 // The small chat box that opens above Poky.
 export function PokyChat({ onClose }: { onClose: () => void }) {
-  const [messages, setMessages] = useState<PokyMessage[]>([{ from: "poky", text: POKY_HELLO }]);
+  const [messages, setMessages] = useState<PokyMessage[]>(() => [{ from: "poky", text: POKY_HELLO, at: Date.now() }]);
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const list = useRef<HTMLOListElement>(null);
@@ -23,20 +26,21 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     const text = draft.trim();
     if (!text || thinking) return;
-    const next: PokyMessage[] = [...messages, { from: "you", text }];
+    const next: PokyMessage[] = [...messages, { from: "you", text, at: Date.now() }];
     setMessages(next);
     setDraft("");
     setThinking(true);
     const reply = await askPoky(next);
     setThinking(false);
-    setMessages((m) => [...m, { from: "poky", text: reply }]);
+    setMessages((m) => [...m, { from: "poky", text: reply, at: Date.now() }]);
   };
 
   return (
-    <section className="poky-chat" role="dialog" aria-label="Chat with Poky, Rana's AI">
+    <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
-        <span>
-          <strong>Poky</strong> · Rana's AI
+        <span className="poky-chat__who">
+          <PokyMark small />
+          <strong>Poky</strong>
         </span>
         <button type="button" aria-label="Close chat" onClick={onClose}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -47,22 +51,27 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
       <ol className="poky-chat__list" ref={list} aria-live="polite">
         {messages.map((m, i) => (
           <li key={i} className={m.from === "you" ? "is-you" : undefined}>
-            {m.text}
-            {m.from === "poky" && m.text === POKY_FALLBACK ? (
-              <>
-                {" "}
-                <a href={LINKEDIN} target="_blank" rel="noreferrer">
-                  Open LinkedIn
-                </a>
-              </>
-            ) : null}
+            <p>
+              {m.text}
+              {m.from === "poky" && m.text === POKY_FALLBACK ? (
+                <>
+                  {" "}
+                  <a href={LINKEDIN} target="_blank" rel="noreferrer">
+                    Open LinkedIn
+                  </a>
+                </>
+              ) : null}
+            </p>
+            <time dateTime={new Date(m.at).toISOString()}>{time(m.at)}</time>
           </li>
         ))}
         {thinking ? (
           <li className="poky-chat__typing" aria-label="Poky is typing">
-            <i />
-            <i />
-            <i />
+            <p>
+              <i />
+              <i />
+              <i />
+            </p>
           </li>
         ) : null}
       </ol>

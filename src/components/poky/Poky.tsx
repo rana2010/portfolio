@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { kickIn } from "./kickIn";
+import { PokyMark } from "./PokyMark";
 import { PokyChat } from "./PokyChat";
 
 // Poky: Rana's AI, as a ball. About 2.5s after the page opens it is kicked in from the left,
@@ -40,16 +41,13 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
         ref={ball}
         type="button"
         className={landed ? "poky__ball is-in is-landed" : "poky__ball"}
-        aria-label={open ? "Close chat with Poky" : "Ask Poky, Rana's AI"}
+        hidden={open}
+        aria-label="Ask Poky"
         aria-expanded={open}
         onClick={() => (setOpen((o) => !o), setTip(false))}
         onMouseEnter={() => landed && !open && setTip(true)}
       >
-        <span className="poky__core" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <PokyMark />
       </button>
     </div>
   );
