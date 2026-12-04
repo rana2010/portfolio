@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
+import { Poky } from "../components/poky/Poky";
 
 type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[] };
 
@@ -23,11 +24,11 @@ const pieces: Piece[] = [
     tools: ["Bristol paper", "Acrylic paint"],
   },
   {
-    title: "Deciphered Map",
+    title: "Kemet",
     year: "2019",
     image: "/images/hand/halftone.webp",
     alt: "A film sheet of a halftone portrait laid over a map",
-    idea: "The film sheet deciphers the map.",
+    idea: "An encrypted map of Egypt, “the Black Land”; a film sheet decodes its Nile.",
     tools: ["Paper", "Ink pen", "Polka-dot film sheet"],
   },
 ];
@@ -167,6 +168,7 @@ export function Handcrafted() {
           </div>
         </div>
       ) : null}
+      <Poky />
       <Footer plain />
     </div>
   );
