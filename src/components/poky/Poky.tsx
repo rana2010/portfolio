@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { idleHop } from "./idleHop";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
@@ -11,8 +10,8 @@ const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!" };
 
 // Poky: Rana's AI chat, as a ball. About 2.5s after the page opens it is dribbled in from the left,
 // settles bottom-right and says "Ask Poky!". It shows its AI core while it introduces itself and on
-// hover; the rest of the time it is just a ball that plays: drag and throw it, or leave the page
-// alone for 10s and it bounces onto a piece, then says "Drag Poky!". A click opens the chat.
+// hover; the rest of the time it is just a ball that plays: drag and throw it. Leave the page alone
+// for 10s and it says "Drag Poky!". A click opens the chat.
 export function Poky({ delay = 2500 }: { delay?: number }) {
   const ball = useRef<HTMLButtonElement>(null);
   const busy = useRef(true); // the entrance counts as busy
@@ -79,26 +78,15 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     });
   }, [landed]);
 
-  // bored after a while without input: hop onto the pieces, once per quiet spell
+  // after 10s without input, Poky offers its hint where it sits (once per quiet spell)
   useEffect(() => {
-    if (!landed || reducedMotion()) return;
+    if (!landed) return;
     let timer = 0;
-    let stop = () => {};
-    let armed = true;
     const arm = () => {
       window.clearTimeout(timer);
-      armed = true;
       timer = window.setTimeout(() => {
-        const el = ball.current;
-        if (!el || !armed || busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
-        armed = false;
-        busy.current = true;
-        setTip(null);
-        setHover(false);
-        stop = idleHop(el, () => {
-          busy.current = false;
-          setTip("drag"); // now they have seen it move, tell them they can play with it
-        });
+        if (busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
+        setTip("drag");
       }, IDLE_MS);
     };
     const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
@@ -106,7 +94,6 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     arm();
     return () => {
       window.clearTimeout(timer);
-      stop();
       events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, [landed]);
