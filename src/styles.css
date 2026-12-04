@@ -2095,7 +2095,9 @@ body { font-family: var(--font-sans); }
   inset: 0;
   z-index: 60;
   padding: var(--space-4) 0;
-  background: transparent; /* the site background and dots show through */
+  background: transparent; /* the site background and dots show through, softly blurred */
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   animation: rk-fade 240ms var(--ease-expo);
 }
 @keyframes rk-fade { from { opacity: 0; } }
@@ -3127,7 +3129,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
   background: none;
   cursor: pointer;
   translate: -50% 0;
-  transform: translateX(calc(var(--slot) * var(--gv-step))) scale(0.9);
+  transform: translateX(calc(var(--slot) * var(--gv-step))) scale(0.68); /* smaller, as if further away */
   transition: transform 650ms var(--ease-expo), filter 650ms var(--ease-expo), opacity 650ms var(--ease-expo);
   filter: blur(4px);
   opacity: 0.5;
