@@ -3191,6 +3191,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky__ball { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; opacity: 0; transform: translateX(-200vw); }
 .poky__ball[hidden] { display: none; }
 .poky__ball { touch-action: none; } /* lets people drag and throw it on touch screens */
+.poky__ball::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; } /* a 50px touch target around the 30px ball */
 .poky__ball.is-held { cursor: grabbing; }
 /* when Poky is just playing, it is a plain ball; the AI core and waves show only on hover */
 .poky-mark > i, .poky-mark > b { transition: opacity 360ms var(--ease-expo); }

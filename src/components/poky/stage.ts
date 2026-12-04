@@ -23,6 +23,9 @@ export function place(el: HTMLElement, x: number, y: number, spin: number) {
   el.dataset.side = x < 170 ? "right" : "left"; // which side the tip sits on
 }
 
+// true when Poky is away from its corner (thrown, jumped or jolted somewhere)
+export const isAway = (el: HTMLElement) => where.has(el);
+
 export function positionOf(el: HTMLElement) {
   const rest = restOf(el);
   return where.get(el) ?? { x: rest.x, y: rest.y, spin: 0 };

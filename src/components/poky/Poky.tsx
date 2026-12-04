@@ -4,7 +4,7 @@ import { simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
-import { reducedMotion, settle } from "./stage";
+import { isAway, place, positionOf, reducedMotion, restOf } from "./stage";
 import { makeThrowable } from "./throwBall";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
@@ -20,7 +20,8 @@ import { makeThrowable } from "./throwBall";
 // Tips: "Ask Poky!" once after the entrance; "Drag Poky!" after 10s idle. Each shows 6s.
 // Idle (10s without input, once per quiet spell): jump onto a piece if a clean arc fits, then
 // "Drag Poky!"; otherwise "Drag Poky!" where it sits. A click opens the chat; a drag throws it.
-// Scrolling jolts it: a slow scroll a small hop, a fast flick a big one.
+// Scrolling jolts it straight up: a slow scroll a small hop, a fast flick a big one.
+// It never moves instantly: when it changes place it rolls, bounces or falls.
 // After any move, hover only counts once the mouse has left Poky and come back.
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
@@ -79,11 +80,24 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     return () => window.removeEventListener("pointermove", track);
   }, []);
 
-  // Poky stays where it lands; if the window changes size, it goes back to its corner
+  // the window changes size (on phones this happens while scrolling, as the address bar shows and
+  // hides): Poky never jumps. It keeps its place, stays inside the screen, and if the floor moved
+  // down under it, it simply falls to the new floor.
   useEffect(() => {
-    const home = () => ball.current && now.current === "resting" && settle(ball.current);
-    window.addEventListener("resize", home);
-    return () => window.removeEventListener("resize", home);
+    let stop = () => {};
+    const refit = () => {
+      const el = ball.current;
+      if (!el || now.current !== "resting" || !isAway(el)) return; // at home the CSS corner already follows
+      const at = positionOf(el);
+      const { size, y: floor } = restOf(el);
+      const x = Math.max(0, Math.min(window.innerWidth - size, at.x));
+      if (at.y >= floor - 1) return place(el, x, floor, at.spin);
+      place(el, x, at.y, at.spin);
+      go("moving");
+      stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
+    };
+    window.addEventListener("resize", refit);
+    return () => (window.removeEventListener("resize", refit), stop());
   }, []);
 
   const landed = state !== "waiting" && state !== "entering";
@@ -111,12 +125,14 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       lastY = window.scrollY;
       lastT = t;
       const el = ball.current;
-      if (!el || now.current !== "resting" || Math.abs(speed) < 250) return;
-      const push = Math.min(1, Math.abs(speed) / 4000); // 0 (gentle) → 1 (flick)
+      if (!el || now.current !== "resting" || Math.abs(speed) < 600) return; // ignore trackpad drift
+      const push = Math.min(1, (Math.abs(speed) - 600) / 3400); // 0 (gentle) → 1 (flick)
       go("moving");
-      // jolted up and off to a random side; floor only, since the pieces move while the page scrolls
-      const side = Math.random() < 0.5 ? -1 : 1;
-      stop = simulate(el, { vx: side * (60 + 520 * push), vy: -(260 + 1300 * push) }, [], () => go("resting"));
+      // always the same move: straight up, drifting a little toward the middle of the screen
+      // (never toward the nearest wall); floor only, since the pieces move while the page scrolls
+      const at = positionOf(el);
+      const toMiddle = at.x + restOf(el).r < window.innerWidth / 2 ? 1 : -1;
+      stop = simulate(el, { vx: toMiddle * 220 * push, vy: -(300 + 1100 * push) }, [], () => go("resting"));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => (window.removeEventListener("scroll", onScroll), stop());

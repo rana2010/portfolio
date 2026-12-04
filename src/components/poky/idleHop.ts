@@ -20,8 +20,8 @@ export function idleHop(el: HTMLElement, done: () => void) {
     done();
     return () => {};
   }
-  // aim a bit right of the piece's middle so it rolls across the top and off the left side
-  const tx = target.left + (target.right - target.left) * 0.62 - r;
+  // aim at the middle of the piece: it lands, bounces, rolls off and drops to the floor close by
+  const tx = target.left + (target.right - target.left) * 0.5 - r;
   const ty = target.top - size;
   const peak = ty - LIFT;
   const vy = -Math.sqrt(2 * GRAVITY * Math.max(40, from.y - peak));

@@ -15,7 +15,7 @@ export function piecePlatforms(): Platform[] {
 
 export const GRAVITY = 2400; // px/s²
 const BOUNCE = 0.58; // how much speed a bounce keeps
-const ROLL_DRAG = 140; // px/s² slowing it down while it rolls on a surface
+const ROLL_DRAG = 420; // px/s² slowing it down while it rolls: it settles soon after landing, no long slides
 const REST_PAUSE = 250; // ms of stillness that count as "at rest"
 
 export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platforms: Platform[], done: () => void) {
