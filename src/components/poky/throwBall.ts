@@ -1,8 +1,9 @@
 import { piecePlatforms, simulate } from "./physics";
-import { place, positionOf } from "./stage";
+import { place, positionOf, restOf } from "./stage";
 
 // Drag Poky and let go: it flies with real physics (see physics.ts), can land on the pieces,
-// and stays where it comes to rest. A plain click still opens the chat.
+// and stays where it comes to rest. While held it follows the pointer with a soft lag and never
+// leaves the screen. A plain click still opens the chat.
 export function makeThrowable(
   el: HTMLElement,
   hooks: { canStart: () => boolean; onStart: () => void; onEnd: () => void },
@@ -12,12 +13,31 @@ export function makeThrowable(
   let justThrown = false;
   let samples: { t: number; x: number; y: number }[] = [];
   let stop = () => {};
+  let target = { x: 0, y: 0 };
+  let follow = 0;
+
+  // keep the ball fully on screen while it is held
+  const clamp = (x: number, y: number) => {
+    const { size, y: floor } = restOf(el);
+    return { x: Math.max(0, Math.min(window.innerWidth - size, x)), y: Math.max(0, Math.min(floor, y)) };
+  };
+  // the ball trails the pointer a little, like something on a short elastic
+  const chase = () => {
+    const at = positionOf(el);
+    const x = at.x + (target.x - at.x) * 0.38;
+    const y = at.y + (target.y - at.y) * 0.38;
+    place(el, x, y, at.spin + (x - at.x) * 2);
+    samples.push({ t: performance.now(), x, y });
+    if (samples.length > 6) samples.shift();
+    follow = requestAnimationFrame(chase);
+  };
 
   const down = (e: PointerEvent) => {
     if (e.button !== 0 || !hooks.canStart()) return;
     const at = positionOf(el);
     start = { x: e.clientX, y: e.clientY, dx: e.clientX - at.x, dy: e.clientY - at.y, id: e.pointerId };
     samples = [];
+    target = { x: at.x, y: at.y };
   };
   const move = (e: PointerEvent) => {
     if (!start || e.pointerId !== start.id) return;
@@ -31,13 +51,10 @@ export function makeThrowable(
       }
       el.classList.add("is-held");
       hooks.onStart();
+      follow = requestAnimationFrame(chase);
     }
     if (!dragging) return;
-    const x = e.clientX - start.dx;
-    const y = e.clientY - start.dy;
-    place(el, x, y, positionOf(el).spin);
-    samples.push({ t: performance.now(), x, y });
-    if (samples.length > 6) samples.shift();
+    target = clamp(e.clientX - start.dx, e.clientY - start.dy);
   };
   const up = (e: PointerEvent) => {
     if (!start || e.pointerId !== start.id) return;
@@ -45,11 +62,12 @@ export function makeThrowable(
     if (!dragging) return;
     dragging = false;
     justThrown = true;
+    cancelAnimationFrame(follow);
     el.classList.remove("is-held");
     const a = samples[0];
     const b = samples[samples.length - 1];
     const dt = a && b && b.t > a.t ? (b.t - a.t) / 1000 : 0;
-    const cap = (v: number) => Math.max(-4200, Math.min(4200, v));
+    const cap = (v: number) => Math.max(-3000, Math.min(3000, v)); // lively, never wild
     const vx = dt ? cap((b.x - a.x) / dt) : 0;
     const vy = dt ? cap((b.y - a.y) / dt) : 0;
     stop = simulate(el, { vx, vy }, piecePlatforms(), hooks.onEnd);
@@ -69,6 +87,7 @@ export function makeThrowable(
   el.addEventListener("click", click, true);
   return () => {
     stop();
+    cancelAnimationFrame(follow);
     el.removeEventListener("pointerdown", down);
     el.removeEventListener("pointermove", move);
     el.removeEventListener("pointerup", up);
