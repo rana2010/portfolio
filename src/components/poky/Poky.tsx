@@ -49,6 +49,18 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     return () => window.clearTimeout(hide);
   }, [tip, open]);
 
+  // hover comes from where the mouse really is: the browser does not report "left" when Poky
+  // moves or hides under a still cursor, so :hover and pointerleave can get stuck
+  useEffect(() => {
+    const track = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const over = !!ball.current && ball.current.contains(e.target as Node) && !busy.current;
+      setHover((h) => (h === over ? h : over));
+    };
+    window.addEventListener("pointermove", track, { passive: true });
+    return () => window.removeEventListener("pointermove", track);
+  }, []);
+
   // Poky stays where it lands; if the window changes size, it goes back to its corner
   useEffect(() => {
     const home = () => ball.current && !busy.current && settle(ball.current);
@@ -101,7 +113,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
 
   return (
     <div className="poky">
-      {open ? <PokyChat onClose={() => (setOpen(false), ball.current?.focus())} /> : null}
+      {open ? <PokyChat onClose={() => (setOpen(false), setHover(false), ball.current?.focus())} /> : null}
       <button
         ref={ball}
         type="button"
@@ -113,16 +125,17 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
           if (busy.current) return;
           setOpen((o) => !o);
           setTip(null);
+          setHover(false);
         }}
         onPointerEnter={(e) => {
           if (e.pointerType !== "mouse" || !landed || busy.current || open) return;
-          setHover(true);
           setTip("ask");
         }}
-        onPointerLeave={() => setHover(false)}
         onPointerDown={() => {
           setPressed(true);
-          window.addEventListener("pointerup", () => setPressed(false), { once: true });
+          const release = () => setPressed(false);
+          window.addEventListener("pointerup", release, { once: true });
+          window.addEventListener("pointercancel", release, { once: true });
         }}
       >
         <PokyMark />
