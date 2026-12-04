@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
 
-type Piece = { title: string; year?: string; image: string; alt: string; idea: string; tools: string[] };
+type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[] };
 
 const pieces: Piece[] = [
   {
@@ -10,6 +10,7 @@ const pieces: Piece[] = [
     year: "2019",
     image: "/images/hand/queen-falling.webp",
     alt: "An ink collage of a queen in profile, filled with small drawn icons",
+    verse: "I'd rather watch my kingdom fall, I want it all or not at all",
     idea: "An icon collage built around a verse from Kingdom Fall by Claire Wyndham, drawn in ink and calligraphy pen.",
     tools: ["Paper", "Ink pen", "Tracing paper"],
   },
@@ -31,6 +32,13 @@ const pieces: Piece[] = [
   },
 ];
 
+function slotOf(index: number, active: number, count: number) {
+  let d = index - active;
+  const half = count / 2;
+  if (d > half) d -= count;
+  if (d < -half) d += count;
+  return d;
+}
 
 const Chevron = ({ left }: { left?: boolean }) => (
   <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -40,22 +48,24 @@ const Chevron = ({ left }: { left?: boolean }) => (
 
 export function Handcrafted() {
   const [open, setOpen] = useState<number | null>(null);
-  const [dir, setDir] = useState(0); // -1 came from the left, 1 from the right, 0 just opened
-  const swipe = useRef<number | null>(null);
-  const show = (i: number | null) => (setDir(0), setOpen(i));
-  const go = (step: number) => {
-    setDir(step);
-    setOpen((i) => (i === null ? i : (i + step + pieces.length) % pieces.length));
-  };
-  const jump = (to: number) => {
-    if (open === null || to === open) return;
-    setDir(to > open ? 1 : -1);
-    setOpen(to);
-  };
+  const drag = useRef({ x: 0, swiped: false });
+  const count = pieces.length;
+  const show = (i: number | null) => setOpen(i);
+  const go = (step: number) => setOpen((i) => (i === null ? i : (i + step + count) % count));
+  const jump = (to: number) => setOpen(to);
+  const piece = open === null ? null : pieces[open];
+  // a piece that wraps round (far left to far right) jumps instead of flying across the screen
+  const lastSlots = useRef<number[]>([]);
+  const slots = pieces.map((_, i) => (open === null ? 0 : slotOf(i, open, count)));
+  const wraps = slots.map((s, i) => lastSlots.current[i] !== undefined && Math.abs(s - lastSlots.current[i]) > 1);
+  useEffect(() => {
+    lastSlots.current = open === null ? [] : slots;
+  });
 
   useEffect(() => {
     document.title = "Handcrafted · Rana Ebrahim";
   }, []);
+
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -71,7 +81,6 @@ export function Handcrafted() {
     };
   }, [open]);
 
-  const piece = open === null ? null : pieces[open];
   return (
     <div className="page" id="top">
       <Dots />
@@ -90,48 +99,76 @@ export function Handcrafted() {
           ))}
         </ul>
       </main>
-      {piece ? (
+      {open !== null && piece ? (
         <div
           className="gallery-view"
           role="dialog"
           aria-modal="true"
           aria-label={`${piece.title}. Click outside to close`}
           onClick={() => show(null)}
-          onPointerDown={(e) => (swipe.current = e.clientX)}
+          onPointerDown={(e) => {
+            drag.current = { x: e.clientX, swiped: false };
+          }}
+          onPointerMove={(e) => {
+            if (Math.abs(e.clientX - drag.current.x) > 12) drag.current.swiped = true;
+          }}
           onPointerUp={(e) => {
-            const dx = swipe.current === null ? 0 : e.clientX - swipe.current;
-            swipe.current = null;
-            if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); // swipe left or right
+            const dx = e.clientX - drag.current.x;
+            if (drag.current.swiped && Math.abs(dx) > 50) {
+              e.stopPropagation();
+              go(dx < 0 ? 1 : -1);
+            }
           }}
         >
           <button className="gallery-view__nav is-prev" type="button" aria-label="Previous piece" onClick={(e) => (e.stopPropagation(), go(-1))}>
             <Chevron left />
           </button>
-          <figure key={piece.title} className={dir > 0 ? "is-from-right" : dir < 0 ? "is-from-left" : undefined} onClick={(e) => e.stopPropagation()}>
-            <img src={asset(piece.image)} alt={piece.alt} draggable={false} />
-            <figcaption>
-              <strong>
-                {piece.title}
-                {piece.year ? <span className="gallery-view__year">{piece.year}</span> : null}
-              </strong>
-              <span className="gallery-view__idea">{piece.idea}</span>
-              <span className="gallery-view__tools">{piece.tools.join(" · ")}</span>
-              <span className="gallery-view__dots">
-                {pieces.map((p, i) => (
-                  <button
-                    key={p.title}
-                    type="button"
-                    aria-label={`Show ${p.title}`}
-                    aria-current={i === open ? "true" : undefined}
-                    onClick={() => jump(i)}
-                  />
-                ))}
-              </span>
-            </figcaption>
-          </figure>
+          <div className="gallery-view__stage" onClick={(e) => e.stopPropagation()}>
+            {pieces.map((p, i) => {
+              const slot = slots[i];
+              return (
+                <button
+                  key={p.title}
+                  type="button"
+                  className="gallery-view__card"
+                  data-slot={slot}
+                  data-wrap={wraps[i] ? "" : undefined}
+                  aria-current={slot === 0 ? "true" : undefined}
+                  aria-label={p.title}
+                  tabIndex={slot === 0 ? 0 : -1}
+                  onClick={() => {
+                    if (drag.current.swiped) return;
+                    jump(i);
+                  }}
+                >
+                  <img src={asset(p.image)} alt={p.alt} draggable={false} />
+                </button>
+              );
+            })}
+          </div>
           <button className="gallery-view__nav is-next" type="button" aria-label="Next piece" onClick={(e) => (e.stopPropagation(), go(1))}>
             <Chevron />
           </button>
+          <div className="gallery-view__caption" key={piece.title} onClick={(e) => e.stopPropagation()}>
+            <strong>
+              {piece.title}
+              {piece.year ? <span> · {piece.year}</span> : null}
+            </strong>
+            {piece.verse ? <em>“{piece.verse}”</em> : null}
+            <p>{piece.idea}</p>
+            <small>{piece.tools.join(" · ")}</small>
+          </div>
+          <div className="gallery-view__dots" onClick={(e) => e.stopPropagation()}>
+            {pieces.map((p, i) => (
+              <button
+                key={p.title}
+                type="button"
+                aria-label={`Show ${p.title}`}
+                aria-current={i === open ? "true" : undefined}
+                onClick={() => jump(i)}
+              />
+            ))}
+          </div>
         </div>
       ) : null}
       <Footer plain />
