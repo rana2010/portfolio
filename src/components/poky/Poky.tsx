@@ -20,6 +20,8 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
   const [landed, setLanded] = useState(false);
   const [tip, setTip] = useState<keyof typeof TIPS | null>(null);
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [pressed, setPressed] = useState(false);
   openRef.current = open;
 
   // entrance
@@ -60,7 +62,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     if (!el || !landed) return;
     return makeThrowable(el, {
       canStart: () => !busy.current && !openRef.current,
-      onStart: () => ((busy.current = true), setTip(null)),
+      onStart: () => ((busy.current = true), setTip(null), setHover(false)), // it flies out from under the cursor
       onEnd: () => (busy.current = false),
     });
   }, [landed]);
@@ -80,6 +82,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
         armed = false;
         busy.current = true;
         setTip(null);
+        setHover(false);
         stop = idleHop(el, () => {
           busy.current = false;
           setTip("drag"); // now they have seen it move, tell them they can play with it
@@ -102,7 +105,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       <button
         ref={ball}
         type="button"
-        className={["poky__ball", landed && "is-in is-landed", !tip && "is-quiet"].filter(Boolean).join(" ")}
+        className={["poky__ball", landed && "is-in is-landed", (tip || hover || pressed) && "is-talking"].filter(Boolean).join(" ")}
         hidden={open}
         aria-label="Ask Poky"
         aria-expanded={open}
@@ -111,7 +114,16 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
           setOpen((o) => !o);
           setTip(null);
         }}
-        onMouseEnter={() => landed && !busy.current && !open && setTip("ask")}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "mouse" || !landed || busy.current || open) return;
+          setHover(true);
+          setTip("ask");
+        }}
+        onPointerLeave={() => setHover(false)}
+        onPointerDown={() => {
+          setPressed(true);
+          window.addEventListener("pointerup", () => setPressed(false), { once: true });
+        }}
       >
         <PokyMark />
         {tip && !open ? (

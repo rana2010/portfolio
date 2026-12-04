@@ -3192,10 +3192,9 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky__ball[hidden] { display: none; }
 .poky__ball { touch-action: none; } /* lets people drag and throw it on touch screens */
 .poky__ball.is-held { cursor: grabbing; }
-/* when Poky is just playing, it is a plain ball; the AI core and waves show only with a tip, on hover or while held */
+/* when Poky is just playing, it is a plain ball; the AI core and waves show only with a tip, on hover or while pressed */
 .poky-mark > i, .poky-mark > b { transition: opacity 360ms var(--ease-expo); }
-.poky__ball.is-quiet:not(:hover):not(.is-held):not(:active) .poky-mark > i,
-.poky__ball.is-quiet:not(:hover):not(.is-held):not(:active) .poky-mark > b { opacity: 0; }
+.poky__ball:not(.is-talking) .poky-mark { --core: 0; } /* is-talking: a tip is showing, or it is hovered or pressed (set in Poky.tsx) */
 .poky__ball { position: relative; }
 .poky__ball .poky-mark { transform: rotate(var(--spin, 0deg)); } /* the ball turns as it rolls; the tip does not */
 .poky__ball.is-in { opacity: 1; }
@@ -3206,9 +3205,10 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky-mark { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); box-shadow: 0 10px 24px rgba(10, 10, 10, 0.22), 0 2px 6px rgba(10, 10, 10, 0.12); /* same size and shadow as the home ball */ overflow: hidden; }
 :root[data-theme="dark"] .poky-mark { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
 .poky-mark > * { grid-area: 1 / 1; border-radius: 50%; background: var(--bg); }
-.poky-mark b { width: 10px; height: 10px; }
-.poky-mark i { width: 17px; height: 17px; opacity: 0.22; animation: poky-breathe 2.4s ease-in-out infinite; }
-.poky-mark i:first-child { width: 24px; height: 24px; opacity: 0.1; animation-delay: 0.3s; }
+.poky-mark { --core: 1; }
+.poky-mark b { width: 10px; height: 10px; opacity: var(--core); }
+.poky-mark i { width: 17px; height: 17px; opacity: calc(0.22 * var(--core)); animation: poky-breathe 2.4s ease-in-out infinite; }
+.poky-mark i:first-child { width: 24px; height: 24px; opacity: calc(0.1 * var(--core)); animation-delay: 0.3s; }
 .poky__ball:hover .poky-mark i,
 .poky-mark.is-busy i { animation-duration: 0.9s; }
 .poky-mark.is-small { width: 20px; height: 20px; box-shadow: none; }
