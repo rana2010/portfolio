@@ -18,9 +18,10 @@ import { makeThrowable } from "./throwBall";
 //   chatting  | chat open; the ball hides, mark in header   | ON (in the header)        | none
 //
 // Tips: "Ask Poky!" once after the entrance; "Drag Poky!" after 10s idle. Each shows 6s.
-// Idle (10s without input, once per quiet spell): jump onto a piece if a clean arc fits, then
-// "Drag Poky!"; otherwise "Drag Poky!" where it sits. A click opens the chat; a drag throws it.
-// Scrolling jolts it straight up: a slow scroll a small hop, a fast flick a big one.
+// Idle (10s without input, once per quiet spell): jump onto a piece if a clean arc fits and stay
+// on it, then "Drag Poky!"; otherwise "Drag Poky!" where it sits. A click opens the chat; a drag throws it.
+// Scrolling moves it vertically only: on the floor a hop (higher for a faster scroll); on a piece
+// it falls as the piece slides away. Thrown or jumping onto a piece, it stays up there.
 // It never moves instantly: when it changes place it rolls, bounces or falls.
 // After any move, hover only counts once the mouse has left Poky and come back.
 
@@ -113,7 +114,8 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     });
   }, [landed]);
 
-  // scrolling nudges Poky: a slow scroll makes it hop a little, a fast flick sends it flying
+  // scrolling moves Poky, always vertically: on the floor it hops straight up (higher for a faster
+  // scroll); on top of a piece, the piece slides away under it and it falls to the floor
   useEffect(() => {
     if (!landed || reducedMotion()) return;
     let lastY = window.scrollY;
@@ -125,14 +127,12 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       lastY = window.scrollY;
       lastT = t;
       const el = ball.current;
-      if (!el || now.current !== "resting" || Math.abs(speed) < 600) return; // ignore trackpad drift
-      const push = Math.min(1, (Math.abs(speed) - 600) / 3400); // 0 (gentle) → 1 (flick)
+      if (!el || now.current !== "resting" || Math.abs(speed) < 150) return; // a real scroll, not drift
+      const onPiece = positionOf(el).y < restOf(el).y - 1;
+      const push = Math.min(1, (Math.abs(speed) - 150) / 3000); // 0 (gentle) → 1 (flick)
       go("moving");
-      // always the same move: straight up, drifting a little toward the middle of the screen
-      // (never toward the nearest wall); floor only, since the pieces move while the page scrolls
-      const at = positionOf(el);
-      const toMiddle = at.x + restOf(el).r < window.innerWidth / 2 ? 1 : -1;
-      stop = simulate(el, { vx: toMiddle * 220 * push, vy: -(300 + 1100 * push) }, [], () => go("resting"));
+      // floor only while scrolling, since the pieces are moving
+      stop = simulate(el, { vx: 0, vy: onPiece ? 0 : -(180 + 1100 * push) }, [], () => go("resting"));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => (window.removeEventListener("scroll", onScroll), stop());

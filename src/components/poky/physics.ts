@@ -1,8 +1,8 @@
 import { place, positionOf, restOf, ripple } from "./stage";
 
 // One small physics world for Poky: gravity, the screen edges, the floor and the tops of the
-// pieces on screen (so a ball can land on them). It runs until Poky comes to rest on the floor,
-// stays where it stopped.
+// pieces on screen (so a ball can land on them). It runs until Poky comes to rest on the floor
+// or on a piece, and Poky stays where it stopped.
 
 export type Platform = { left: number; right: number; top: number };
 
@@ -69,15 +69,10 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
     spin += ((vx * dt) / r) * (180 / Math.PI);
     place(el, x, y, spin);
 
+    // at rest on the floor or on top of a piece: it stays there (a scroll later pulls the piece
+    // away from under it and it falls; see Poky.tsx)
     const still = rolling && Math.abs(vx) < 12;
-    if (still && surface?.platform) {
-      // came to rest on top of a piece: hop off the nearer side
-      const p = surface.platform;
-      const leftward = cx - p.left < p.right - cx;
-      vx = leftward ? -260 : 260;
-      vy = -520;
-      restSince = 0;
-    } else if (still) {
+    if (still) {
       restSince ||= now;
       if (now - restSince > REST_PAUSE) {
         done();

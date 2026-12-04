@@ -33,6 +33,7 @@ export function makeThrowable(
   };
 
   const down = (e: PointerEvent) => {
+    justThrown = false; // phones send no click after a drag, so the flag must not outlive it
     if (e.button !== 0 || !hooks.canStart()) return;
     const at = positionOf(el);
     start = { x: e.clientX, y: e.clientY, dx: e.clientX - at.x, dy: e.clientY - at.y, id: e.pointerId };
