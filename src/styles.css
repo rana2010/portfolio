@@ -3193,20 +3193,23 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky__ball.is-in { opacity: 1; }
 .poky__ball.is-landed { transform: none; }
 .poky__ball:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-/* the mark: a solid ball with two soft rings breathing around it */
-.poky-mark { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
-.poky-mark > * { grid-area: 1 / 1; border-radius: 50%; background: var(--ink); }
-.poky-mark b { width: 16px; height: 16px; box-shadow: 0 4px 12px rgba(10, 10, 10, 0.25); }
-.poky-mark i { width: 28px; height: 28px; opacity: 0.16; animation: poky-breathe 2.4s ease-in-out infinite; }
-.poky-mark i:first-child { width: 44px; height: 44px; opacity: 0.07; animation-delay: 0.3s; }
+/* the mark: a ball with a smaller ball inside and soft waves around the inner one.
+   Dark mode: white ball, black core. Light mode: black ball, light core (both follow --ink / --bg). */
+.poky-mark { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); box-shadow: 0 8px 22px rgba(10, 10, 10, 0.22); overflow: hidden; }
+:root[data-theme="dark"] .poky-mark { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
+.poky-mark > * { grid-area: 1 / 1; border-radius: 50%; background: var(--bg); }
+.poky-mark b { width: 14px; height: 14px; }
+.poky-mark i { width: 24px; height: 24px; opacity: 0.22; animation: poky-breathe 2.4s ease-in-out infinite; }
+.poky-mark i:first-child { width: 34px; height: 34px; opacity: 0.1; animation-delay: 0.3s; }
 .poky__ball:hover .poky-mark i { animation-duration: 1.2s; }
-.poky-mark.is-small { width: 20px; height: 20px; }
-.poky-mark.is-small b { width: 8px; height: 8px; box-shadow: none; }
-.poky-mark.is-small i { width: 14px; height: 14px; }
-.poky-mark.is-small i:first-child { width: 20px; height: 20px; }
-@keyframes poky-breathe { 0%, 100% { transform: scale(0.82); } 50% { transform: scale(1.08); } }
-.poky__tip { position: relative; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--bg); font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; animation: poky-pop 380ms var(--ease-expo); }
-.poky__tip::after { content: ""; position: absolute; right: 18px; bottom: -4px; width: 8px; height: 8px; background: inherit; transform: rotate(45deg); }
+.poky-mark.is-small { width: 20px; height: 20px; box-shadow: none; }
+.poky-mark.is-small b { width: 6px; height: 6px; }
+.poky-mark.is-small i { width: 11px; height: 11px; }
+.poky-mark.is-small i:first-child { width: 16px; height: 16px; }
+@keyframes poky-breathe { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.06); } }
+/* the tip sits beside the ball: quiet text, no box */
+.poky__tip { position: absolute; right: 58px; bottom: 14px; color: var(--ink-2); font-family: var(--font-sans); font-size: 12px; line-height: 20px; letter-spacing: 0.01em; white-space: nowrap; animation: poky-tip 420ms var(--ease-expo); }
+@keyframes poky-tip { from { opacity: 0; transform: translateX(8px); } }
 @keyframes poky-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
 /* the chat: one soft card, no dividers */
 .poky-chat { display: flex; flex-direction: column; width: min(340px, calc(100vw - 32px)); height: min(460px, calc(100svh - 48px)); border-radius: 20px; background: var(--bg); box-shadow: 0 24px 56px rgba(10, 10, 10, 0.16), 0 2px 8px rgba(10, 10, 10, 0.06); overflow: hidden; font-family: var(--font-sans); animation: poky-pop 320ms var(--ease-expo); transform-origin: bottom right; }
