@@ -1,34 +1,91 @@
 import { useEffect, useRef, useState } from "react";
+import { idleHop } from "./idleHop";
 import { kickIn } from "./kickIn";
-import { PokyMark } from "./PokyMark";
 import { PokyChat } from "./PokyChat";
+import { PokyMark } from "./PokyMark";
+import { reducedMotion } from "./stage";
+import { makeThrowable } from "./throwBall";
 
-// Poky: Rana's AI, as a ball. About 2.5s after the page opens it is kicked in from the left,
-// settles bottom-right and says "Ask Poky!". Clicking it opens a small chat box.
+const IDLE_MS = 20000;
+
+// Poky: Rana's AI chat, as a ball. About 2.5s after the page opens it is dribbled in from the left,
+// settles bottom-right and says "Ask Poky!". It shows its AI core while it introduces itself and on
+// hover; the rest of the time it is just a ball that plays: drag and throw it, or leave the page
+// alone and it hops onto the pieces. A click opens the chat.
 export function Poky({ delay = 2500 }: { delay?: number }) {
   const ball = useRef<HTMLButtonElement>(null);
+  const busy = useRef(true); // the entrance counts as busy
+  const openRef = useRef(false);
   const [landed, setLanded] = useState(false);
   const [tip, setTip] = useState(false);
   const [open, setOpen] = useState(false);
+  openRef.current = open;
 
+  // entrance
   useEffect(() => {
     let stop = () => {};
     const wait = window.setTimeout(() => {
       if (!ball.current) return;
-      stop = kickIn(ball.current, () => {
-        setLanded(true);
-        setTip(true);
-      });
+      stop = kickIn(
+        ball.current,
+        () => {
+          busy.current = false;
+          setLanded(true);
+          setTip(true);
+        },
+        reducedMotion(),
+      );
     }, delay);
     return () => (window.clearTimeout(wait), stop());
   }, [delay]);
 
+  // the tip (and the AI core) shows for a while, then Poky is just a ball again
   useEffect(() => {
     if (!tip || open) return;
     const hide = window.setTimeout(() => setTip(false), 6000);
     return () => window.clearTimeout(hide);
   }, [tip, open]);
 
+  // drag and throw
+  useEffect(() => {
+    const el = ball.current;
+    if (!el || !landed) return;
+    return makeThrowable(el, {
+      canStart: () => !busy.current && !openRef.current,
+      onStart: () => ((busy.current = true), setTip(false)),
+      onEnd: () => (busy.current = false),
+    });
+  }, [landed]);
+
+  // bored after a while without input: hop onto the pieces, once per quiet spell
+  useEffect(() => {
+    if (!landed || reducedMotion()) return;
+    let timer = 0;
+    let stop = () => {};
+    let armed = true;
+    const arm = () => {
+      window.clearTimeout(timer);
+      armed = true;
+      timer = window.setTimeout(() => {
+        const el = ball.current;
+        if (!el || !armed || busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
+        armed = false;
+        busy.current = true;
+        setTip(false);
+        stop = idleHop(el, () => (busy.current = false));
+      }, IDLE_MS);
+    };
+    const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, arm, { passive: true }));
+    arm();
+    return () => {
+      window.clearTimeout(timer);
+      stop();
+      events.forEach((e) => window.removeEventListener(e, arm));
+    };
+  }, [landed]);
+
+  const quiet = landed && !tip && !open;
   return (
     <div className="poky">
       {open ? <PokyChat onClose={() => (setOpen(false), ball.current?.focus())} /> : null}
@@ -40,12 +97,16 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       <button
         ref={ball}
         type="button"
-        className={landed ? "poky__ball is-in is-landed" : "poky__ball"}
+        className={["poky__ball", landed && "is-in is-landed", quiet && "is-quiet"].filter(Boolean).join(" ")}
         hidden={open}
         aria-label="Ask Poky"
         aria-expanded={open}
-        onClick={() => (setOpen((o) => !o), setTip(false))}
-        onMouseEnter={() => landed && !open && setTip(true)}
+        onClick={() => {
+          if (busy.current) return;
+          setOpen((o) => !o);
+          setTip(false);
+        }}
+        onMouseEnter={() => landed && !busy.current && !open && setTip(true)}
       >
         <PokyMark />
       </button>
