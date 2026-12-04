@@ -6,18 +6,19 @@ import { PokyMark } from "./PokyMark";
 import { reducedMotion } from "./stage";
 import { makeThrowable } from "./throwBall";
 
-const IDLE_MS = 20000;
+const IDLE_MS = 10000;
+const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!" };
 
 // Poky: Rana's AI chat, as a ball. About 2.5s after the page opens it is dribbled in from the left,
 // settles bottom-right and says "Ask Poky!". It shows its AI core while it introduces itself and on
 // hover; the rest of the time it is just a ball that plays: drag and throw it, or leave the page
-// alone and it hops onto the pieces. A click opens the chat.
+// alone for 10s and it bounces onto a piece, then says "Drag Poky!". A click opens the chat.
 export function Poky({ delay = 2500 }: { delay?: number }) {
   const ball = useRef<HTMLButtonElement>(null);
   const busy = useRef(true); // the entrance counts as busy
   const openRef = useRef(false);
   const [landed, setLanded] = useState(false);
-  const [tip, setTip] = useState(false);
+  const [tip, setTip] = useState<keyof typeof TIPS | null>(null);
   const [open, setOpen] = useState(false);
   openRef.current = open;
 
@@ -31,7 +32,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
         () => {
           busy.current = false;
           setLanded(true);
-          setTip(true);
+          setTip("ask");
         },
         reducedMotion(),
       );
@@ -42,7 +43,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
   // the tip (and the AI core) shows for a while, then Poky is just a ball again
   useEffect(() => {
     if (!tip || open) return;
-    const hide = window.setTimeout(() => setTip(false), 6000);
+    const hide = window.setTimeout(() => setTip(null), 6000);
     return () => window.clearTimeout(hide);
   }, [tip, open]);
 
@@ -52,7 +53,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     if (!el || !landed) return;
     return makeThrowable(el, {
       canStart: () => !busy.current && !openRef.current,
-      onStart: () => ((busy.current = true), setTip(false)),
+      onStart: () => ((busy.current = true), setTip(null)),
       onEnd: () => (busy.current = false),
     });
   }, [landed]);
@@ -71,8 +72,11 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
         if (!el || !armed || busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
         armed = false;
         busy.current = true;
-        setTip(false);
-        stop = idleHop(el, () => (busy.current = false));
+        setTip(null);
+        stop = idleHop(el, () => {
+          busy.current = false;
+          setTip("drag"); // now they have seen it move, tell them they can play with it
+        });
       }, IDLE_MS);
     };
     const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
@@ -91,7 +95,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       {open ? <PokyChat onClose={() => (setOpen(false), ball.current?.focus())} /> : null}
       {tip && !open ? (
         <span className="poky__tip" role="status">
-          Ask Poky!
+          {TIPS[tip]}
         </span>
       ) : null}
       <button
@@ -104,9 +108,9 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
         onClick={() => {
           if (busy.current) return;
           setOpen((o) => !o);
-          setTip(false);
+          setTip(null);
         }}
-        onMouseEnter={() => landed && !busy.current && !open && setTip(true)}
+        onMouseEnter={() => landed && !busy.current && !open && setTip("ask")}
       >
         <PokyMark />
       </button>

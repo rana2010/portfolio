@@ -1,7 +1,8 @@
-import { place, positionOf, restOf, ripple, rollHome } from "./stage";
+import { piecePlatforms, simulate } from "./physics";
+import { place, positionOf } from "./stage";
 
-// Drag Poky and let go: it flies with gravity, bounces off the screen edges (a ripple on every
-// real hit), loses speed on the floor and rolls home. A plain click still opens the chat.
+// Drag Poky and let go: it flies with real physics (see physics.ts), can land on the pieces,
+// and rolls home once it lies still. A plain click still opens the chat.
 export function makeThrowable(
   el: HTMLElement,
   hooks: { canStart: () => boolean; onStart: () => void; onEnd: () => void },
@@ -51,7 +52,7 @@ export function makeThrowable(
     const cap = (v: number) => Math.max(-4200, Math.min(4200, v));
     const vx = dt ? cap((b.x - a.x) / dt) : 0;
     const vy = dt ? cap((b.y - a.y) / dt) : 0;
-    stop = fly(el, vx, vy, hooks.onEnd);
+    stop = simulate(el, { vx, vy }, piecePlatforms(), hooks.onEnd);
   };
   // a drag must not also open the chat
   const click = (e: MouseEvent) => {
@@ -74,49 +75,4 @@ export function makeThrowable(
     el.removeEventListener("pointercancel", up);
     el.removeEventListener("click", click, true);
   };
-}
-
-function fly(el: HTMLElement, vx0: number, vy0: number, done: () => void) {
-  const { size, r, y: floor } = restOf(el);
-  const right = window.innerWidth - size;
-  const G = 2400; // px/s²
-  const BOUNCE = 0.62;
-  let { x, y, spin } = positionOf(el);
-  let vx = vx0;
-  let vy = vy0;
-  let last = performance.now();
-  const t0 = last;
-  let raf = 0;
-  let stopHome = () => {};
-
-  const hit = (cx: number, cy: number, speed: number) => {
-    if (speed > 260) ripple(cx, cy, Math.min(1.3, speed / 1600));
-  };
-
-  const frame = (now: number) => {
-    const dt = Math.min(0.032, (now - last) / 1000);
-    last = now;
-    vy += G * dt;
-    x += vx * dt;
-    y += vy * dt;
-    if (x < 0) (hit(0, y + r, Math.abs(vx)), (x = 0), (vx = -vx * BOUNCE));
-    if (x > right) (hit(window.innerWidth, y + r, Math.abs(vx)), (x = right), (vx = -vx * BOUNCE));
-    if (y < 0) (hit(x + r, 0, Math.abs(vy)), (y = 0), (vy = -vy * BOUNCE));
-    if (y > floor) {
-      hit(x + r, floor + size, Math.abs(vy));
-      y = floor;
-      vy = -vy * BOUNCE;
-      vx *= 0.82; // the floor takes some speed
-    }
-    spin += ((vx * dt) / r) * (180 / Math.PI);
-    place(el, x, y, spin);
-    const resting = y >= floor - 0.5 && Math.abs(vy) < 90 && Math.abs(vx) < 60;
-    if (resting || now - t0 > 6000) {
-      stopHome = rollHome(el, done);
-      return;
-    }
-    raf = requestAnimationFrame(frame);
-  };
-  raf = requestAnimationFrame(frame);
-  return () => (cancelAnimationFrame(raf), stopHome());
 }

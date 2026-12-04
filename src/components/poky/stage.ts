@@ -37,7 +37,7 @@ export function rollHome(el: HTMLElement, done: () => void) {
   const rest = restOf(el);
   const from = positionOf(el);
   const dist = Math.hypot(rest.x - from.x, rest.y - from.y);
-  const duration = Math.min(1400, 350 + dist * 0.7);
+  const duration = Math.min(2600, 700 + dist * 1.3); // an unhurried roll home
   const t0 = performance.now();
   let raf = 0;
   const frame = (now: number) => {
