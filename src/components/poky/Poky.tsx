@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { idleHop } from "./idleHop";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
@@ -78,15 +79,28 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     });
   }, [landed]);
 
-  // after 10s without input, Poky offers its hint where it sits (once per quiet spell)
+  // after 10s without input Poky jumps onto a piece (when there is room for a clean arc), lands,
+  // stays there and says "Drag Poky!"; otherwise it just says it where it sits. Once per quiet spell.
   useEffect(() => {
     if (!landed) return;
     let timer = 0;
+    let stop = () => {};
+    let armed = true;
     const arm = () => {
       window.clearTimeout(timer);
+      armed = true;
       timer = window.setTimeout(() => {
-        if (busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
-        setTip("drag");
+        const el = ball.current;
+        if (!el || !armed || busy.current || openRef.current || document.hidden || document.querySelector(".gallery-view")) return;
+        armed = false;
+        setTip(null);
+        setHover(false);
+        if (reducedMotion()) return setTip("drag");
+        busy.current = true;
+        stop = idleHop(el, () => {
+          busy.current = false;
+          setTip("drag"); // they have seen it move: tell them they can play with it
+        });
       }, IDLE_MS);
     };
     const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
@@ -94,6 +108,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     arm();
     return () => {
       window.clearTimeout(timer);
+      stop();
       events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, [landed]);
