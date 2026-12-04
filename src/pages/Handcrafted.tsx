@@ -40,12 +40,6 @@ function slotOf(index: number, active: number, count: number) {
   return d;
 }
 
-const Chevron = ({ left }: { left?: boolean }) => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d={left ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 export function Handcrafted() {
   const [open, setOpen] = useState<number | null>(null);
   const drag = useRef({ x: 0, swiped: false });
@@ -82,7 +76,7 @@ export function Handcrafted() {
   }, [open]);
 
   return (
-    <div className="page" id="top">
+    <div className={open === null ? "page" : "page is-viewing"} id="top">
       <Dots />
       <Nav />
       <main className="craft">
@@ -120,9 +114,6 @@ export function Handcrafted() {
             }
           }}
         >
-          <button className="gallery-view__nav is-prev" type="button" aria-label="Previous piece" onClick={(e) => (e.stopPropagation(), go(-1))}>
-            <Chevron left />
-          </button>
           <div className="gallery-view__stage" onClick={(e) => e.stopPropagation()}>
             {pieces.map((p, i) => {
               const slot = slots[i];
@@ -146,9 +137,6 @@ export function Handcrafted() {
               );
             })}
           </div>
-          <button className="gallery-view__nav is-next" type="button" aria-label="Next piece" onClick={(e) => (e.stopPropagation(), go(1))}>
-            <Chevron />
-          </button>
           <div className="gallery-view__caption" key={piece.title} onClick={(e) => e.stopPropagation()}>
             <strong>
               {piece.title}
