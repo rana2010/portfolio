@@ -10,9 +10,9 @@ const IDLE_MS = 10000;
 const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!" };
 
 // Poky: Rana's AI chat, as a ball. About 2.5s after the page opens it is dribbled in from the left,
-// settles bottom-right and says "Ask Poky!". It shows its AI core while it introduces itself and on
-// hover; the rest of the time it is just a ball that plays: drag and throw it. Leave the page alone
-// for 10s and it says "Drag Poky!". A click opens the chat.
+// settles bottom-right and says "Ask Poky!". Its AI core shows only while the mouse rests on it,
+// never in motion. Drag and throw it; it stays where it lands. After 10s idle it jumps onto a piece
+// (when the arc fits on screen) and says "Drag Poky!". A click opens the chat.
 export function Poky({ delay = 2500 }: { delay?: number }) {
   const ball = useRef<HTMLButtonElement>(null);
   const busy = useRef(true); // the entrance counts as busy
@@ -21,7 +21,6 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
   const [tip, setTip] = useState<keyof typeof TIPS | null>(null);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
-  const [pressed, setPressed] = useState(false);
   openRef.current = open;
 
   // entrance
@@ -42,7 +41,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
     return () => (window.clearTimeout(wait), stop());
   }, [delay]);
 
-  // the tip (and the AI core) shows for a while, then Poky is just a ball again
+  // a tip shows for a while, then hides
   useEffect(() => {
     if (!tip || open) return;
     const hide = window.setTimeout(() => setTip(null), 6000);
@@ -119,7 +118,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
       <button
         ref={ball}
         type="button"
-        className={["poky__ball", landed && "is-in is-landed", (hover || pressed) && "is-talking"].filter(Boolean).join(" ")}
+        className={["poky__ball", landed && "is-in is-landed", hover && "is-talking"].filter(Boolean).join(" ")}
         hidden={open}
         aria-label="Ask Poky"
         aria-expanded={open}
@@ -128,16 +127,6 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
           setOpen((o) => !o);
           setTip(null);
           setHover(false);
-        }}
-        onPointerEnter={(e) => {
-          if (e.pointerType !== "mouse" || !landed || busy.current || open) return;
-          setTip("ask");
-        }}
-        onPointerDown={() => {
-          setPressed(true);
-          const release = () => setPressed(false);
-          window.addEventListener("pointerup", release, { once: true });
-          window.addEventListener("pointercancel", release, { once: true });
         }}
       >
         <PokyMark />
