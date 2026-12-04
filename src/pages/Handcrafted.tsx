@@ -11,7 +11,7 @@ const pieces: Piece[] = [
     image: "/images/hand/queen-falling.webp",
     alt: "An ink collage of a queen in profile, filled with small drawn icons",
     verse: "I'd rather watch my kingdom fall, I want it all or not at all",
-    idea: "An icon collage built around a verse from Kingdom Fall by Claire Wyndham, drawn in ink and calligraphy pen.",
+    idea: "An icon collage inspired by a line from Kingdom Fall by Claire Wyndham.",
     tools: ["Paper", "Ink pen", "Tracing paper"],
   },
   {
@@ -114,6 +114,11 @@ export function Handcrafted() {
             }
           }}
         >
+          <button className="gallery-view__close" type="button" aria-label="Close" onClick={(e) => (e.stopPropagation(), show(null))}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
           <div className="gallery-view__stage" onClick={(e) => e.stopPropagation()}>
             {pieces.map((p, i) => {
               const slot = slots[i];

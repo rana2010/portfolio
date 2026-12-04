@@ -3160,10 +3160,18 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .gallery-view__dots button::after { content: ""; width: 6px; height: 6px; border: 1px solid var(--ink-3); border-radius: 50%; transition: background-color 200ms, border-color 200ms; }
 .gallery-view__dots button[aria-current]::after { border-color: var(--ink); background: var(--ink); }
 .gallery-view__dots button:hover::after { border-color: var(--ink); }
+.gallery-view__card:not([data-slot="0"]):hover { filter: blur(2px); opacity: 0.75; } /* hints that a side piece can be clicked */
+:root[data-theme="light"] .gallery-view__card[data-slot="0"] img { box-shadow: 0 12px 32px rgba(10, 10, 10, 0.08); }
+.gallery-view__close { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 6; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; transition: color 200ms; }
+.gallery-view__close svg { width: 14px; height: 14px; }
+.gallery-view__close:hover { color: var(--ink); }
+.gallery-view__close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .page.is-viewing > :not(.dots):not(.gallery-view) { visibility: hidden; } /* only the viewer and the dot background while a piece is open */
 @media (max-width: 640px) {
   .gallery-view { --gv-h: min(calc(100svh - 300px), 80vw); --gv-step: 56vw; }
   .gallery-view__card img { max-width: 64vw; }
+  .gallery-view__dots button { width: 28px; height: 28px; } /* easier to tap */
+  .gallery-view__close { top: var(--space-2); right: var(--space-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-view__card { transition: none; }
