@@ -3112,13 +3112,20 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 /* Handcrafted: titles under the pieces; the viewer is a carousel with tools */
 .gallery__title { display: block; margin-top: var(--space-2); text-align: center; color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 500; }
 .gallery-view figure { animation: rk-fade 300ms var(--ease-expo); }
+.gallery-view figure.is-from-right { animation: gv-slide-in 320ms var(--ease-expo); --gv-from: 48px; }
+.gallery-view figure.is-from-left { animation: gv-slide-in 320ms var(--ease-expo); --gv-from: -48px; }
+@keyframes gv-slide-in { from { opacity: 0; transform: translateX(var(--gv-from)); } }
 .gallery-view figcaption { display: grid; justify-items: center; gap: 4px; max-width: 560px; margin-top: var(--space-2); }
 .gallery-view figcaption strong { font-size: 15px; line-height: 22px; }
 .gallery-view figcaption strong span { color: #8d8a86; font-weight: 400; }
 .gallery-view__year::before { content: " · "; }
 .gallery-view__idea { color: #b9b6b2; }
 .gallery-view__tools { color: #8d8a86; font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
-.gallery-view__count { color: #8d8a86; font-size: 11px; line-height: 16px; letter-spacing: 0.1em; }
+.gallery-view__dots { display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.gallery-view__dots button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
+.gallery-view__dots button::after { content: ""; width: 6px; height: 6px; border: 1px solid #8d8a86; border-radius: 50%; transition: background-color 200ms, border-color 200ms; }
+.gallery-view__dots button[aria-current]::after { border-color: #f5f0eb; background: #f5f0eb; }
+.gallery-view__dots button:hover::after { border-color: #f5f0eb; }
 .gallery-view__nav { position: absolute; top: 50%; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #8d8a86; cursor: pointer; transform: translateY(-50%); transition: color 200ms; }
 .gallery-view__nav svg { width: 18px; height: 18px; }
 .gallery-view__nav.is-prev { left: var(--space-3); }

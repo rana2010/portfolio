@@ -40,8 +40,18 @@ const Chevron = ({ left }: { left?: boolean }) => (
 
 export function Handcrafted() {
   const [open, setOpen] = useState<number | null>(null);
+  const [dir, setDir] = useState(0); // -1 came from the left, 1 from the right, 0 just opened
   const swipe = useRef<number | null>(null);
-  const go = (step: number) => setOpen((i) => (i === null ? i : (i + step + pieces.length) % pieces.length));
+  const show = (i: number | null) => (setDir(0), setOpen(i));
+  const go = (step: number) => {
+    setDir(step);
+    setOpen((i) => (i === null ? i : (i + step + pieces.length) % pieces.length));
+  };
+  const jump = (to: number) => {
+    if (open === null || to === open) return;
+    setDir(to > open ? 1 : -1);
+    setOpen(to);
+  };
 
   useEffect(() => {
     document.title = "Handcrafted · Rana Ebrahim";
@@ -49,7 +59,7 @@ export function Handcrafted() {
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
+      if (e.key === "Escape") show(null);
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
@@ -70,7 +80,7 @@ export function Handcrafted() {
         <ul className="gallery">
           {pieces.map((p, i) => (
             <li key={p.title}>
-              <button type="button" className="gallery__item" onClick={() => setOpen(i)}>
+              <button type="button" className="gallery__item" onClick={() => show(i)}>
                 <span className="gallery__frame">
                   <img src={asset(p.image)} alt={p.alt} loading="lazy" />
                 </span>
@@ -86,7 +96,7 @@ export function Handcrafted() {
           role="dialog"
           aria-modal="true"
           aria-label={`${piece.title}. Click outside to close`}
-          onClick={() => setOpen(null)}
+          onClick={() => show(null)}
           onPointerDown={(e) => (swipe.current = e.clientX)}
           onPointerUp={(e) => {
             const dx = swipe.current === null ? 0 : e.clientX - swipe.current;
@@ -97,7 +107,7 @@ export function Handcrafted() {
           <button className="gallery-view__nav is-prev" type="button" aria-label="Previous piece" onClick={(e) => (e.stopPropagation(), go(-1))}>
             <Chevron left />
           </button>
-          <figure key={piece.title} onClick={(e) => e.stopPropagation()}>
+          <figure key={piece.title} className={dir > 0 ? "is-from-right" : dir < 0 ? "is-from-left" : undefined} onClick={(e) => e.stopPropagation()}>
             <img src={asset(piece.image)} alt={piece.alt} draggable={false} />
             <figcaption>
               <strong>
@@ -106,8 +116,16 @@ export function Handcrafted() {
               </strong>
               <span className="gallery-view__idea">{piece.idea}</span>
               <span className="gallery-view__tools">{piece.tools.join(" · ")}</span>
-              <span className="gallery-view__count">
-                {open! + 1} / {pieces.length}
+              <span className="gallery-view__dots">
+                {pieces.map((p, i) => (
+                  <button
+                    key={p.title}
+                    type="button"
+                    aria-label={`Show ${p.title}`}
+                    aria-current={i === open ? "true" : undefined}
+                    onClick={() => jump(i)}
+                  />
+                ))}
               </span>
             </figcaption>
           </figure>
