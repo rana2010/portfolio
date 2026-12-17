@@ -36,7 +36,7 @@ export const TOPICS: Topic[] = [
     id: "decisions",
     words: [/\bdecisions?\b/, /\btrade-?offs?\b/, /\bcanned repl/, /\bvip\b/, /\bwhy did she\b/, /\bchoices?\b/],
     answer:
-      "Two favourites from Pulse: she cut canned replies so agents would adopt the new AI replies instead of falling back on old habits. And when a stakeholder asked for a buzzing alert for VIP customers, she chose a calm crown badge, because a buzz interrupts agents mid-reply while they juggle several chats.",
+      "Two favourites from Pulse: she cut canned replies so agents would adopt the new AI replies instead of falling back on old habits. And to make VIP customers stand out, she chose a calm crown badge over an alert: agents juggle several chats, and a buzz would break the reply they're writing.",
     link: PULSE,
     next: ["What is behavioral design?", "What changed after Pulse launched?"],
   },

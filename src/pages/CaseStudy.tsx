@@ -83,9 +83,9 @@ const decisions = [
     tradeoff: "Turn off AI per chat, with a confirm step, instead of a global toggle.",
   },
   {
-    constraint: "A stakeholder asked for a buzzing alert on VIP chats.",
+    constraint: "VIP customers had to stand out, without pulling agents out of the reply they were writing.",
     decision:
-      "A crown and VVIP badge instead. Agents juggle up to 3 chats mid-sentence; a buzz breaks the reply they are writing and adds stress. The crown is there when they pick the next chat, the moment it matters.",
+      "A crown and VVIP badge, not an alert. Agents juggle up to 3 chats mid-sentence; a buzz would break their reply and add stress. The crown is there when they pick the next chat, the moment it matters.",
     tradeoff: "A quieter signal. Aging VIP chats still escalate with SLA badges.",
   },
   {
