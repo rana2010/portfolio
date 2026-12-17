@@ -43,7 +43,7 @@ export function Home() {
         <WorkList />
 
         <section className="home-about" id="about">
-          <h2 className="home-about__label">About</h2>
+          <h2 className="sr-only">About</h2>
           <div className="home-about__body">
             <p className="home-about__big">Product Designer with 3+ years of experience across e&#8209;commerce and fintech.</p>
             <p>
