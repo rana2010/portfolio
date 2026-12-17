@@ -410,10 +410,17 @@ export function ReadingPath() {
       }
     };
     frame();
+    // a hovered project lights its ring on the line
+    const onProject = (e: Event) => {
+      const i = (e as CustomEvent<number | null>).detail;
+      groups.rings.forEach((ring, k) => ring.classList.toggle("is-hot", k === i));
+    };
+    window.addEventListener("project-hover", onProject);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      window.removeEventListener("project-hover", onProject);
       window.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("resize", onScroll);

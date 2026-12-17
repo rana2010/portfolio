@@ -633,7 +633,8 @@ export function DotField({
 
     // the dots answer only things you can use (projects, links, buttons, Poky), so the effect says "this is clickable"
     const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], input, textarea, .poky';
-    const onClickable = (target: EventTarget | null) => target instanceof Element && !!target.closest(CLICKABLE);
+    const onClickable = (target: EventTarget | null) =>
+      target instanceof Element && !!target.closest(CLICKABLE) && !target.closest(".work-list a"); // projects: the title and its ring on the line say it
     const locate = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       return {

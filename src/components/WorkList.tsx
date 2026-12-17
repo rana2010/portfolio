@@ -1,12 +1,8 @@
-import type { PointerEvent } from "react";
 import { Link } from "react-router-dom";
 
-// hovering a project says "you can open this" through the dots: a ripple spreads from the cursor
-// (titles stay still; the dot grid also leans toward the cursor over anything clickable)
-const tapDots = (e: PointerEvent) => {
-  if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: e.clientX, y: e.clientY, k: 0.9 } }));
-};
+// hovering (or focusing) a project: its title turns orange (CSS) and its ring on the reading line lights up
+// (ReadingPath listens for "project-hover" with the project's index, or null when it ends)
+const hover = (index: number | null) => window.dispatchEvent(new CustomEvent("project-hover", { detail: index }));
 
 export const work = [
   {
@@ -36,9 +32,16 @@ export function WorkList({ heading = "Selected work" }: { heading?: string }) {
         <h2>{heading}</h2>
       </div>
       <ol>
-        {work.map((item) => (
+        {work.map((item, i) => (
           <li key={item.name}>
-            <Link to={item.to} viewTransition onPointerEnter={tapDots}>
+            <Link
+              to={item.to}
+              viewTransition
+              onPointerEnter={() => hover(i)}
+              onPointerLeave={() => hover(null)}
+              onFocus={() => hover(i)}
+              onBlur={() => hover(null)}
+            >
               <span className="work-list__context">{item.context}</span>
               <span className="work-list__name" style={{ viewTransitionName: `work-${item.to.split("/").pop()}` }}>{item.name}</span>
               <span className="work-list__meta">{item.description}</span>
