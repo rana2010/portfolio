@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DOT_PITCH } from "./grid";
-import { pokyOut, pokyWaiting, summonPoky } from "./poky/summon";
+import { pokyOut } from "./poky/summon";
 
 /* Home page reading thread (route from Rana's sketch). A quiet dotted line, drawn by your scroll, that runs
    underneath the content as one clean meander: level runs across the page joined by round turns at the edges.
@@ -265,18 +265,6 @@ export function ReadingPath() {
     const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
     const pacman = svg.querySelector<SVGPathElement>(".reading-path__pacman");
     let lastDrawn = drawnRef.current ?? -1;
-    // Pac-Man that stops on a section for 3s (no scrolling) turns into Poky (Home, once per visit; see poky/summon.ts)
-    const PAUSE_MS = 3000;
-    let pause = 0;
-    const becomePoky = () => {
-      if (!pacman?.classList.contains("is-on") || !pokyWaiting()) return;
-      const box = svg.getBoundingClientRect();
-      const tip = marks.dots[Math.max(0, shown.dots - 1)];
-      if (!tip) return;
-      pacman.classList.remove("is-on");
-      document.documentElement.classList.remove("ball-chomping");
-      summonPoky(box.left + tip.x, box.top + tip.y);
-    };
     let chomping = document.documentElement.classList.contains("ball-chomping");
     const floorLen = Math.max(0, marks.total - route.straight);
     type Pass = { start: number; end: number; across: boolean; pts: { len: number; x: number; y: number }[] };
@@ -405,8 +393,6 @@ export function ReadingPath() {
       }
     };
     const onScroll = () => {
-      window.clearTimeout(pause);
-      pause = window.setTimeout(becomePoky, PAUSE_MS);
       if (!raf) {
         lastTime = performance.now() - 16;
         raf = requestAnimationFrame(frame);
@@ -421,7 +407,6 @@ export function ReadingPath() {
       window.visualViewport?.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
-      window.clearTimeout(pause);
       reveal.forEach((b) => {
         b.el.classList.remove("is-reached");
       });

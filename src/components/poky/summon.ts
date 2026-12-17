@@ -1,6 +1,5 @@
-// How Poky arrives on Home: it is the same ball you have been watching. Two things can hand over to it,
-// once per visit: the end-of-page ball (after its round on "Say hi!") and Pac-Man (after you stop on a
-// section for 3 seconds while scrolling back up). Whichever happens first wins; after that Poky stays.
+// How Poky arrives on Home: it is the same ball you have been watching. After its round on "Say hi!",
+// the end-of-page ball hands over to Poky instead of dissolving; after that Poky stays.
 //
 // <html> classes: "poky-waiting" while a summoned Poky is mounted and not out yet, "poky-out" once
 // Poky is on screen (Pac-Man stays off from then on, so there are never two balls).

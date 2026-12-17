@@ -42,10 +42,11 @@
   --t-small: 14px;                       --lh-small: 1.5;    /* captions, meta, UI */
   --t-label: 12px;                       --lh-label: 1.34;   /* uppercase labels, tags */
   /* Spacing roles (17 Dec): use these between things, the --space-* steps inside components */
-  --section-gap: clamp(80px, 9vw, 128px); /* between major sections: work, about, footer, case-study sections */
-  --block-gap: clamp(48px, 5vw, 64px);    /* between blocks inside a section: Career, Education, How I work */
-  --label-gap: 24px;                      /* a section label to its content */
-  --row-pad: clamp(16px, 1.7vw, 24px);    /* top and bottom of every list row */
+  /* rule: space inside a group is always smaller than the space around it */
+  --section-gap: clamp(112px, 12vw, 176px); /* between major sections: work, about, footer, case-study sections */
+  --block-gap: clamp(64px, 6vw, 88px);      /* between blocks inside a section: Career, Education, How I work */
+  --label-gap: 16px;                        /* a section label to its items */
+  --row-pad: 10px;                          /* top and bottom of every list row: items sit close together */
   --space-half: 4px; --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 40px;
   --space-6: 48px; --space-8: 64px; --space-12: 96px; --space-16: 128px; --space-24: 192px;
   --gutter: 32px;
@@ -1530,10 +1531,6 @@ body { font-family: var(--font-sans); }
   text-transform: uppercase;
 }
 .work-list__arrow { color: var(--signal); font-size: var(--t-h4); line-height: var(--lh-h4); transition: transform 240ms var(--ease); }
-@media (hover: hover) and (pointer: fine) {
-  .work-list ol:hover li a:not(:hover) .work-list__name { color: var(--ink-3); }
-  .work-list a:hover .work-list__arrow { transform: translateX(8px); }
-}
 /* ---------- Home ---------- */
 .home-ds {
   position: relative;
@@ -1549,7 +1546,7 @@ body { font-family: var(--font-sans); }
 /* Home hierarchy, same in every section: label (12, caps) → item title (Bricolage 600) → description (16, ink-2) → date (14, ink-3) */
 .home-career__co,
 .home-edu li > span:nth-child(1),
-.home-flow__step { color: var(--ink); font-family: var(--font-display); font-size: var(--t-h4); line-height: var(--lh-h4); font-weight: 600; letter-spacing: -0.01em; }
+.home-flow__step { color: var(--ink); font-family: var(--font-display); font-size: var(--t-lead); line-height: var(--lh-h4); font-weight: 600; letter-spacing: -0.01em; }
 .work-list__meta,
 .home-edu li > span:nth-child(2),
 .home-flow__line { color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
@@ -1713,15 +1710,12 @@ body { font-family: var(--font-sans); }
 }
 .site-footer__big:focus-visible em { color: var(--signal); }
 .site-footer__big:active em { color: var(--signal); }
-/* Work list: title slides right, arrow fades in; no dimming of other rows */
-.work-list__name { display: inline-block; transition: transform var(--dur-base-ds) var(--ease-expo); }
+/* Work list: titles stay still; only the arrow fades in */
+.work-list__name { display: inline-block; }
 .work-list__arrow { opacity: 0; transform: translateX(-0.5em); transition: opacity var(--dur-base-ds) var(--ease-expo), transform var(--dur-base-ds) var(--ease-expo); }
 @media (hover: hover) and (pointer: fine) {
-  .work-list ol:hover li a:not(:hover) .work-list__name { color: var(--ink); }
-  .work-list a:hover .work-list__name { transform: translateX(0.35em); }
   .work-list a:hover .work-list__arrow { opacity: 1; transform: none; }
 }
-.work-list a:focus-visible .work-list__name { transform: translateX(0.35em); }
 .work-list a:focus-visible .work-list__arrow { opacity: 1; transform: none; }
 /* Touch screens: arrow always visible so rows still read as links */
 @media (hover: none) {
@@ -2711,7 +2705,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 @media (hover: none) {
   .work-list a { transition: background 250ms var(--ease-expo), transform 250ms var(--ease-expo); border-radius: 12px; }
   .work-list a:active { background: color-mix(in srgb, var(--ink) 5%, transparent); transform: scale(0.99); }
-  .work-list a:active .work-list__name { transform: translateX(0.35em); }
   .work-list a:active .work-list__arrow { transform: translateX(6px); color: var(--signal); }
   .site-nav__links a:active, .u-link:active { opacity: 0.6; }
   .site-footer__big:active em { color: var(--signal-display); }
