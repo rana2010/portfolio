@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
 import { ReadingPath } from "../components/ReadingPath";
+import { Poky } from "../components/poky/Poky";
 
 const career = [
   { company: "noon", years: "Jan 2025 – Present" },
@@ -97,6 +98,7 @@ export function Home() {
         </section>
       </main>
       <Footer />
+      <Poky entrance="summoned" />
     </div>
   );
 }

@@ -16,6 +16,13 @@ const MAIL: PokyLink = { label: `Email Rana`, to: `mailto:${EMAIL}`, external: t
 
 export const STARTERS = ["What did Rana design at noon?", "How does the AI Analyst work?", "What makes a good product?"];
 
+// opening questions at the end of each case study (each routes to a topic below; tested)
+export const CASE_STARTERS = {
+  pulse: ["What was a key design decision?", "How did Rana research Pulse?", "What changed after launch?"],
+  analyst: ["How does the AI Analyst work?", "How was it built?", "How does Rana use AI?"],
+  echo: ["Why did Echo fail twice?", "How does Rana design for SaaS?", "What makes a good product?"],
+};
+
 export const TOPICS: Topic[] = [
   {
     id: "who-poky",

@@ -11,8 +11,8 @@ const NEAR_BOTTOM = 80; // px: closer than this counts as "reading the latest"
 // and follow-up questions, "I don't know", off-topic, and an error line if an AI relay fails.
 // Suggestions live in the conversation, so they scroll away with it; if the reader has scrolled
 // up, new messages don't yank them down: a "Latest" button appears instead.
-export function PokyChat({ onClose }: { onClose: () => void }) {
-  const [messages, setMessages] = useState<PokyMessage[]>(() => [{ ...POKY_HELLO, at: Date.now() }]);
+export function PokyChat({ onClose, starters }: { onClose: () => void; starters?: string[] }) {
+  const [messages, setMessages] = useState<PokyMessage[]>(() => [{ ...POKY_HELLO, next: starters ?? POKY_HELLO.next, at: Date.now() }]);
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const [away, setAway] = useState(false); // scrolled up from the latest message

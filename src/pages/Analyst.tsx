@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Dots, Footer, Nav } from "../components/Chrome";
+import { Poky } from "../components/poky/Poky";
+import { CASE_STARTERS } from "../components/poky/answers";
 import { Laptop } from "../components/Laptop";
 
 const SNIPPET_PATH = "src/components/Step1Discovery.jsx";
@@ -227,6 +229,7 @@ export function Analyst() {
         </section>
       </main>
       <Footer next={{ name: "Ticket Creation", to: "/work/echo" }} />
+      <Poky entrance="end" starters={CASE_STARTERS.analyst} />
     </div>
   );
 }

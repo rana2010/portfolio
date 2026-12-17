@@ -6,6 +6,7 @@ import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
 import { isAway, place, positionOf, reducedMotion, restOf } from "./stage";
 import { makeThrowable } from "./throwBall";
+import { SUMMON, type SummonDetail } from "./summon";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -24,14 +25,21 @@ import { makeThrowable } from "./throwBall";
 // it falls as the piece slides away. Thrown or jumping onto a piece, it stays up there.
 // It never moves instantly: when it changes place it rolls, bounces or falls.
 // After any move, hover only counts once the mouse has left Poky and come back.
+//
+// How it comes in (entrance):
+//   kick      dribbled in from the left after `delay` (Handcrafted)
+//   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
+//   end       dribbled in when the footer comes into view, with questions about that project (case studies)
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!" };
+const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana" };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
 
-export function Poky({ delay = 2500 }: { delay?: number }) {
+type Entrance = "kick" | "summoned" | "end";
+
+export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: number; entrance?: Entrance; starters?: string[] }) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
   const [tip, setTip] = useState<Tip | null>(null);
@@ -52,13 +60,49 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
   // entrance
   useEffect(() => {
     let stop = () => {};
-    const wait = window.setTimeout(() => {
-      if (!ball.current) return;
+    const root = document.documentElement;
+    const kick = (tip: Tip) => {
+      if (!ball.current || now.current !== "waiting") return;
       go("entering");
-      stop = kickIn(ball.current, () => go("resting", "ask"), reducedMotion());
-    }, delay);
-    return () => (window.clearTimeout(wait), stop());
-  }, [delay]);
+      stop = kickIn(ball.current, () => go("resting", tip), reducedMotion());
+    };
+    if (entrance === "kick") {
+      const wait = window.setTimeout(() => kick("ask"), delay);
+      return () => (window.clearTimeout(wait), stop());
+    }
+    if (entrance === "end") {
+      const footer = document.querySelector(".site-footer");
+      if (!footer) return;
+      const seen = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) (seen.disconnect(), kick("about"));
+      }, { threshold: 0.2 });
+      seen.observe(footer);
+      return () => (seen.disconnect(), stop());
+    }
+    // summoned: appear exactly where the other ball is, then fall to the floor if it is in the air
+    root.classList.add("poky-waiting");
+    const arrive = (e: Event) => {
+      const el = ball.current;
+      if (!el || now.current !== "waiting") return;
+      const { x, y } = (e as CustomEvent<SummonDetail>).detail;
+      const { r, y: floor } = restOf(el);
+      root.classList.remove("poky-waiting");
+      el.classList.add("is-in");
+      place(el, x - r, Math.min(floor, y - r), 0);
+      if (y - r >= floor - 1 || reducedMotion()) return go("resting", "about");
+      go("moving");
+      stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "about"));
+    };
+    window.addEventListener(SUMMON, arrive);
+    return () => (window.removeEventListener(SUMMON, arrive), root.classList.remove("poky-waiting"), stop());
+  }, [delay, entrance]);
+
+  // once Poky is on screen, other balls (Pac-Man) stay away
+  useEffect(() => {
+    if (state === "waiting") return;
+    document.documentElement.classList.add("poky-out");
+    return () => document.documentElement.classList.remove("poky-out");
+  }, [state === "waiting"]);
 
   // a tip shows for a while, then hides
   useEffect(() => {
@@ -169,7 +213,7 @@ export function Poky({ delay = 2500 }: { delay?: number }) {
   const core = state === "resting" && (!!tip || hover);
   return (
     <div className="poky">
-      {state === "chatting" ? <PokyChat onClose={() => (go("resting"), ball.current?.focus())} /> : null}
+      {state === "chatting" ? <PokyChat starters={starters} onClose={() => (go("resting"), ball.current?.focus())} /> : null}
       <button
         ref={ball}
         type="button"

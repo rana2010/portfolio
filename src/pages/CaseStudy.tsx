@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import { Compare, DetourMap, Piece, PulsePrototype, Stage, VipQueue } from "../components/PulseVisuals";
 import { Dots, Footer, Nav, ReadProgress } from "../components/Chrome";
+import { Poky } from "../components/poky/Poky";
+import { CASE_STARTERS } from "../components/poky/answers";
 
 const problems = [
   { title: "Data without hierarchy", body: "The side panel listed 20+ fields at the same weight. “Is VIP: No” looked like everything else." },
@@ -412,6 +414,7 @@ export function CaseStudy() {
 
       </main>
       <Footer next={{ name: "CS Analytics Bot", to: "/work/analyst" }} />
+      <Poky entrance="end" starters={CASE_STARTERS.pulse} />
     </div>
   );
 }
