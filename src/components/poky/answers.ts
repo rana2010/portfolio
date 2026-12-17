@@ -44,7 +44,7 @@ export const TOPICS: Topic[] = [
     id: "pulse",
     words: [/\bpulse\b/, /\bsupport platform\b/, /\bagent (chat|workspace|inbox)\b/, /\bproud(est)?\b/, /\bbest (project|work)\b/, /\bdashboard\b/],
     answer:
-      "Pulse is noon's AI-powered customer support platform, used daily by 200+ agents across noon marketplaces. Rana was the sole product designer, working with a PM from discovery to launch, in Arabic and English, dark and light. The team lead dashboard v2 in the case study is a proposal, not shipped.",
+      "Pulse is noon's AI-powered customer support platform, used daily by agents across noon marketplaces. Rana was the sole product designer, working with a PM from discovery to launch, in Arabic and English, dark and light. The team lead dashboard v2 in the case study is a proposal, not shipped.",
     link: PULSE,
     next: ["What changed after Pulse launched?", "What decisions did she make on Pulse?"],
   },

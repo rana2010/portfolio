@@ -2545,10 +2545,9 @@ body { font-family: var(--font-sans); }
 /* results band aligned to the section grid */
 .ds-case .ds-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); padding: var(--space-8) 0 var(--space-12); border-top: 1px solid var(--line); margin-top: var(--space-8); }
 .ds-stats__label { grid-column: 1; margin: 0; padding-top: 6px; color: var(--ink-2); font-size: 12px !important; line-height: 16px !important; letter-spacing: 0.14em; text-transform: uppercase; font-family: var(--font-sans) !important; font-weight: 500 !important; }
-.ds-case .ds-stats > div:nth-of-type(1) { grid-column: 2 / 4; }
-.ds-case .ds-stats > div:nth-of-type(2) { grid-column: 4 / 6; }
+.ds-case .ds-stats > div:nth-of-type(1) { grid-column: 2 / 6; } /* one result, with room for its full line */
 .ds-case .ds-stats > div p { font-size: 56px; line-height: 56px; }
-.ds-case .ds-stats > div span { max-width: 28ch; font-size: 14px; line-height: 22px; }
+.ds-case .ds-stats > div span { max-width: 44ch; font-size: 14px; line-height: 22px; }
 @media (max-width: 760px) {
   .ds-case .ds-stats { grid-template-columns: 1fr 1fr; }
   .ds-stats__label { grid-column: 1 / -1; }
@@ -2873,8 +2872,6 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 .site-footer__base { flex-wrap: wrap; gap: 8px var(--space-3); align-items: baseline; }
 /* v1.0.8 · clock sits with the copyright, not centered */
 .site-footer__base .site-footer__time { order: 0; width: auto; }
-/* v1.0.9 · count-up numbers */
-.count-up { font-variant-numeric: tabular-nums; }
 /* v1.1.0 · home layout: calmer work list, "How I work" flow */
 #work { scroll-margin-top: 72px; }
 .work-list { padding: var(--space-3) 0 0; } /* close to the line above; About gets the room below */
@@ -3058,15 +3055,6 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 :root[data-theme="dark"] { --signal-big: var(--signal-display); }
 /* v1.2.6 · specks are exactly background-dot sized */
 .ball-speck { width: 2.2px; height: 2.2px; box-shadow: none; }
-/* v1.2.7 · the counter is part of the big number, never the small caption under it */
-.ds-case .ds-stats > div p .count-up,
-.ds-case .ds-stats > div p .count-up span,
-.ds-stats p .count-up,
-.ds-stats p .count-up span {
-  display: inline; max-width: none; margin: 0;
-  font: inherit; color: inherit; letter-spacing: inherit; line-height: inherit;
-}
-.count-up { font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* v1.2.8 · phone sizing (iPhone 13 Pro Max is 428px): type scales with the screen */
 @media (max-width: 480px) {
 

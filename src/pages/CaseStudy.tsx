@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Compare, DetourMap, Piece, PulsePrototype, Stage, VipQueue } from "../components/PulseVisuals";
 import { Dots, Footer, Nav, ReadProgress } from "../components/Chrome";
-import { CountUp } from "../components/Motion";
 
 const problems = [
   { title: "Data without hierarchy", body: "The side panel listed 20+ fields at the same weight. “Is VIP: No” looked like everything else." },
@@ -169,13 +168,7 @@ export function CaseStudy() {
           <p className="ds-stats__label">Results</p>
           <div>
             <p>20%</p>
-            <span>lower average handling time in the first 6 months</span>
-          </div>
-          <div>
-            <p>
-              <CountUp value="200+" />
-            </p>
-            <span>agents across noon marketplaces use it daily</span>
+            <span>lower average handling time in the first 6 months, with no other workflow changes</span>
           </div>
         </div>
 
