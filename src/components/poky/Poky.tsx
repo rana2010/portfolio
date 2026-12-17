@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { idleHop } from "./idleHop";
-import { simulate } from "./physics";
+import { playPlatforms, simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
@@ -18,9 +18,10 @@ import { SUMMON, type SummonDetail } from "./summon";
 //   moving    | dragged, thrown, flying, jumping            | off                       | none
 //   chatting  | chat open; the ball hides, mark in header   | ON (in the header)        | none
 //
-// Tips: "Ask Poky!" once after the entrance; "Drag Poky!" after 10s idle. Each shows 6s.
-// Idle (10s without input, once per quiet spell): jump onto a piece if a clean arc fits and stay
-// on it, then "Drag Poky!"; otherwise "Drag Poky!" where it sits. A click opens the chat; a drag throws it.
+// Tips: on Home, after the ball round it settles, shows "Ask me about Rana", waits 5s,
+// then "Drag Poky!". Elsewhere: "Ask Poky!" on entrance; "Drag Poky!" after 10s idle.
+// Idle (10s without input, once per quiet spell): jump onto a piece or the reading line if a
+// clean arc fits. A click opens the chat; a drag throws it. Thrown, it can land on the line.
 // Scrolling moves it vertically only: on the floor a hop (higher for a faster scroll); on a piece
 // it falls as the piece slides away. Thrown or jumping onto a piece, it stays up there.
 // It never moves instantly: when it changes place it rolls, bounces or falls.
@@ -47,9 +48,11 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
   const now = useRef<State>("waiting");
   now.current = state;
   const mustLeave = useRef(false); // after a move, the mouse has to leave Poky once before hover counts
+  const introDone = useRef(entrance === "kick"); // Home / case studies: wait for the about → drag beat
 
   // every move goes through here: motion clears the tip and the hover, rest may bring a tip
   const go = (next: State, nextTip: Tip | null = null) => {
+    if (next === "moving" || next === "chatting") introDone.current = true;
     now.current = next;
     setState(next);
     setTip(next === "resting" ? nextTip : null);
@@ -111,6 +114,17 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     return () => window.clearTimeout(hide);
   }, [tip]);
 
+  // after settle: "Ask me about Rana", then at least 5s before "Drag Poky"
+  useEffect(() => {
+    if (state !== "resting" || tip !== "about") return;
+    const t = window.setTimeout(() => {
+      if (now.current !== "resting") return;
+      introDone.current = true;
+      go("resting", "drag");
+    }, 5000);
+    return () => window.clearTimeout(t);
+  }, [state, tip]);
+
   // hover comes from where the mouse really is (the browser keeps a stale :hover when Poky
   // moves or hides under a still cursor). Only a resting Poky can be hovered.
   useEffect(() => {
@@ -139,7 +153,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       if (at.y >= floor - 1) return place(el, x, floor, at.spin);
       place(el, x, at.y, at.spin);
       go("moving");
-      stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
+      stop = simulate(el, { vx: 0, vy: 0 }, playPlatforms(), () => go("resting"));
     };
     window.addEventListener("resize", refit);
     return () => (window.removeEventListener("resize", refit), stop());
@@ -176,7 +190,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       const push = Math.min(1, (Math.abs(speed) - 150) / 3000); // 0 (gentle) → 1 (flick)
       go("moving");
       // floor only while scrolling, since the pieces are moving
-      stop = simulate(el, { vx: 0, vy: onPiece ? 0 : -(180 + 1100 * push) }, [], () => go("resting"));
+      stop = simulate(el, { vx: 0, vy: onPiece ? 0 : -(180 + 1100 * push) }, playPlatforms(), () => go("resting"));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => (window.removeEventListener("scroll", onScroll), stop());
@@ -193,7 +207,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       armed = true;
       timer = window.setTimeout(() => {
         const el = ball.current;
-        if (!el || !armed || now.current !== "resting" || document.hidden || document.querySelector(".gallery-view")) return;
+        if (!el || !armed || !introDone.current || now.current !== "resting" || document.hidden || document.querySelector(".gallery-view")) return;
         armed = false;
         if (reducedMotion()) return go("resting", "drag");
         go("moving");

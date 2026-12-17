@@ -12,10 +12,10 @@ const career = [
 ];
 
 const flow = [
-  { step: "Research", line: "Interviews, focus groups, synthesis", tools: ["Dovetail"] },
-  { step: "Design", line: "Flows, systems, high fidelity", tools: ["Figma"] },
-  { step: "Build", line: "Coded prototypes with AI", tools: ["Claude", "Cursor"] },
-  { step: "Ship", line: "Versioned and deployed", tools: ["GitHub"] },
+  { step: "Research", tools: "Dovetail" },
+  { step: "Design", tools: "Figma" },
+  { step: "Build", tools: "Claude · Cursor" },
+  { step: "Ship", tools: "GitHub" },
 ];
 
 export function Home() {
@@ -44,12 +44,7 @@ export function Home() {
           <h2 className="sr-only">About</h2>
           <div className="home-about__body">
             <p className="home-about__big">Product Designer with 3+ years of experience across e&#8209;commerce and fintech.</p>
-            <p>
-              I work end to end, across user research, product discovery, UX/UI design and coded prototypes, with a focus on
-              behavioral design and AI-assisted products.
-            </p>
 
-            <h3 className="home-about__sub">Career</h3>
             <ol className="home-career">
               {career.map((job) => (
                 <li key={job.company}>
@@ -59,37 +54,29 @@ export function Home() {
               ))}
             </ol>
 
-            <div className="home-pair">
-              <div>
-                <h3 className="home-about__sub">Education</h3>
-                <ol className="home-edu">
-                  <li>
-                    <span>The American University in Cairo</span>
-                    <span>BA, Communication and Interactive Design</span>
-                    <span className="home-edu__yr">2018 – 2023</span>
-                  </li>
-                  <li>
-                    <span>Gamification</span>
-                    <span>University of Pennsylvania · Online certificate</span>
-                    <span className="home-edu__yr">2024</span>
-                  </li>
-                </ol>
-              </div>
-            </div>
+            <ol className="home-edu">
+              <li>
+                <span>BA, Communication and Interactive Design</span>
+                <span>The American University in Cairo</span>
+                <span className="home-edu__yr">2018 – 2023</span>
+              </li>
+              <li>
+                <span>Gamification</span>
+                <span>University of Pennsylvania</span>
+                <span className="home-edu__yr">2024</span>
+              </li>
+            </ol>
 
             <h3 className="home-about__sub">How I work</h3>
             <div className="home-flow-wrap">
-            <ol className="home-flow">
-              {flow.map((f) => (
-                <li key={f.step}>
-                  <span className="home-flow__step">
-                    {f.step}
-                  </span>
-                  <span className="home-flow__line">{f.line}</span>
-                  <span className="home-flow__tools">{f.tools.join(" · ")}</span>
-                </li>
-              ))}
-            </ol>
+              <ol className="home-flow">
+                {flow.map((f) => (
+                  <li key={f.step}>
+                    <span className="home-flow__step">{f.step}</span>
+                    <span className="home-flow__tools">{f.tools}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>

@@ -8,7 +8,7 @@ export type PokyMessage = { from: "poky" | "you"; text: string; at: number; link
 
 export const POKY_HELLO: Omit<PokyMessage, "at"> = {
   from: "poky",
-  text: "heyy, I'm Poky, the assistant on Rana's portfolio. Ask me about her work, or tap a question.",
+  text: "Hi, I'm Poky. I know Rana's work — who she is, how she works, how she thinks. What do you want to know?",
   next: STARTERS,
 };
 
@@ -24,7 +24,7 @@ function fromFacts(question: string): Omit<PokyMessage, "at"> {
 export async function askPoky(history: PokyMessage[]): Promise<Omit<PokyMessage, "at">> {
   const question = history[history.length - 1]?.text ?? "";
   if (!RELAY) {
-    await pause(500 + Math.random() * 400);
+    await pause(180 + Math.random() * 140);
     return fromFacts(question);
   }
   try {

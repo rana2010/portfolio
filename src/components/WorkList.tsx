@@ -25,12 +25,10 @@ export const work = [
   },
 ];
 
-export function WorkList({ heading = "Selected work" }: { heading?: string }) {
+export function WorkList() {
   return (
     <section className="work-list" id="work">
-      <div className="work-list__head">
-        <h2>{heading}</h2>
-      </div>
+      <h2 className="sr-only">Work</h2>
       <ol>
         {work.map((item, i) => (
           <li key={item.name}>

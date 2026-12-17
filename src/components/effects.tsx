@@ -36,6 +36,7 @@ export function useTapRing() {
       document.documentElement.style.setProperty("--vt-y", `${e.clientY}px`);
       const target = (e.target as Element | null)?.closest("a, button, [role='tab']");
       if (!target || e.button > 0) return;
+      if (target.closest(".poky")) return; // Poky has its own motion; don't pulse the field
       // the tap travels through the dotted background instead of drawing its own ring
       window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: e.clientX, y: e.clientY, k: 0.55 } }));
     };
@@ -46,7 +47,7 @@ export function useTapRing() {
       const t = (e.target as Element | null)?.closest("a, button, [role='tab']") ?? null;
       if (t === last) return;
       last = t;
-      if (t) window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: e.clientX, y: e.clientY, k: 0.28 } }));
+      if (t && !t.closest(".poky")) window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: e.clientX, y: e.clientY, k: 0.28 } }));
     };
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerover", onOver, { passive: true });

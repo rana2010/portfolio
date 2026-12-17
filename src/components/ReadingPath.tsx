@@ -12,14 +12,112 @@ import { pokyOut } from "./poky/summon";
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; intro: Pt; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
+type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
+type Marks = {
+  total: number;
+  dots: { x: number; y: number; len: number }[];
+  eaten: { x: number; y: number; len: number }[];
+  rings: { x: number; y: number; len: number }[];
+  stations: { x: number; y: number; len: number }[];
+  samples: { len: number; x: number; y: number; at: number }[];
+  introAt: number;
+  introLen: number;
+  introFrom: number; // first on-screen length: the zip starts here, not above the viewport
+};
 const PHONE = 640;
 const EAT_RADIUS = 10;
 const PAC_R = 13;
+const STATION_R = 4;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
-const TOP_SPEED = 1600; // px of line per second: the calm pace the line (and Pac-Man) never goes past
-const EASE = 3; // how quickly it closes the distance to where the scroll is (per second) // Pac-Man's radius, px
+const INTRO_MS = 140; // on-screen only, linear: off-screen prefix is drawn instantly
+const FOLLOW_LAZY = 3.2; // coast after the wheel slows
+const FOLLOW_FAST = 16; // keep up with a fast flick
+const DOT_STEP = () => DOT_PITCH / 4;
+
+function nearestOnPath(path: SVGPathElement, pt: Pt, searchTo: number) {
+  let bestL = 0;
+  let bestY = pt.y;
+  let best = Infinity;
+  for (let l = 0; l <= searchTo; l += 10) {
+    const p = path.getPointAtLength(l);
+    const d = (p.x - pt.x) ** 2 + (p.y - pt.y) ** 2;
+    if (d < best) (best = d), (bestL = l), (bestY = p.y);
+  }
+  const lo = Math.max(0, bestL - 20);
+  const hi = Math.min(searchTo, bestL + 20);
+  for (let l = lo; l <= hi; l += 2) {
+    const p = path.getPointAtLength(l);
+    const d = (p.x - pt.x) ** 2 + (p.y - pt.y) ** 2;
+    if (d < best) (best = d), (bestL = l), (bestY = p.y);
+  }
+  return { len: bestL, at: bestY };
+}
+
+function dotsUntil(path: SVGPathElement, until: number, stations: Pt[]) {
+  const step = DOT_STEP();
+  const dots: Marks["dots"] = [];
+  let introFrom = 0;
+  for (let l = 0; l <= until; l += step) {
+    const p = path.getPointAtLength(l);
+    if (stations.some((st) => Math.hypot(st.x - p.x, st.y - p.y) < 10)) continue;
+    dots.push({ x: p.x, y: p.y, len: l });
+    if (!introFrom && p.y >= 0) introFrom = l;
+  }
+  return { dots, introFrom };
+}
+
+function sampleRest(path: SVGPathElement, route: Route, intro: Pick<Marks, "introAt" | "introLen" | "introFrom">): Marks {
+  const P = DOT_PITCH;
+  const total = path.getTotalLength();
+  const samples: Marks["samples"] = [];
+  const dots: Marks["dots"] = [];
+  const eatenMap = new Map<number, { x: number; y: number; len: number }>();
+  const step = DOT_STEP();
+  for (let l = 0; l <= total; l += 6) {
+    const p = path.getPointAtLength(l);
+    samples.push({ len: l, x: p.x, y: p.y, at: 0 });
+    const c = Math.round((p.x - route.ox) / P),
+      r = Math.round((p.y - route.oy) / P);
+    const gx = route.ox + c * P,
+      gy = route.oy + r * P;
+    const key = r * 100000 + c;
+    if (Math.hypot(gx - p.x, gy - p.y) <= EAT_RADIUS && !eatenMap.has(key)) eatenMap.set(key, { x: gx, y: gy, len: l });
+  }
+  for (let l = 0; l <= total; l += step) {
+    const p = path.getPointAtLength(l);
+    if (route.stations.some((st) => Math.hypot(st.x - p.x, st.y - p.y) < 10)) continue;
+    dots.push({ x: p.x, y: p.y, len: l });
+  }
+  const floorLen = Math.max(0, total - route.straight);
+  const body = samples.filter((q) => q.len <= floorLen);
+  const y0 = body[0].y,
+    yEnd = body[body.length - 1].y;
+  body.forEach((q) => (q.at = floorLen ? 0.5 * q.y + 0.5 * (y0 + (q.len / floorLen) * (yEnd - y0)) : y0));
+  const y1 = body[body.length - 1].at;
+  samples.forEach((q) => q.len > floorLen && (q.at = y1));
+  const at = (pts: Pt[]) =>
+    pts.map((pt) => {
+      let best = samples[0];
+      for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
+      return { x: best.x, y: best.y, len: best.len };
+    });
+  return {
+    total,
+    dots,
+    eaten: Array.from(eatenMap.values()).sort((a, b) => a.len - b.len),
+    rings: at(route.rings),
+    stations: route.stations.map((pt) => {
+      let best = samples[0];
+      for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
+      return { x: pt.x, y: best.y, len: best.len };
+    }),
+    samples,
+    introAt: intro.introAt,
+    introLen: intro.introLen,
+    introFrom: intro.introFrom,
+  };
+}
 // the blocks that appear as the line reaches them: everything after the hero, and the footer
 const REVEAL = "main > :not(.home-hero) :is(h2, h3, p, li), .site-footer--hi > *";
 
@@ -28,15 +126,8 @@ export function ReadingPath() {
   const pathRef = useRef<SVGPathElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const drawnRef = useRef<number | null>(null); // how much of the line is drawn, kept across relayouts
-  const [marks, setMarks] = useState<{
-    total: number;
-    dots: { x: number; y: number; len: number }[];
-    eaten: { x: number; y: number; len: number }[];
-    rings: { x: number; y: number; len: number }[];
-    stations: { x: number; y: number; len: number }[];
-    samples: { len: number; x: number; y: number; at: number }[];
-    introAt: number; // the reading depth of the run just above the headline: on arrival the line comes in and stops there
-  } | null>(null);
+  const introClock = useRef<number | null>(null); // first intro start; survives route rebuilds so the zip never restarts
+  const [marks, setMarks] = useState<Marks | null>(null);
 
   // 1) design the route from where things sit on the page
   useEffect(() => {
@@ -83,15 +174,23 @@ export function ReadingPath() {
       const arrows = all(".work-list__arrow");
       const lastRow = all(".work-list li").pop();
       const label = $(".home-hero__label");
-      const para = box(document.querySelector(".home-about__big")?.nextElementSibling ?? null);
+      const para = $(".home-about__big");
       const careerList = $(".home-career");
       // where the next block starts, so each run of the line sits halfway between two blocks
       const topOf = (el: Element | null | undefined) => { const b = box(el ?? null); return b ? unfade(el!, b).t : null; };
       const aboutTop = topOf(document.querySelector(".home-about__big"));
-      const careerTop = topOf(document.querySelector(".home-career")?.previousElementSibling);
-      const eduTop = topOf(document.querySelector(".home-pair .home-about__sub"));
-      const flowLabel = box(document.querySelector(".home-flow-wrap")?.previousElementSibling ?? null);
+      const careerTop = topOf(document.querySelector(".home-career"));
+      const eduTop = topOf(document.querySelector(".home-edu"));
+      const flowLabelEl = document.querySelector(".home-flow-wrap")?.previousElementSibling ?? null;
+      const flowLabelRaw = box(flowLabelEl);
+      const flowLabel = flowLabelRaw ? unfade(flowLabelEl, flowLabelRaw) : null;
       const steps = all(".home-flow li");
+      const stepNames = Array.from(document.querySelectorAll(".home-flow__step"))
+        .map((el) => {
+          const b = box(el);
+          return b ? unfade(el, b) : null;
+        })
+        .filter(Boolean) as NonNullable<ReturnType<typeof box>>[];
       const connectEl = document.querySelector(".site-footer__links");
       const connectRaw = box(connectEl);
       const connect = connectRaw ? unfade(connectEl, connectRaw) : null;
@@ -101,11 +200,16 @@ export function ReadingPath() {
       const hiRaw = hiEl ? box({ getBoundingClientRect: () => hiWords.getBoundingClientRect() } as Element) : null;
       const hi = hiRaw ? unfade(hiEl, hiRaw) : null;
       if (!label || !sub || !lastRow || !arrows.length || !para) return;
-      if (!careerList || !flowLabel || !steps.length || !connect || !hi) return;
+      if (!careerList || !flowLabel || !steps.length || !stepNames.length || !connect || !hi) return;
       if (aboutTop == null || careerTop == null || eduTop == null) return;
 
       const mid = (a: number, b: number) => (a + b) / 2;
       const turn = Math.min(P * 12, Math.max(P * 5, W * 0.2)); // corner size follows the screen
+      // Horizontal run above the kicker. Step up a grid row until Pac-Man's mouth has air
+      // above the words (the sprite sits on the line and is painted over the type).
+      const pacR = viewH() < 900 && W <= PHONE ? 11 : PAC_R;
+      let heroRunY = gy(label.t - P * 5 - pacR);
+      while (heroRunY + pacR + P > label.t) heroRunY -= P;
       // hugging the content's left edge. On a phone the grid column lands right on the text edge, so the line
       // sits halfway into the margin instead (off the grid) and never touches the first letters
       const edgeL = phone ? Math.round(L * 0.45) : gx(Math.max(P * 0.5, L - (slim ? 0 : P)));
@@ -115,12 +219,15 @@ export function ReadingPath() {
       const edgeR = slim ? gx(W - P * 0.45) : gx(W + P * 3); // desktop swings past the screen; phone/iPad keep the tip on-screen
       const ringX = phone ? gx(W - P * 0.55) : gx(Math.min(arrows[0].cx - P * 2, W - P * 0.8)); // near the right edge, a little in from where the arrows were
       const rings: Pt[] = arrows.map((a) => ({ x: ringX, y: a.cy }));
-      const laneY = mid(flowLabel.b, Math.min(...steps.map((st) => st.t))); // between the label and the step titles
+      const wordTop = Math.min(...stepNames.map((st) => st.t));
+      const laneY = mid(flowLabel.b, wordTop); // halfway between the stamp and the step names
       const EDU_R = Math.min(P * 12, W * (slim ? 0.28 : 1)); // size of the curve round Education
       // the lower half of that curve lands on the line just before the first step, so every step sits on the line
       const EDU_R_LOW = Math.min(EDU_R, Math.max(P * 3, Math.min(...steps.map((st) => st.l)) - eduX - P * 0.5));
-      // a dot at each step that sits on the straight part of the line (the curve passes the first one by)
-      const stations: Pt[] = steps.filter((st) => st.l >= eduX + EDU_R_LOW - P * 0.5).map((st) => ({ x: gx(st.l), y: laneY }));
+      // station sits on the line, directly above the first letter (left of the circle = left of the word)
+      const stations: Pt[] = stepNames
+        .filter((st) => st.l >= eduX + EDU_R_LOW - P * 0.5)
+        .map((st) => ({ x: st.l + STATION_R, y: laneY }));
 
       // "Email, LinkedIn / Say hi!": two circles round just those two, spiralling outwards, then off the left
       // edge and round onto the floor. The incoming run is the top of the first circle.
@@ -149,8 +256,8 @@ export function ReadingPath() {
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
         { x: gx(L + Wm * 0.85), y: -P * 2 }, // from the very top of the page
-        { x: gx(L + Wm * 0.85), y: gy(label.t - P * 2.5) }, // turning left above the hero text, clear of the label
-        { x: edgeL, y: gy(label.t - P * 2.5) }, // hugging the headline round its left
+        { x: gx(L + Wm * 0.85), y: heroRunY }, // turning left above the hero text, clear of the label
+        { x: edgeL, y: heroRunY }, // hugging the headline round its left
         { x: edgeL, y: gy(sub.b + P * 1.2) },
         { x: ringX, y: gy(sub.b + P * 1.2), r: turn }, // just under it, a big easy curve down to the work
         ...rings.map((r) => ({ ...r, through: true })), // straight down through every ring
@@ -195,73 +302,63 @@ export function ReadingPath() {
         if (i === route.length - 2) floorStart = b.x;
       }
       d += ` L ${f(floorR)} ${f(floorY)}`;
-      setRoute({ d, floorY, intro: { x: edgeL, y: gy(label.t - P * 2.5) }, straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
+      // park on the incoming turn, in the empty field — not on the kicker
+      setRoute({ d, floorY, laneY, intro: { x: gx(L + Wm * 0.72), y: heroRunY }, straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
     };
 
     let t = 0;
     const schedule = () => {
       window.clearTimeout(t);
-      t = window.setTimeout(build, 200);
+      t = window.setTimeout(build, 160);
     };
     build();
-    document.fonts?.ready.then(schedule);
     const ro = new ResizeObserver(schedule);
-    ro.observe(main);
-    window.addEventListener("resize", schedule);
+    // observers after the zip, so fonts/resize cannot stall the first entry
+    const arm = window.setTimeout(() => {
+      document.fonts?.ready.then(schedule);
+      ro.observe(main);
+      window.addEventListener("resize", schedule);
+    }, INTRO_MS + 280);
     return () => {
       window.clearTimeout(t);
+      window.clearTimeout(arm);
       ro.disconnect();
       window.removeEventListener("resize", schedule);
       document.documentElement.classList.remove("has-reading-path", "has-reading-reveal");
     };
   }, []);
 
-  // 2) measure the line once: its dots (every quarter grid step), the grid dots it eats, rings and stations
+  // 2) measure just enough to zip in, then the rest of the path after it parks
   useEffect(() => {
     const path = pathRef.current;
     if (!path || !route) return setMarks(null);
-    const P = DOT_PITCH;
     const total = path.getTotalLength();
-    const samples: { len: number; x: number; y: number; at: number }[] = [];
-    const dots: { x: number; y: number; len: number }[] = [];
-    const eatenMap = new Map<number, { x: number; y: number; len: number }>();
-    const STEP = P / 4;
-    for (let l = 0; l <= total; l += 3) {
-      const p = path.getPointAtLength(l);
-      samples.push({ len: l, x: p.x, y: p.y, at: 0 });
-      const c = Math.round((p.x - route.ox) / P), r = Math.round((p.y - route.oy) / P);
-      const gx = route.ox + c * P, gy = route.oy + r * P;
-      const key = r * 100000 + c;
-      if (Math.hypot(gx - p.x, gy - p.y) <= EAT_RADIUS && !eatenMap.has(key)) eatenMap.set(key, { x: gx, y: gy, len: l });
-    }
-    for (let l = 0; l <= total; l += STEP) {
-      const p = path.getPointAtLength(l);
-      dots.push({ x: p.x, y: p.y, len: l });
-    }
-    const floorLen = Math.max(0, total - route.straight);
-    const body = samples.filter((q) => q.len <= floorLen);
-    const y0 = body[0].y, yEnd = body[body.length - 1].y;
-    body.forEach((q) => (q.at = floorLen ? 0.5 * q.y + 0.5 * (y0 + (q.len / floorLen) * (yEnd - y0)) : y0));
-    const y1 = body[body.length - 1].at;
-    samples.forEach((q) => q.len > floorLen && (q.at = y1));
-    const at = (pts: Pt[]) =>
-      pts.map((pt) => {
-        let best = samples[0];
-        for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
-        return { x: best.x, y: best.y, len: best.len };
-      });
-    setMarks({
+    const park = nearestOnPath(path, route.intro, Math.min(total, Math.max(viewH() * 2.2, 900)));
+    const head = dotsUntil(path, park.len, route.stations);
+    const intro: Marks = {
       total,
-      dots,
-      eaten: Array.from(eatenMap.values()).sort((a, b) => a.len - b.len),
-      rings: at(route.rings),
-      stations: at(route.stations),
-      samples,
-      introAt: samples.reduce((a, q) => (Math.hypot(q.x - route.intro.x, q.y - route.intro.y) < Math.hypot(a.x - route.intro.x, a.y - route.intro.y) ? q : a), samples[0]).at,
-    });
+      dots: head.dots,
+      eaten: [],
+      rings: [],
+      stations: [],
+      samples: head.dots.map((d) => ({ ...d, at: d.y })),
+      introAt: park.at,
+      introLen: park.len,
+      introFrom: head.introFrom,
+    };
+    setMarks(intro);
+    let cancelled = false;
+    const rest = window.setTimeout(() => {
+      if (cancelled || !pathRef.current) return;
+      setMarks(sampleRest(pathRef.current, route, intro));
+    }, INTRO_MS + 80);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(rest);
+    };
   }, [route]);
 
-  // 3) follow the scroll. A refresh at the top draws in from off-screen so you see it enter.
+  // 3) follow the scroll. First arrival drops in from the top; after that the line eases toward the wheel.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg || !marks || !route) return;
@@ -278,8 +375,7 @@ export function ReadingPath() {
     let lastY = window.scrollY;
     let chomping = document.documentElement.classList.contains("ball-chomping");
     const floorLen = Math.max(0, marks.total - route.straight);
-    type Pass = { start: number; end: number; across: boolean; pts: { len: number; x: number; y: number }[] };
-    const passOf = (r: DOMRect, top: number): Pass => {
+    const passOf = (r: DOMRect, top: number) => {
       const bottom = top + r.height;
       const dist = (q: { x: number; y: number }) => Math.hypot(Math.max(r.left - q.x, 0, q.x - r.right), Math.max(top - q.y, 0, q.y - bottom));
       const NEAR = DOT_PITCH * 1.5;
@@ -287,29 +383,28 @@ export function ReadingPath() {
       let i = body.findIndex((q) => dist(q) <= NEAR);
       if (i < 0) {
         const best = body.reduce((a, q) => (dist(q) < dist(a) ? q : a), body[0]);
-        return { start: best.len, end: best.len, across: true, pts: [] };
+        return { start: best.len };
       }
-      let j = i;
-      while (j + 1 < body.length && dist(body[j + 1]) <= NEAR * 2) j++;
-      const pts = body.slice(i, j + 1);
-      const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
-      const across = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys);
-      return { start: pts[0].len, end: pts[pts.length - 1].len, across, pts };
+      return { start: body[i].len };
     };
-    const reveal = document.documentElement.classList.contains("has-reading-reveal")
-      ? (() => {
-          const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL));
-          return els
-            .filter((el) => !els.some((o) => o !== el && o.contains(el)))
-            .map((el) => {
-              const r = el.getBoundingClientRect();
-              const top = r.top + window.scrollY;
-              return { el, pass: passOf(r, top), on: false };
-            });
-        })()
-      : [];
+    const reveal =
+      marks.eaten.length && document.documentElement.classList.contains("has-reading-reveal")
+        ? (() => {
+            const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL));
+            return els
+              .filter((el) => !els.some((o) => o !== el && o.contains(el)))
+              .map((el) => {
+                const r = el.getBoundingClientRect();
+                const top = r.top + window.scrollY;
+                return { el, pass: passOf(r, top), on: false };
+              });
+          })()
+        : [];
     let drawnSoFar = 0;
-    let lastTime = performance.now() - 16; // first frame already has a step, so the entrance does not stall
+    let lastTime = performance.now() - 16;
+    let scrollVel = 0;
+    let lastScrollPos = viewY();
+    let lastScrollAt = performance.now();
     const shown = { dots: 0, eaten: 0, rings: 0, stations: 0 };
     // the line reaching a project ring or a How I work step taps the dot grid there (forward only)
     const tap = (q: { x: number; y: number }) => {
@@ -338,16 +433,21 @@ export function ReadingPath() {
       const max = Math.max(0, document.documentElement.scrollHeight - H);
       const near = Math.max(0, Math.min(1, 1 - (max - y) / (H * 0.6)));
       if (near >= 0.999) return total;
-      const settle = Math.min(1, y / (H * 0.5));
-      // on arrival the line comes in and stops just above the headline; every pixel of scroll then moves it on
-      const readY = y + Math.max(H * (0.3 + 0.25 * settle + 0.45 * near), marks.introAt);
+      // tip stays at the park's screen height, so path progress tracks scroll 1:1
+      const readY = marks.introAt + y;
       let k = 0;
       while (k < samples.length && samples[k].len <= floorLen && samples[k].at <= readY) k++;
-      const upTo = samples[Math.max(0, k - 1)]?.len ?? 0;
+      let upTo = samples[Math.max(0, k - 1)]?.len ?? 0;
+      if (y < 8) upTo = Math.min(upTo, marks.introLen);
       if (upTo < floorLen - 4) return upTo;
       return floorLen + route.straight * Math.min(1, Math.max(0, (near - 0.5) / 0.45));
     };
-    drawnSoFar = reduced ? marks.total : drawnRef.current ?? (viewY() > 50 ? drawnNow() : 0);
+    const skipIntro = reduced || viewY() > 50;
+    if (skipIntro) introClock.current ??= 0;
+    else introClock.current ??= performance.now();
+    let introing = !skipIntro;
+    const from = marks.introFrom;
+    drawnSoFar = reduced ? marks.total : skipIntro ? (drawnRef.current ?? drawnNow()) : (drawnRef.current ?? from);
     let raf = 0;
     const frame = () => {
       raf = 0;
@@ -355,20 +455,27 @@ export function ReadingPath() {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       const target = drawnNow();
-      const gap = target - drawnSoFar;
-      const far = Math.abs(gap) / 500;
-      const step = Math.sign(gap) * Math.min(Math.abs(gap) * (1 - Math.exp(-dt * EASE * (1 + far))), TOP_SPEED * (1 + far * 2) * dt);
-      drawnSoFar = Math.abs(gap) < 1 ? target : drawnSoFar + step;
+      if (introing && viewY() <= 8) {
+        const t = Math.min(1, (now - (introClock.current ?? now)) / INTRO_MS);
+        drawnSoFar = from + (marks.introLen - from) * t;
+        if (t >= 1) introing = false;
+      } else {
+        introing = false;
+        scrollVel *= Math.exp(-dt * 5);
+        const u = Math.min(1, Math.abs(scrollVel) / 1400);
+        const follow = FOLLOW_LAZY + (FOLLOW_FAST - FOLLOW_LAZY) * u;
+        const gap = target - drawnSoFar;
+        drawnSoFar = Math.abs(gap) < 0.5 ? target : drawnSoFar + gap * (1 - Math.exp(-dt * follow));
+      }
       const drawn = drawnSoFar;
       drawnRef.current = drawn;
-      const moving = drawn !== target;
-      if (moving) raf = requestAnimationFrame(frame);
+      const moving = introing || Math.abs(drawn - target) > 0.5 || Math.abs(scrollVel) > 12;
       sync("dots", marks.dots, drawn);
       sync("eaten", marks.eaten, drawn);
       sync("rings", marks.rings, drawn, true);
       sync("stations", marks.stations, drawn, true);
       for (const b of reveal) {
-        const on = drawn >= b.pass.start;
+        const on = target >= b.pass.start; // content follows the wheel; the line can lag behind
         if (on === b.on) continue;
         b.on = on;
         b.el.classList.toggle("is-reached", on);
@@ -406,12 +513,17 @@ export function ReadingPath() {
           pacman.setAttribute("transform", `translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${((angle * 180) / Math.PI).toFixed(1)})`);
         }
       }
+      if (moving) raf = requestAnimationFrame(frame);
     };
     const onScroll = () => {
-      if (!raf) {
-        lastTime = performance.now() - 16;
-        raf = requestAnimationFrame(frame);
-      }
+      const y = viewY();
+      const t = performance.now();
+      const sdt = Math.max(8, t - lastScrollAt) / 1000;
+      scrollVel = (y - lastScrollPos) / sdt;
+      lastScrollPos = y;
+      lastScrollAt = t;
+      if (introing && y > 8) introing = false;
+      if (!raf) raf = requestAnimationFrame(frame);
     };
     frame();
     // a hovered project lights its ring on the line
@@ -419,12 +531,73 @@ export function ReadingPath() {
       const i = (e as CustomEvent<number | null>).detail;
       groups.rings.forEach((ring, k) => ring.classList.toggle("is-hot", k === i));
     };
+    // a plucked string: the wave travels along the path, dots move on the local normal (so curves sag, not just Y)
+    const onLineHit = (e: Event) => {
+      if (reduced) return;
+      const { x, y, k } = (e as CustomEvent<{ x: number; y?: number; k: number }>).detail;
+      const box = svg.getBoundingClientRect();
+      const hitX = x - box.left;
+      const hitY = y != null ? y - box.top : route.floorY;
+      const dots = marks.dots;
+      let hitLen = 0;
+      let best = Infinity;
+      for (const d of dots) {
+        const dist = Math.hypot(d.x - hitX, d.y - hitY);
+        if (dist < best) {
+          best = dist;
+          hitLen = d.len;
+        }
+      }
+      const spread = 220;
+      const strength = k ?? 0.7;
+      const pulse = (list: { x: number; y: number; len: number }[], els: SVGCircleElement[]) => {
+        list.forEach((d, i) => {
+          const along = Math.abs(d.len - hitLen);
+          if (along > spread * 2.6) return;
+          const el = els[i];
+          if (!el?.classList.contains("is-on")) return;
+          const amp = 22 * strength * Math.exp(-(along * along) / (2 * spread * spread));
+          if (amp < 0.4) return;
+          const a = list[Math.max(0, i - 2)];
+          const b = list[Math.min(list.length - 1, i + 2)];
+          const tx = b.x - a.x;
+          const ty = b.y - a.y;
+          const m = Math.hypot(tx, ty) || 1;
+          let nx = -ty / m;
+          let ny = tx / m;
+          if (ny < 0) (nx = -nx), (ny = -ny); // sag downward
+          const x1 = (nx * amp).toFixed(1);
+          const y1 = (ny * amp).toFixed(1);
+          const x2 = (-nx * amp * 0.28).toFixed(1);
+          const y2 = (-ny * amp * 0.28).toFixed(1);
+          const x3 = (nx * amp * 0.1).toFixed(1);
+          const y3 = (ny * amp * 0.1).toFixed(1);
+          // hops stack instead of cancelling, so a run of landings reads as one string, not a restart
+          const running = el.getAnimations().filter((anim) => anim.playState === "running");
+          if (running.length > 2) running[0].cancel();
+          el.animate(
+            [
+              { transform: "translate(0px, 0px)", offset: 0 },
+              { transform: `translate(${x1}px, ${y1}px)`, offset: 0.18 },
+              { transform: `translate(${x2}px, ${y2}px)`, offset: 0.42 },
+              { transform: `translate(${x3}px, ${y3}px)`, offset: 0.7 },
+              { transform: "translate(0px, 0px)", offset: 1 },
+            ],
+            { duration: 1080, delay: along * 0.4, easing: "linear", composite: "add" },
+          );
+        });
+      };
+      pulse(dots, groups.dots);
+      pulse(marks.stations, groups.stations);
+    };
     window.addEventListener("project-hover", onProject);
+    window.addEventListener("line-hit", onLineHit);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("resize", onScroll, { passive: true });
     return () => {
       window.removeEventListener("project-hover", onProject);
+      window.removeEventListener("line-hit", onLineHit);
       window.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("resize", onScroll);
@@ -436,12 +609,12 @@ export function ReadingPath() {
   }, [marks, route]);
 
   return (
-    <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY}>
+    <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY} data-lane-y={route?.laneY}>
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
       {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.rings.map((r, i) => <circle key={`r${i}`} className="reading-path__ring" cx={r.x} cy={r.y} r={10} />)}
-      {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={4} />)}
+      {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={STATION_R} />)}
       <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
       <path className="reading-path__pacman" />
     </svg>

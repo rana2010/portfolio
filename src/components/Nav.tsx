@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { MoonIcon, SunIcon, useTheme } from "./theme";
 import { playBall } from "./ball/playBall";
@@ -12,21 +12,32 @@ export function Nav() {
   const ball = useRef<HTMLSpanElement>(null);
   const { pathname } = useLocation();
   const onHome = pathname === "/" || pathname === "/home";
+  const [scrolled, setScrolled] = useState(false);
+
   useEffect(() => {
     if (!ball.current || !onHome) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     return playBall(ball.current);
   }, [onHome]);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <>
-      <header className="site-nav">
+      <header className={scrolled ? "site-nav is-scrolled" : "site-nav"}>
         <Link className="site-nav__name" to="/" viewTransition aria-label="Rana Ebrahim, home">
           {/* Rana's own signature, drawn in the text colour (the PNG is only used as a mask) */}
           <span className="site-nav__sig" style={{ "--sig": `url(${asset("/signature.png?v=7")})` } as CSSProperties} />
         </Link>
         <nav className="site-nav__links" aria-label="Main">
-          <NavLink to="/handcrafted" viewTransition>Handcrafted</NavLink>
+          <NavLink to="/handcrafted" viewTransition>
+            Handcrafted
+          </NavLink>
           <a href={asset(RESUME)} target="_blank" rel="noreferrer">
             Resume
           </a>

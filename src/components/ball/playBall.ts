@@ -179,8 +179,6 @@ export function playBall(el: HTMLElement) {
     return list;
   };
 
-  const ripple = (k: number) =>
-    window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: pos.x, y: pos.y + R, k } }));
   const dipSay = () =>
     document.querySelector(".hi__big")?.animate(
       [{ transform: "translateY(0)" }, { transform: "translateY(4px)" }, { transform: "translateY(0)" }],
@@ -215,7 +213,8 @@ export function playBall(el: HTMLElement) {
     if (t >= T) {
       const impact = a.gDown * a.tDown;
       squash = Math.min(1, impact / 1500);
-      if (a.hit) ripple(Math.min(0.9, 0.2 + impact / 2600));
+      const k = Math.min(1.45, 0.5 + impact / 1600);
+      if (a.hit === "line") window.dispatchEvent(new CustomEvent("line-hit", { detail: { x: pos.x, y: pos.y + R, k } }));
       if (a.hit === "say") dipSay();
       ai += 1;
       t0 = now - (t - T) * 1000; // carry the leftover time into the next arc

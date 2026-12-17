@@ -1,9 +1,9 @@
-import { piecePlatforms, simulate } from "./physics";
+import { playPlatforms, simulate } from "./physics";
 import { place, positionOf, restOf } from "./stage";
 
-// Drag Poky and let go: it flies with real physics (see physics.ts), can land on the pieces,
-// and stays where it comes to rest. While held it follows the pointer with a soft lag and never
-// leaves the screen. A plain click still opens the chat.
+// Drag Poky and let go: it flies with real physics (see physics.ts), can land on the pieces
+// or the reading line, and stays where it comes to rest. While held it follows the pointer
+// with a soft lag and never leaves the screen. A plain click still opens the chat.
 export function makeThrowable(
   el: HTMLElement,
   hooks: { canStart: () => boolean; onStart: () => void; onEnd: () => void },
@@ -71,7 +71,7 @@ export function makeThrowable(
     const cap = (v: number) => Math.max(-3000, Math.min(3000, v)); // lively, never wild
     const vx = dt ? cap((b.x - a.x) / dt) : 0;
     const vy = dt ? cap((b.y - a.y) / dt) : 0;
-    stop = simulate(el, { vx, vy }, piecePlatforms(), hooks.onEnd);
+    stop = simulate(el, { vx, vy }, playPlatforms(), hooks.onEnd);
   };
   // a drag must not also open the chat
   const click = (e: MouseEvent) => {

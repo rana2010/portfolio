@@ -7,7 +7,7 @@ const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digi
 const NEAR_BOTTOM = 80; // px: closer than this counts as "reading the latest"
 
 // The small chat box that opens above Poky. States: opening line with suggested questions, a
-// question in flight (typing dots, "thinking…"), an answer with an optional link into the site
+// question in flight (typing dots in the thread only), an answer with an optional link into the site
 // and follow-up questions, "I don't know", off-topic, and an error line if an AI relay fails.
 // Suggestions live in the conversation, so they scroll away with it; if the reader has scrolled
 // up, new messages don't yank them down: a "Latest" button appears instead.
@@ -66,9 +66,8 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
     <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
         <span className="poky-chat__who">
-          <PokyMark small busy={thinking} />
+          <PokyMark small />
           <strong>Poky</strong>
-          <span className="poky-chat__status" aria-live="polite">{thinking ? "thinking…" : ""}</span>
         </span>
         <button type="button" aria-label="Close chat" onClick={onClose}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
