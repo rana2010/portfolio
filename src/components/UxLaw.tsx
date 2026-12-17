@@ -1,8 +1,8 @@
 import { useId } from "react";
 
 // The UX law or principle behind a design decision. One small label, used the same way on every case study:
-// an orange dot and the law's name, underlined with dots like a defined term. Hover it, or reach it with the
-// keyboard, and a small card explains the law in one line.
+// the law's name, underlined with dots like a defined term. Hover it, or reach it with the keyboard, and a
+// small tooltip gives its meaning in one line.
 export type Law = { name: string; meaning: string };
 
 export const LAWS = {
@@ -16,10 +16,8 @@ export function UxLaw({ law }: { law: Law }) {
   const tip = useId();
   return (
     <span className="ux-law" tabIndex={0} aria-describedby={tip}>
-      <span className="ux-law__dot" aria-hidden="true" />
       <span className="ux-law__name">{law.name}</span>
       <span className="ux-law__tip" role="tooltip" id={tip}>
-        <strong>{law.name}</strong>
         {law.meaning}
       </span>
     </span>

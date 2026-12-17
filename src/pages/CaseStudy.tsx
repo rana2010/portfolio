@@ -95,7 +95,7 @@ export function CaseStudy() {
             the detours
           </h1>
           <p className="ds-hero__lede">
-            <strong>Agents left the chat for extra tabs, notes and paraphrase tools. Team leads could see problems and couldn’t act.</strong>{" "}
+            Agents left the chat for extra tabs, notes and paraphrase tools. Team leads could see problems and couldn’t act.
             Context, history and AI replies now sit in the chat.
           </p>
           <dl className="ds-meta">
@@ -186,16 +186,9 @@ export function CaseStudy() {
           </ul>
           <figure className="quote">
             <blockquote>
-              When a chat starts, I need to immediately see if the customer has previous complaints and their
-              status.
+              <p>“When a chat starts, I need to immediately see if the customer has previous complaints and their status.”</p>
             </blockquote>
-            <figcaption>
-              <span className="quote__avatar" aria-hidden="true">L1</span>
-              <span>
-                L1 agent
-                <small>Research interview</small>
-              </span>
-            </figcaption>
+            <figcaption>L1 agent, research interview</figcaption>
           </figure>
         </Section>
 
