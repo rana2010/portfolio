@@ -31,7 +31,8 @@
      Big sizes are fluid, so phones step down without per-page overrides. */
   --font-sans: "Inter", Helvetica, Arial, sans-serif;
   --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --t-display: clamp(44px, 6.6vw, 96px); --lh-display: 1.02; /* page titles, hero, Say hi, next project */
+  --t-sign-off: clamp(56px, 9vw, 120px); --lh-sign-off: 1;    /* "Say hi!" only: the closing moment fills the width */
+  --t-display: clamp(44px, 6.6vw, 96px); --lh-display: 1.02; /* page titles, hero, next project */
   --t-h1: clamp(36px, 4.4vw, 56px);      --lh-h1: 1.08;      /* big numbers, statements */
   --t-h2: clamp(28px, 3vw, 40px);        --lh-h2: 1.2;       /* section headings, project names */
   --t-h3: clamp(24px, 2.4vw, 32px);      --lh-h3: 1.25;      /* sub-sections, About statement */
@@ -2983,7 +2984,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .site-footer--hi .site-footer__links { margin: 0 0 var(--space-2); }
 .site-footer--hi .hi__big { width: fit-content; }
 /* v1.2.0 · "Say hi!" on one line; Email copies */
-.hi__big { display: block; white-space: nowrap; font-size: var(--t-display); line-height: var(--lh-display); }
+.hi__big { display: block; white-space: nowrap; font-size: var(--t-sign-off); line-height: var(--lh-sign-off); }
 .hi__big em { display: inline; }
 .copy-email.is-copied { color: var(--signal); }
 /* v1.2.1 · end-of-page rounds: tooltip on each rest, tooltip flips when the ball is in the left corner */

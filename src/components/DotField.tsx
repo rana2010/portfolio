@@ -631,12 +631,17 @@ export function DotField({
       wake();
     };
 
+    // the dots answer only things you can use (projects, links, buttons, Poky), so the effect says "this is clickable"
+    const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], input, textarea, .poky';
+    const onClickable = (target: EventTarget | null) => target instanceof Element && !!target.closest(CLICKABLE);
     const locate = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       return {
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
-        inside: event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom,
+        inside:
+          onClickable(event.target) &&
+          event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom,
       };
     };
 
@@ -669,7 +674,7 @@ export function DotField({
     let touchTimer = 0;
     const onTouchMove = (event: TouchEvent) => {
       const t = event.touches[0];
-      if (!t) return;
+      if (!t || !onClickable(event.target)) return;
       const rect = container.getBoundingClientRect();
       pointer.x = t.clientX - rect.left;
       pointer.y = t.clientY - rect.top;
