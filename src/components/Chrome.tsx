@@ -4,4 +4,4 @@ export { CairoTime } from "./CairoTime";
 export { Nav } from "./Nav";
 export { Footer } from "./Footer";
 export { Dots } from "./Dots";
-export { ReadProgress, useTapRing } from "./effects";
+export { useTapRing } from "./effects";

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Compare, DetourMap, Piece, PulsePrototype, Stage, VipQueue } from "../components/PulseVisuals";
-import { Dots, Footer, Nav, ReadProgress } from "../components/Chrome";
+import { Dots, Footer, Nav } from "../components/Chrome";
+import { SectionRail, type RailItem } from "../components/SectionRail";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 import { LAWS, UxLaw } from "../components/UxLaw";
@@ -67,9 +68,12 @@ const decisions = [
   },
 ];
 
+const slug = (label: string) => label.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+const RAIL: RailItem[] = ["Context", "Research", "Process", "What I designed", "Decisions"].map((label) => ({ id: slug(label), label }));
+
 function Section({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="ds-section">
+    <section className="ds-section" id={slug(label)}>
       <h2 className="ds-section__label">{label}</h2>
       <div className="ds-section__body">{children}</div>
     </section>
@@ -85,7 +89,6 @@ export function CaseStudy() {
     <div className="page case ds-case">
       <Dots />
       <Nav />
-      <ReadProgress />
       <main>
         <header className="ds-hero">
           <p className="ds-hero__eyebrow"><span className="ds-hero__name" style={{ viewTransitionName: "work-pulse" }}>Pulse</span></p>
@@ -97,6 +100,10 @@ export function CaseStudy() {
           <p className="ds-hero__lede">
             Agents left the chat for extra tabs, notes and paraphrase tools. Team leads could see problems and couldn’t act.
             Context, history and AI replies now sit in the chat.
+          </p>
+          <p className="ds-hero__result">
+            <strong>−20%</strong>
+            <span>average handling time in the first 6 months after agents onboarded, with no other workflow changes. Reported by the PM.</span>
           </p>
           <dl className="ds-meta">
             <div>
@@ -136,16 +143,9 @@ export function CaseStudy() {
           />
         </div>
 
-        <Section label="Result">
-          <div className="metric">
-            <p className="metric__label">Average handling time</p>
-            <p className="metric__value">−20%</p>
-            <p className="metric__note">
-              In the first 6 months after agents onboarded, with no other workflow changes. Reported by the PM.
-            </p>
-          </div>
-        </Section>
-
+        <div className="ds-read">
+          <SectionRail items={RAIL} />
+          <div className="ds-read__main">
         <Section label="Context">
           <p>Pulse is noon’s internal support platform: the chat agents answer customers in, and a live dashboard for their team leads.</p>
           <DetourMap />
@@ -327,7 +327,8 @@ export function CaseStudy() {
             ))}
           </div>
         </Section>
-
+          </div>
+        </div>
       </main>
       <Footer next={{ name: "CS Analytics Bot", to: "/work/analyst" }} />
       <Poky entrance="end" starters={PAGE_STARTERS.pulse} />
