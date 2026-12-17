@@ -42,17 +42,17 @@ export function Footer({
   plain?: boolean; // just the base line, no "Say hi!"
 }) {
   // case studies and Handcrafted have no "Say hi!" block, so their base line carries the contact links
+  // the bottom line carries the CV on every page; pages without the "Say hi!" block add Email and LinkedIn
   const base = (withLinks: boolean) => (
     <div className="site-footer__base">
-      <p>© 2026 Rana Ebrahim</p>
+      <a className="u-link" href={asset(CV)} target="_blank" rel="noreferrer">
+        Download CV
+      </a>
       {withLinks ? (
         <p className="site-footer__contact">
           <CopyEmail />
           <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
             LinkedIn
-          </a>
-          <a className="u-link" href={asset(CV)} target="_blank" rel="noreferrer">
-            CV
           </a>
         </p>
       ) : null}
@@ -79,9 +79,6 @@ export function Footer({
         <CopyEmail />
         <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
           LinkedIn
-        </a>
-        <a className="u-link" href={asset(CV)} target="_blank" rel="noreferrer">
-          CV
         </a>
       </div>
       <p className="hi__big">

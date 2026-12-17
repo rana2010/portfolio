@@ -1551,7 +1551,7 @@ body { font-family: var(--font-sans); }
   .home-ds { --t-hero: clamp(38px, 10vw, 46px); --t-xl: 28px; --t-xl-lh: 34px; --t-l: 22px; --t-l-lh: 30px; --t-m: 18px; --t-m-lh: 26px; --t-small: 13px; --t-small-lh: 20px; }
 }
 .home-hero__title { font-size: var(--t-hero); line-height: 0.95; }
-.home-hero__sub { font-family: var(--font-display); font-size: var(--t-hero); line-height: 0.95; } /* the end of the hero sentence, same size, softer colour */
+.home-hero__sub { font-family: var(--font-display); font-size: var(--t-m); line-height: var(--t-m-lh); }
 .work-list__name { font-family: var(--font-display); font-size: var(--t-xl); line-height: var(--t-xl-lh); }
 .home-about__big { font-family: var(--font-display); font-size: var(--t-l); line-height: var(--t-l-lh); letter-spacing: -0.01em; }
 .home-about__body > p:not(.home-about__big),
@@ -2172,11 +2172,11 @@ body { font-family: var(--font-sans); }
   font-weight: 560;
 }
 .home-hero__sub {
-  margin: 0;
-  color: var(--ink-3);
+  margin: var(--space-3) 0 0;
+  color: var(--ink-2);
   font-family: var(--font-display);
-  font-weight: 640;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 /* v0.3.11: hero sized like his (two lines at 1440), dots only while hovering */
 
