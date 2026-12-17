@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { Poky } from "../components/poky/Poky";
-import { CASE_STARTERS } from "../components/poky/answers";
+import { PAGE_STARTERS } from "../components/poky/answers";
 import { EchoFlow } from "../components/EchoFlow";
 import { Editable } from "../components/EditContext";
 
@@ -156,7 +156,7 @@ export function Echo() {
         </section>
       </main>
       <Footer next={{ name: "Pulse", to: "/work/pulse" }} />
-      <Poky entrance="end" starters={CASE_STARTERS.echo} />
+      <Poky entrance="end" starters={PAGE_STARTERS.echo} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { Poky } from "../components/poky/Poky";
+import { PAGE_STARTERS } from "../components/poky/answers";
 
 type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[] };
 
@@ -168,7 +169,7 @@ export function Handcrafted() {
           </div>
         </div>
       ) : null}
-      <Poky />
+      <Poky starters={PAGE_STARTERS.handcrafted} />
       <Footer plain />
     </div>
   );

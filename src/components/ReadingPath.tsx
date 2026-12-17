@@ -18,8 +18,8 @@ const EAT_RADIUS = 10;
 const PAC_R = 13;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
-const TOP_SPEED = 800; // px of line per second: the calm pace the line (and Pac-Man) never goes past
-const EASE = 1.4; // how quickly it closes the distance to where the scroll is (per second) // Pac-Man's radius, px
+const TOP_SPEED = 1600; // px of line per second: the calm pace the line (and Pac-Man) never goes past
+const EASE = 3; // how quickly it closes the distance to where the scroll is (per second) // Pac-Man's radius, px
 // the blocks that appear as the line reaches them: everything after the hero, and the footer
 const REVEAL = "main > :not(.home-hero) :is(h2, h3, p, li), .site-footer--hi > *";
 
@@ -146,8 +146,8 @@ export function ReadingPath() {
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
         { x: gx(L + Wm * 0.85), y: -P * 2 }, // from the very top of the page
-        { x: gx(L + Wm * 0.85), y: gy(label.t - P * 1.5) }, // turning left just above the hero text
-        { x: edgeL, y: gy(label.t - P * 1.5) }, // hugging the headline round its left
+        { x: gx(L + Wm * 0.85), y: gy(label.t - P * 2.5) }, // turning left above the hero text, clear of the label
+        { x: edgeL, y: gy(label.t - P * 2.5) }, // hugging the headline round its left
         { x: edgeL, y: gy(sub.b + P * 1.2) },
         { x: ringX, y: gy(sub.b + P * 1.2), r: turn }, // just under it, a big easy curve down to the work
         ...rings.map((r) => ({ ...r, through: true })), // straight down through every ring
@@ -271,6 +271,7 @@ export function ReadingPath() {
     const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
     const pacman = svg.querySelector<SVGPathElement>(".reading-path__pacman");
     let lastDrawn = drawnRef.current ?? -1;
+    let lastY = window.scrollY;
     let chomping = document.documentElement.classList.contains("ball-chomping");
     const floorLen = Math.max(0, marks.total - route.straight);
     type Pass = { start: number; end: number; across: boolean; pts: { len: number; x: number; y: number }[] };
@@ -371,8 +372,11 @@ export function ReadingPath() {
       const live = drawn > 0 && !!tip;
       // original: the tip is a head on the way down; scrolling up turns it into Pac-Man, which eats
       // the line until you draw forward again. Stays across remounts via ball-chomping on <html>.
-      if (lastDrawn >= 0 && drawn < lastDrawn - 0.5) chomping = true;
+      // Pac-Man only when YOU scroll back up (not when the layout settles and the line shortens itself)
+      const y = window.scrollY;
+      if (lastDrawn >= 0 && drawn < lastDrawn - 0.5 && y < lastY - 1) chomping = true;
       else if (lastDrawn >= 0 && drawn > lastDrawn + 0.5) chomping = false;
+      lastY = y;
       lastDrawn = drawn;
       const pac = chomping && live && !pokyOut();
       document.documentElement.classList.toggle("ball-chomping", pac);

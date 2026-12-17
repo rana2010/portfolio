@@ -3,6 +3,7 @@ import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
 import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
+import { PAGE_STARTERS } from "../components/poky/answers";
 
 const career = [
   { company: "noon", years: "Jan 2025 – Present" },
@@ -35,10 +36,6 @@ export function Home() {
             <br className="home-hero__br" /> design decisions
           </h1>
           <p className="home-hero__sub">and ship prototypes in code.</p>
-          <div className="home-hero__foot">
-            <span />
-            <a href="#work">Scroll ↓</a>
-          </div>
         </section>
 
         <WorkList />
@@ -98,7 +95,7 @@ export function Home() {
         </section>
       </main>
       <Footer />
-      <Poky entrance="summoned" />
+      <Poky entrance="summoned" starters={PAGE_STARTERS.home} />
     </div>
   );
 }
