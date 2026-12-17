@@ -12,7 +12,7 @@ import { pokyOut } from "./poky/summon";
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
+type Route = { d: string; floorY: number; intro: Pt; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
 const PHONE = 640;
 const EAT_RADIUS = 10;
 const PAC_R = 13;
@@ -35,6 +35,7 @@ export function ReadingPath() {
     rings: { x: number; y: number; len: number }[];
     stations: { x: number; y: number; len: number }[];
     samples: { len: number; x: number; y: number; at: number }[];
+    introAt: number; // the reading depth of the run just above the headline: on arrival the line comes in and stops there
   } | null>(null);
 
   // 1) design the route from where things sit on the page
@@ -105,7 +106,9 @@ export function ReadingPath() {
 
       const mid = (a: number, b: number) => (a + b) / 2;
       const turn = Math.min(P * 12, Math.max(P * 5, W * 0.2)); // corner size follows the screen
-      const edgeL = gx(Math.max(P * 0.5, L - (slim ? 0 : P))); // hugging the content's left edge
+      // hugging the content's left edge. On a phone the grid column lands right on the text edge, so the line
+      // sits halfway into the margin instead (off the grid) and never touches the first letters
+      const edgeL = phone ? Math.round(L * 0.45) : gx(Math.max(P * 0.5, L - (slim ? 0 : P)));
       const overL = slim ? edgeL : gx(L + P * 0.5); // on a narrow page stay in the gutter, not through the type
       const eduX = edgeL; // the curve round Education swings wide, out to the left edge of the content
       const hugR = slim ? gx(W - P * 0.4) : gx(Math.min(W - P * 0.5, L + Wm + P)); // hugging the content's right edge
@@ -192,7 +195,7 @@ export function ReadingPath() {
         if (i === route.length - 2) floorStart = b.x;
       }
       d += ` L ${f(floorR)} ${f(floorY)}`;
-      setRoute({ d, floorY, straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
+      setRoute({ d, floorY, intro: { x: edgeL, y: gy(label.t - P * 2.5) }, straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
     };
 
     let t = 0;
@@ -254,6 +257,7 @@ export function ReadingPath() {
       rings: at(route.rings),
       stations: at(route.stations),
       samples,
+      introAt: samples.reduce((a, q) => (Math.hypot(q.x - route.intro.x, q.y - route.intro.y) < Math.hypot(a.x - route.intro.x, a.y - route.intro.y) ? q : a), samples[0]).at,
     });
   }, [route]);
 
@@ -335,7 +339,8 @@ export function ReadingPath() {
       const near = Math.max(0, Math.min(1, 1 - (max - y) / (H * 0.6)));
       if (near >= 0.999) return total;
       const settle = Math.min(1, y / (H * 0.5));
-      const readY = y + H * (0.3 + 0.25 * settle + 0.45 * near); // the line follows the reader's scroll
+      // on arrival the line comes in and stops just above the headline; every pixel of scroll then moves it on
+      const readY = y + Math.max(H * (0.3 + 0.25 * settle + 0.45 * near), marks.introAt);
       let k = 0;
       while (k < samples.length && samples[k].len <= floorLen && samples[k].at <= readY) k++;
       const upTo = samples[Math.max(0, k - 1)]?.len ?? 0;
@@ -435,7 +440,7 @@ export function ReadingPath() {
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
       {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
-      {marks?.rings.map((r, i) => <circle key={`r${i}`} className="reading-path__ring" cx={r.x} cy={r.y} r={14} />)}
+      {marks?.rings.map((r, i) => <circle key={`r${i}`} className="reading-path__ring" cx={r.x} cy={r.y} r={10} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={4} />)}
       <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
       <path className="reading-path__pacman" />

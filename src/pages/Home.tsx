@@ -86,7 +86,7 @@ export function Home() {
                     {f.step}
                   </span>
                   <span className="home-flow__line">{f.line}</span>
-                  <span className="home-flow__tools">{f.tools.join(", ")}</span>
+                  <span className="home-flow__tools">{f.tools.join(" · ")}</span>
                 </li>
               ))}
             </ol>
