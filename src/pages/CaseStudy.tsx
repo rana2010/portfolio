@@ -52,13 +52,13 @@ const decisions = [
     constraint: "Context and saved replies lived outside the chat.",
     decision: "A side panel with live timers and history, and AI replies in the composer.",
     tradeoff: "No in-chat notes, so agents lean on AI replies, not their own scripts.",
-    law: LAWS.proximity,
+    law: LAWS.recognition,
   },
   {
     constraint: "Fixing an AI draft took longer than pasting a saved reply.",
     decision: "A summary opens every chat. Drafts stay editable before sending.",
     tradeoff: "No global off switch: agents turn AI off chat by chat, with a confirm step, so AI stays the default.",
-    law: LAWS.disclosure,
+    law: LAWS.control,
   },
   {
     constraint: "Team leads saw numbers they couldn’t act on.",

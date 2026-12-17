@@ -20,8 +20,10 @@ export function SectionRail({ items }: { items: RailItem[] }) {
       if (!els.length) return;
       const reading = window.innerHeight * 0.35; // where the eye is
       let at = 0;
+      // a section counts from where its words start, not from the top of its padding
+      const startOf = (el: HTMLElement) => el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop);
       els.forEach((el, k) => {
-        if (el.getBoundingClientRect().top <= reading) at = k;
+        if (startOf(el) <= reading) at = k;
       });
       setActive(at);
       const start = els[0].getBoundingClientRect().top + window.scrollY;
