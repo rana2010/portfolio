@@ -1,0 +1,234 @@
+// What Poky knows. Every answer comes from Rana_Profile_Facts.md (the portfolio's single source of
+// truth): no invented metrics, "3+ years" only with Promolinks counted, no internal noon names,
+// never "actively interviewing". Each topic has words that point to it, a 2-4 sentence answer in a
+// light, friendly voice, an optional link into the site and two follow-up questions.
+
+export const EMAIL = "ranaebrahim@aucegypt.edu";
+export const LINKEDIN = "https://www.linkedin.com/in/rana-ebrahimm/";
+
+export type PokyLink = { label: string; to: string; external?: boolean };
+export type Topic = { id: string; words: RegExp[]; answer: string; link?: PokyLink; next?: string[] };
+
+const PULSE: PokyLink = { label: "Read the Pulse case study", to: "/work/pulse" };
+const ANALYST: PokyLink = { label: "See the AI Analyst", to: "/work/analyst" };
+const ECHO: PokyLink = { label: "Read the Echo case study", to: "/work/echo" };
+const MAIL: PokyLink = { label: `Email Rana`, to: `mailto:${EMAIL}`, external: true };
+
+export const STARTERS = ["What did Rana design at noon?", "How does the AI Analyst work?", "What changed after Pulse launched?"];
+
+export const TOPICS: Topic[] = [
+  {
+    id: "who-poky",
+    words: [/\bwho('?s| is| are)? (poky|you)\b/, /\bwhat('?s| is| are) (poky|you)\b/, /\bare you (an? )?(ai|bot|real|human|rana)\b/],
+    answer:
+      "I'm Poky, a small assistant on Rana's portfolio. I only know what's on this site and in her CV, so I won't make things up. For anything else, Rana is one email away.",
+    next: ["What did Rana design at noon?", "How can I contact Rana?"],
+  },
+  {
+    id: "impact",
+    words: [/\bresults?\b/, /\bimpact\b/, /\bmetrics?\b/, /\baht\b/, /\bhandling time\b/, /\boutcome\b/, /\bnumbers?\b/, /\bchanged after\b/, /\bsuccess\b/, /\breduc/, /\bcosts?\b/, /\bsav(e|ed|ings)\b/],
+    answer:
+      "Pulse's headline outcome: 20% lower average handling time in the first 6 months, with no other workflow changes. It's the one outcome metric on this site: the other projects are internal or still in development, so there's no honest number to show yet.",
+    link: PULSE,
+    next: ["What decisions did she make on Pulse?", "How does she do research?"],
+  },
+  {
+    id: "decisions",
+    words: [/\bdecisions?\b/, /\btrade-?offs?\b/, /\bcanned repl/, /\bvip\b/, /\bwhy did she\b/, /\bchoices?\b/],
+    answer:
+      "Two favourites from Pulse: she cut canned replies so agents would adopt the new AI replies instead of falling back on old habits. And when a stakeholder asked for a buzzing alert for VIP customers, she chose a calm crown badge, because a buzz interrupts agents mid-reply while they juggle several chats.",
+    link: PULSE,
+    next: ["What is behavioral design?", "What changed after Pulse launched?"],
+  },
+  {
+    id: "pulse",
+    words: [/\bpulse\b/, /\bsupport platform\b/, /\bagent (chat|workspace|inbox)\b/, /\bproud(est)?\b/, /\bbest (project|work)\b/, /\bdashboard\b/],
+    answer:
+      "Pulse is noon's AI-powered customer support platform, used daily by 200+ agents across noon marketplaces. Rana was the sole product designer, working with a PM from discovery to launch, in Arabic and English, dark and light. The team lead dashboard v2 in the case study is a proposal, not shipped.",
+    link: PULSE,
+    next: ["What changed after Pulse launched?", "What decisions did she make on Pulse?"],
+  },
+  {
+    id: "analyst",
+    words: [/\bai analyst\b/, /\banalyst\b/, /\banalytics\b/, /\bfour agents\b/, /\bapprov/, /\bcs bot\b/, /\bchat ?bots?\b/, /\bconversational\b/],
+    answer:
+      "The AI Analyst answers questions about support data in plain language. You ask in a chat, then four agents run in order (plan, query, themes, report), and each waits for your approval. It's slower than a one-shot answer on purpose: people can stop a wrong plan before it turns into a confident-looking report.",
+    link: ANALYST,
+    next: ["How was it built?", "How does she use AI?"],
+  },
+  {
+    id: "built",
+    words: [/\bhow (was it|did she) (build|built|make|made|code)/, /\bvibe/, /\bbuilt\b/, /\bcode\b/, /\bcoding\b/, /\bprototyp/, /\bdevelop(er)?\b/],
+    answer:
+      "She builds with Cursor and Claude, in React with Tailwind CSS and shadcn/ui. The AI Analyst took her about a week, and on Pulse she replaced static mockups with working prototypes, which sped up alignment with stakeholders and handoff to developers. This site is built in code too.",
+    link: ANALYST,
+    next: ["How does she use AI?", "What tools does she use?"],
+  },
+  {
+    id: "echo",
+    words: [/\becho\b/, /\bcrm\b/, /\bzoho\b/, /\bticket/, /\bprogressive disclosure\b/],
+    answer:
+      "Echo is noon's new internal CRM, replacing Zoho, designed from scratch. Ticket creation took three tries: a scroll rail confused agents, a numbered stepper broke because fields change by department, and progressive disclosure finally worked. It's still in development, so there's no usage data yet.",
+    link: ECHO,
+    next: ["How does she do research?", "What did Rana design at noon?"],
+  },
+  {
+    id: "accessibility",
+    words: [/\baccessib/, /\bwcag\b/, /\bcontrast\b/, /\ba11y\b/],
+    answer:
+      "On Pulse she tested several text and background colour pairs before choosing the final palette, so agents on long shifts wouldn't strain their eyes. The final colours pass WCAG 2 AA contrast.",
+    link: PULSE,
+    next: ["What decisions did she make on Pulse?", "How does she do research?"],
+  },
+  {
+    id: "behavioral",
+    words: [/\bbehavio(u)?ral\b/, /\bpsychology\b/, /\bgamif/, /\bhabits?\b/, /\bnudge/, /\bengagement\b/],
+    answer:
+      "Behavioral design means designing for what people actually do, not what they say. On Pulse that meant removing canned replies so agents would build a new habit with AI replies. She also has a Gamification certificate from the University of Pennsylvania (Coursera), 2024.",
+    link: PULSE,
+    next: ["What decisions did she make on Pulse?", "What is her background?"],
+  },
+  {
+    id: "ai",
+    words: [/\bai\b/, /\bllms?\b/, /\bclaude\b/, /\bgpt\b/, /\bartificial intelligence\b/, /\bmachine learning\b/, /\bcursor\b/],
+    answer:
+      "Two ways. She designs AI products: AI replies and summaries inside Pulse's agent chat, and the AI Analyst. And she designs with AI: Claude and Cursor help her benchmark, prototype in real code and test ideas faster than static screens would.",
+    link: ANALYST,
+    next: ["How does the AI Analyst work?", "What did Rana design at noon?"],
+  },
+  {
+    id: "research",
+    words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bprocess\b/, /\bhow does she work\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/],
+    answer:
+      "Research first. On Pulse she ran several rounds of interviews with agents and team leads, two focus groups (Arabic and English) and a team lead workflow session, then synthesised it all in Dovetail. One finding shaped the design: the information agents hunted for in other tools was already on screen, just not findable.",
+    link: PULSE,
+    next: ["What decisions did she make on Pulse?", "What tools does she use?"],
+  },
+  {
+    id: "hardest",
+    words: [/\bhard(est)?\b/, /\bchalleng/, /\bfail/, /\bmistake/, /\bwent wrong\b/, /\bweakness/, /\blearn(ed|t)?\b/],
+    answer:
+      "Echo's ticket form: the first two versions didn't work for agents, and the case study says so. The fix came from research: agents start filling in a ticket while the customer is still talking, so the final form asks for two fields first and shows the rest after.",
+    link: ECHO,
+    next: ["How does she do research?", "What is behavioral design?"],
+  },
+  {
+    id: "handcrafted",
+    words: [/\bhandcraft/, /\bart\b/, /\bdraw/, /\billustrat/, /\bpaint/, /\bkemet\b/, /\bcolor wheel\b/, /\bqueen\b/, /\bhobby|hobbies\b/],
+    answer:
+      "Before screens, there was paper: an ink icon collage, a 3D colour wheel cut and layered by hand, and Kemet, an encrypted map of Egypt decoded by a film sheet. They're right here on the Handcrafted page.",
+    link: { label: "Back to the pieces", to: "/handcrafted" },
+    next: ["What did Rana design at noon?", "Who is Rana?"],
+  },
+  {
+    id: "education",
+    words: [/\beducation\b/, /\bstud(y|ied)\b/, /\buniversity\b/, /\bdegree\b/, /\bauc\b/, /\bcertificat/, /\bcollege\b/],
+    answer:
+      "She has a BA in Communication and Interactive Design from The American University in Cairo (2018 to 2023), and a Gamification certificate from the University of Pennsylvania on Coursera (2024).",
+    next: ["What is her experience?", "What is behavioral design?"],
+  },
+  {
+    id: "experience",
+    words: [/\bexperience\b/, /\byears?\b/, /\bcareer\b/, /\bcv\b/, /\bresume\b/, /\bfawry\b/, /\bpromolinks\b/, /\bprevious\b/, /\bseniority\b/, /\blevel\b/],
+    answer:
+      "About 3 years, all in Cairo: noon since Jan 2025 (Product Designer II since Jun 2026), Fawry in 2024, where she redesigned the Fawry Card and co-created design system components, and Promolinks in 2023.",
+    next: ["What did Rana design at noon?", "Where did she study?"],
+  },
+  {
+    id: "tools",
+    words: [/\btools?\b/, /\bskills?\b/, /\bfigma\b/, /\bstack\b/, /\bsoftware\b/, /\breact\b/],
+    answer:
+      "Research in Dovetail, design in Figma, build with Cursor, Claude, React, Tailwind CSS and shadcn/ui, ship with GitHub. Plus Illustrator and Photoshop for visuals.",
+    next: ["How was it built?", "How does she do research?"],
+  },
+  {
+    id: "team",
+    words: [/\bteam\b/, /\bcollaborat/, /\bstakeholders?\b/, /\bpm\b/, /\bproduct manager\b/, /\bwork with\b/, /\bengineer/, /\bdevelopers\b/],
+    answer:
+      "At noon she's the only designer in the customer support tech squad, so she works closely with a PM and engineering. On Pulse they shaped scope and trade-offs together across two releases.",
+    next: ["What decisions did she make on Pulse?", "What did Rana design at noon?"],
+  },
+  {
+    id: "why",
+    words: [/\bwhy (should|would) (we|i|you)\b/, /\bwhy rana\b/, /\bstrengths?\b/, /\bdifferent\b/, /\bstand out\b/, /\bunique\b/],
+    answer:
+      "She connects research to decisions and can build what she designs: Pulse shipped with a measurable outcome, and the AI Analyst went from idea to working code in a week. You can judge for yourself in the case studies.",
+    link: PULSE,
+    next: ["What changed after Pulse launched?", "How does the AI Analyst work?"],
+  },
+  {
+    id: "hire",
+    words: [/\bhir(e|ing)\b/, /\bavailab/, /\bopen to\b/, /\blooking for\b/, /\bjob\b/, /\bopportunit/, /\brelocat/, /\bvisa\b/, /\bremote\b/, /\bstart date\b/, /\bnotice\b/],
+    answer:
+      "Rana is open to full-time product design roles. For timing, location or anything specific to your team, she'd rather hear it from you directly.",
+    link: MAIL,
+    next: ["What did Rana design at noon?", "How can I contact Rana?"],
+  },
+  {
+    id: "salary",
+    words: [/\bsalary\b/, /\bpay\b/, /\bcompensation\b/, /\brate\b/, /\bhow much\b/],
+    answer: "That one is a conversation for Rana herself, not for a ball on her website.",
+    link: MAIL,
+    next: ["What did Rana design at noon?", "How can I contact Rana?"],
+  },
+  {
+    id: "contact",
+    words: [/\bcontact\b/, /\bemail\b/, /\breach\b/, /\blinkedin\b/, /\btalk to\b/, /\bcall\b/, /\bmeet\b/, /\bphone\b/],
+    answer: `The best way is email: ${EMAIL}. She's on LinkedIn too, and a real conversation beats anything I can tell you.`,
+    link: MAIL,
+    next: ["What did Rana design at noon?", "How does the AI Analyst work?"],
+  },
+  {
+    id: "noon",
+    words: [/\bnoon\b/, /\bdesign(ed)? at\b/, /\bcurrent (job|role|work)\b/, /\bwhat does she do\b/, /\bprojects?\b/, /\bportfolio\b/, /\bwork(ed)? on\b/],
+    answer:
+      "She's the only product designer in noon's customer support tech squad, so she designed all of its products: Pulse (the AI support platform agents use), the AI Analyst, and Echo, a new internal CRM. Pulse is the one to start with.",
+    link: PULSE,
+    next: ["What changed after Pulse launched?", "How does the AI Analyst work?"],
+  },
+  {
+    id: "about",
+    words: [/\bwho('?s| is) rana\b/, /\babout (rana|her)\b/, /\btell me about\b/, /\bintroduce\b/, /\bbackground\b/, /\bsummary\b/],
+    answer:
+      "Rana is a Product Designer II at noon in Cairo, with 3+ years across e-commerce and fintech. She designs AI-assisted workflows and ships coded prototypes, with research and behavioral design behind every decision.",
+    next: ["What did Rana design at noon?", "How does she use AI?"],
+  },
+  {
+    id: "offtopic",
+    words: [/\bweather\b/, /\bjoke\b/, /\bsing\b/, /\bpoem\b/, /\brecipe\b/, /\bfootball\b|\bsoccer\b/, /\bmovie\b/, /\bmeaning of life\b/, /\bfavou?rite (food|color|colour)\b/],
+    answer: "Ha, I'm a one-topic ball: Rana's work. Try me on Pulse, the AI Analyst or how she does research.",
+    next: ["What did Rana design at noon?", "How does the AI Analyst work?"],
+  },
+  {
+    id: "hello",
+    words: [/^(hi|hey+|hello|hiya|yo|salam|good (morning|afternoon|evening))\b/],
+    answer: "heyy! Ask me anything about Rana's work, or tap one of the questions below.",
+    next: STARTERS.slice(0, 2),
+  },
+  {
+    id: "thanks",
+    words: [/\b(thanks|thank you|thx|cool|great|nice|awesome|perfect)\b/],
+    answer: "Anytime. If you'd like to talk to the real Rana, she's one email away.",
+    link: MAIL,
+  },
+  {
+    id: "bye",
+    words: [/\b(bye|goodbye|see you|later|cya)\b/],
+    answer: "Bye! I'll be here, rolling around.",
+  },
+];
+
+export const UNKNOWN = `I don't know that one, and I'd rather not guess. Ask Rana directly: ${EMAIL}.`;
+export const ERROR = `Something went wrong on my side. You can still reach Rana at ${EMAIL}.`;
+
+// pick the topic whose words match best; ties go to the earlier, more specific topic
+export function findTopic(question: string): Topic | null {
+  const q = question.toLowerCase().replace(/[’']/g, "'").trim();
+  let best: Topic | null = null;
+  let bestScore = 0;
+  for (const topic of TOPICS) {
+    const score = topic.words.reduce((n, re) => n + (re.test(q) ? 1 : 0), 0);
+    if (score > bestScore) (best = topic), (bestScore = score);
+  }
+  return best;
+}

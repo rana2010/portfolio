@@ -1,32 +1,44 @@
-// Poky's answers. When VITE_POKY_URL points at the relay (a Cloudflare Worker that holds the AI key),
-// Poky answers with the AI. Until then, and whenever the relay fails, it gives Rana's own fallback line.
+import { ERROR, findTopic, LINKEDIN, STARTERS, UNKNOWN, type PokyLink } from "./answers";
 
-export type PokyMessage = { from: "poky" | "you"; text: string; at: number };
+// Poky's answers. Today they come from answers.ts, written only from Rana's facts file. If
+// VITE_POKY_URL is set (an AI relay that holds the key and the same facts), Poky asks it first and
+// falls back to answers.ts when it fails, so a broken relay never leaves a visitor without a reply.
 
-export const POKY_HELLO = "heyy, I'm Poky. Ask me anything about Rana's work or how she thinks as a designer.";
-const POKY_WHO = "Poky is Rana's AI. Ask me about her projects, her process or how she thinks as a designer.";
-export const POKY_FALLBACK = "hmm, Poky doesn't have an answer for this. You can contact Rana through LinkedIn.";
-export const LINKEDIN = "https://www.linkedin.com/in/rana-ebrahimm/";
+export type PokyMessage = { from: "poky" | "you"; text: string; at: number; link?: PokyLink; next?: string[] };
+
+export const POKY_HELLO: Omit<PokyMessage, "at"> = {
+  from: "poky",
+  text: "heyy, I'm Poky, the assistant on Rana's portfolio. Ask me about her work, or tap a question.",
+  next: STARTERS,
+};
 
 const RELAY = import.meta.env.VITE_POKY_URL as string | undefined;
-const pause = (ms: number) => new Promise((done) => setTimeout(done, ms)); // local answers still take a beat, like a person typing
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms)); // a short beat, like someone typing
 
-export async function askPoky(history: PokyMessage[]): Promise<string> {
-  const last = history[history.length - 1]?.text.toLowerCase() ?? "";
-  if (/who('?s| is| are)? (poky|you)|what('?s| is| are) (poky|you)|are you (an? )?(ai|bot|real|rana)/.test(last)) return pause(700 + Math.random() * 500).then(() => POKY_WHO);
-  if (!RELAY) return pause(900 + Math.random() * 600).then(() => POKY_FALLBACK);
+function fromFacts(question: string): Omit<PokyMessage, "at"> {
+  const topic = findTopic(question);
+  if (!topic) return { from: "poky", text: UNKNOWN, link: { label: "Or message her on LinkedIn", to: LINKEDIN, external: true }, next: STARTERS.slice(0, 2) };
+  return { from: "poky", text: topic.answer, link: topic.link, next: topic.next };
+}
+
+export async function askPoky(history: PokyMessage[]): Promise<Omit<PokyMessage, "at">> {
+  const question = history[history.length - 1]?.text ?? "";
+  if (!RELAY) {
+    await pause(500 + Math.random() * 400);
+    return fromFacts(question);
+  }
   try {
     const res = await fetch(RELAY, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: history.map((m) => ({ role: m.from === "you" ? "user" : "assistant", content: m.text })),
-      }),
+      body: JSON.stringify({ messages: history.map((m) => ({ role: m.from === "you" ? "user" : "assistant", content: m.text })) }),
     });
-    if (!res.ok) return POKY_FALLBACK;
+    if (!res.ok) throw new Error(String(res.status));
     const data = (await res.json()) as { reply?: string };
-    return data.reply?.trim() || POKY_FALLBACK;
+    if (!data.reply?.trim()) throw new Error("empty");
+    return { from: "poky", text: data.reply.trim() };
   } catch {
-    return POKY_FALLBACK;
+    const local = fromFacts(question);
+    return local.text === UNKNOWN ? { from: "poky", text: ERROR } : local;
   }
 }
