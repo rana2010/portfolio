@@ -147,14 +147,14 @@ export function CaseStudy() {
         <Section label="Context">
           <p>Pulse is noon’s internal support platform: the chat agents answer customers in, and a live dashboard for their team leads.</p>
           <DetourMap />
-          <div className="ds-personas">
+          <div className="ds-asks">
             {personas.map((p) => (
-              <article className="ds-persona" key={p.role}>
-                <p className="ds-persona__role">{p.role}</p>
-                <p className="ds-persona__where">{p.where}</p>
-                <p className="ds-persona__k ds-persona__k--asks">Asks</p>
-                <p className="ds-persona__q">{p.asks}</p>
-              </article>
+              <figure key={p.role}>
+                <blockquote>{p.asks}</blockquote>
+                <figcaption>
+                  {p.role}, {p.where.toLowerCase()}
+                </figcaption>
+              </figure>
             ))}
           </div>
         </Section>

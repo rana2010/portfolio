@@ -372,88 +372,101 @@ export function VipQueue() {
   );
 }
 
-/* ---------- Where a reply went, before Pulse and after ---------- */
+/* ---------- The detours: one chat, before Pulse and with it ---------- */
+// The page's title drawn literally. The "before" line sags out of the row at Find and Write, where agents left
+// the chat, with the tools they went to written inside each dip; the "with Pulse" line runs straight.
+// The drawing is measured in real pixels (so curves and dots never stretch). On phones, and for screen
+// readers, the same content is a plain list.
 const STAGES = [
-  {
-    stage: "Open",
-    before: { text: "No context" },
-    after: "Summary",
-  },
-  {
-    stage: "Find",
-    before: { text: "Leaves the chat", tools: ["Zoho", "Order tool", "Notes"] },
-    after: "History in the panel",
-  },
-  {
-    stage: "Write",
-    before: { text: "Leaves again", tools: ["Notebook", "Paraphrase"] },
-    after: "AI draft, then edit",
-  },
-  {
-    stage: "Send",
-    before: { text: "Sends" },
-    after: "Stays in the chat",
-  },
+  { stage: "Open", before: "No context", after: "A summary opens the chat" },
+  { stage: "Find", before: "Leaves the chat for Zoho, the order tool and notes", after: "History is in the side panel", detour: true },
+  { stage: "Write", before: "Leaves again for a notebook and a paraphrase tool", after: "An AI draft, then a quick edit", detour: true },
+  { stage: "Send", before: "Sends", after: "Sends, without leaving the chat" },
 ];
 
 export function DetourMap() {
-  const ref = useRef<HTMLElement>(null);
-  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, dip: 96 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (reduce()) {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (e) => {
-        if (e[0].isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    const measure = () => {
+      const cells = Array.from(el.querySelectorAll<HTMLElement>(".detour__cell--out"));
+      const deepest = Math.max(0, ...cells.map((c) => c.offsetHeight));
+      setBox({ w: el.clientWidth, dip: deepest + 36 }); // just below the words inside each dip
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    return () => ro.disconnect();
   }, []);
 
+  const R = 5; // dot radius
+  const Y = 8; // where each line runs
+  const col = (i: number) => R + (i * (box.w - 2 * R)) / STAGES.length;
+  const turn = 14; // corner radius of a dip
+  // dips: from a detour stage's dot down under its words and back up just before the next stage
+  const dip = (i: number) => {
+    const a = col(i), b = col(i + 1), y2 = Y + box.dip;
+    return `M ${a} ${Y} V ${y2 - turn} Q ${a} ${y2} ${a + turn} ${y2} H ${b - turn} Q ${b} ${y2} ${b} ${y2 - turn} V ${Y}`;
+  };
+  const straight = (i: number) => `M ${col(i)} ${Y} H ${col(i + 1)}`;
+
   return (
-    <figure ref={ref} className={inView ? "jm is-in" : "jm"}>
-      <div className="jm-grid" role="table" aria-label="A chat before Pulse and after">
-        <div className="jm-rowlabel jm-rowlabel--stage" role="presentation" />
-        {STAGES.map((s, i) => (
-          <div key={s.stage} className="jm-stage" role="columnheader" style={{ ["--i" as string]: i }}>
-            {s.stage}
-          </div>
-        ))}
+    <figure className="detour">
+      <div ref={ref} className="detour__map" aria-hidden="true" style={{ ["--dip" as string]: `${box.dip}px` }}>
+        <div className="detour__stages">
+          {STAGES.map((s) => (
+            <span key={s.stage}>{s.stage}</span>
+          ))}
+        </div>
 
-        <div className="jm-rowlabel" role="rowheader">Before</div>
-        {STAGES.map((s, i) => (
-          <div key={s.stage} className={s.before.tools ? "jm-cell jm-before is-out" : "jm-cell jm-before"} role="cell" style={{ ["--i" as string]: i }}>
-            <i className="jm-dot" aria-hidden="true" />
-            <p className="jm-cell__stage">{s.stage}</p>
-            <p>{s.before.text}</p>
-            {s.before.tools ? (
-              <div className="jm-tools">
-                {s.before.tools.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ))}
+        <p className="detour__row-name">Before Pulse</p>
+        <div className="detour__row detour__row--before">
+          {box.w > 0 ? (
+            <svg className="detour__lines" width={box.w} height={Y + box.dip + 2}>
+              {STAGES.slice(0, -1).map((s, i) =>
+                s.detour ? <path key={i} className="detour__out" d={dip(i)} /> : <path key={i} d={straight(i)} />,
+              )}
+              {STAGES.map((s, i) => (
+                <circle key={s.stage} cx={col(i)} cy={Y} r={R} className={s.detour ? "is-out" : undefined} />
+              ))}
+            </svg>
+          ) : null}
+          {STAGES.map((s) => (
+            <p key={s.stage} className={s.detour ? "detour__cell detour__cell--out" : "detour__cell"}>
+              {s.before}
+            </p>
+          ))}
+        </div>
 
-        <div className="jm-rowlabel jm-rowlabel--after" role="rowheader">After</div>
-        {STAGES.map((s, i) => (
-          <div key={s.stage} className="jm-cell jm-after" role="cell" style={{ ["--i" as string]: i }}>
-            <i className="jm-dot" aria-hidden="true" />
-            <p className="jm-cell__stage">{s.stage}</p>
-            <p>{s.after}</p>
-          </div>
-        ))}
+        <p className="detour__row-name">With Pulse</p>
+        <div className="detour__row detour__row--after">
+          {box.w > 0 ? (
+            <svg className="detour__lines" width={box.w} height={Y + R + 2}>
+              <path d={`M ${col(0)} ${Y} H ${col(STAGES.length - 1)}`} />
+              {STAGES.map((s, i) => (
+                <circle key={s.stage} cx={col(i)} cy={Y} r={R} />
+              ))}
+            </svg>
+          ) : null}
+          {STAGES.map((s) => (
+            <p key={s.stage} className="detour__cell">
+              {s.after}
+            </p>
+          ))}
+        </div>
       </div>
+
+      <ol className="detour__list">
+        {STAGES.map((s) => (
+          <li key={s.stage}>
+            <strong>{s.stage}</strong>
+            <span className={s.detour ? "is-out" : undefined}>Before: {s.before}.</span>
+            <span>With Pulse: {s.after}.</span>
+          </li>
+        ))}
+      </ol>
     </figure>
   );
 }
