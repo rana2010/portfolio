@@ -3,14 +3,12 @@ import { Dots, Footer, Nav } from "../components/Chrome";
 import { Laptop } from "../components/Laptop";
 
 const SNIPPET_PATH = "src/components/Step1Discovery.jsx";
-const SNIPPET_URL =
-  "https://github.com/rana2010/AI-Analyst/blob/main/src/components/Step1Discovery.jsx";
 const ANALYST_PREVIEW_SRC = `${import.meta.env.BASE_URL}analyst-app/index.html`;
 
 const SNIPPET = `export default function Step1Discovery({ prompt, onPromptChange, onStart }) {
   return (
     <div className="mx-auto flex min-h-[62vh] max-w-xl flex-col items-center justify-center">
-      <NoonEmblem size="hero" className="mb-5" />
+      <BrandMark size="hero" className="mb-5" />
       <h1 className="text-[28px] font-semibold tracking-tight">
         How can I help you today?
       </h1>
@@ -24,6 +22,14 @@ const SNIPPET = `export default function Step1Discovery({ prompt, onPromptChange
     </div>
   );
 }`;
+
+// the four agents, in order; each one waits for the person to approve it
+const STEPS = [
+  { name: "Plan", line: "Turns the question into an analysis plan." },
+  { name: "Query", line: "Pulls the support data the plan needs." },
+  { name: "Themes", line: "Groups the reasons and shows the charts first." },
+  { name: "Report", line: "Writes an editable brief, saved to history." },
+];
 
 type Token = { kind: string; text: string };
 
@@ -50,6 +56,20 @@ function tokenize(line: string): Token[] {
   return tokens;
 }
 
+// On a narrow screen the prototype's sidebar would fill the frame, so start with it collapsed
+// (the prototype is served from this site, so the page can reach into it).
+function fitPrototype(e: React.SyntheticEvent<HTMLIFrameElement>) {
+  const frame = e.currentTarget;
+  if (frame.clientWidth >= 720) return;
+  let tries = 0;
+  const tryCollapse = () => {
+    const collapse = frame.contentDocument?.querySelector<HTMLButtonElement>('button[aria-label="Collapse sidebar"]');
+    if (collapse) collapse.click();
+    else if (++tries < 30) window.setTimeout(tryCollapse, 100); // the app may still be drawing
+  };
+  tryCollapse();
+}
+
 export function Analyst() {
   const [mode, setMode] = useState<"preview" | "code">("preview");
 
@@ -67,9 +87,9 @@ export function Analyst() {
           <h1 className="case-title">CS Analytics Bot</h1>
           <p className="case-summary">AI analyst used for product discovery.</p>
           <ul className="tags">
-            <li>Vibe coding</li>
+            <li>AI agents</li>
             <li>Conversational UI</li>
-            <li>Product discovery</li>
+            <li>Coded prototype</li>
           </ul>
           <dl className="glance">
             <div><dt>Role</dt><dd>Designer and builder</dd></div>
@@ -82,8 +102,40 @@ export function Analyst() {
           <h2>The question</h2>
           <p className="statement">Why do customers contact support again after they have already filed a complaint?</p>
           <p className="support">
-            To help noon raise customer satisfaction, I vibe-coded a chatbot that answers questions about support
-            data in plain words: ask, approve the agents, read the brief.
+            To help noon raise customer satisfaction, I designed and coded an analytics assistant that answers
+            questions like this about support data, in plain language.
+          </p>
+        </section>
+        <section className="case-block">
+          <h2>How it works</h2>
+          <p className="support">
+            You ask in a chat, like any assistant. Then four agents work in order, and none of them runs until you
+            approve it. You can cancel at any step.
+          </p>
+          <ol className="analyst-steps">
+            {STEPS.map((step, i) => (
+              <li key={step.name}>
+                <span className="analyst-steps__n">{i + 1}</span>
+                <h3>{step.name}</h3>
+                <p>{step.line}</p>
+                <span className="analyst-steps__gate">Approve or cancel</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section className="case-block">
+          <h2>The decision</h2>
+          <p className="statement">A familiar chat, with checkpoints, so people can trust the answer.</p>
+          <p className="support">
+            The trade-off: it is slower than a one-shot answer. In exchange, people see each step and can stop a wrong
+            plan before it turns into a confident-looking report.
+          </p>
+        </section>
+        <section className="case-block">
+          <h2>What I learned</h2>
+          <p className="support">
+            How to bring AI into the design process itself. Claude helped me benchmark chat assistants, shape the
+            features and set up the design system; Cursor turned that into working code in a week.
           </p>
         </section>
         <section className="case-block">
@@ -111,11 +163,6 @@ export function Analyst() {
                 Code
               </button>
             </div>
-            <div className="stage-actions">
-              <a href={SNIPPET_URL} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-            </div>
           </div>
 
           {mode === "preview" ? (
@@ -124,6 +171,7 @@ export function Analyst() {
                 title="CS AI Analyst prototype"
                 src={ANALYST_PREVIEW_SRC}
                 loading="lazy"
+                onLoad={fitPrototype}
               />
             </div>
           ) : (
@@ -150,6 +198,7 @@ export function Analyst() {
           )}
         </section>
         </Laptop>
+          <p className="analyst-note">Sample data, made up for this demo. No real noon numbers.</p>
         </section>
       </main>
       <Footer next={{ name: "Pulse", to: "/work/pulse" }} />
