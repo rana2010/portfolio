@@ -4,6 +4,8 @@ import { MoonIcon, SunIcon, useTheme } from "./theme";
 import { playBall } from "./ball/playBall";
 import { asset } from "../asset";
 
+const RESUME = "/Rana_Ebrahim_Product_Designer_CV.pdf"; // the final CV (Rana, 17 Dec)
+
 export function Nav() {
   const { theme, toggle } = useTheme();
   // the ball: home page only. It waits out of sight until the end of the page (see playBall).
@@ -50,6 +52,9 @@ export function Nav() {
             Work
           </Link>
           <NavLink to="/handcrafted" viewTransition>Handcrafted</NavLink>
+          <a href={asset(RESUME)} target="_blank" rel="noreferrer">
+            Resume
+          </a>
           <button
             className="site-nav__theme"
             type="button"

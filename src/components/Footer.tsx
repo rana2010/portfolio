@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { asset } from "../asset";
 
 const EMAIL = "ranaebrahim@aucegypt.edu";
-const CV = "/Rana_Ebrahim_Product_Designer_CV.pdf"; // the final CV (Rana, 17 Dec)
 
 /* "Email" copies the address; falls back to opening the mail app. */
 function CopyEmail() {
@@ -42,12 +40,10 @@ export function Footer({
   plain?: boolean; // just the base line, no "Say hi!"
 }) {
   // case studies and Handcrafted have no "Say hi!" block, so their base line carries the contact links
-  // the bottom line carries the CV on every page; pages without the "Say hi!" block add Email and LinkedIn
+  // pages without the "Say hi!" block carry Email and LinkedIn in their bottom line (the resume is in the nav)
   const base = (withLinks: boolean) => (
     <div className="site-footer__base">
-      <a className="u-link" href={asset(CV)} target="_blank" rel="noreferrer">
-        Download CV
-      </a>
+      <p>© 2026 Rana Ebrahim</p>
       {withLinks ? (
         <p className="site-footer__contact">
           <CopyEmail />
