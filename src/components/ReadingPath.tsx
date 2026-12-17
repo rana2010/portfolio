@@ -15,6 +15,7 @@ type Route = { d: string; floorY: number; straight: number; ox: number; oy: numb
 const PHONE = 640;
 const EAT_RADIUS = 10;
 const PAC_R = 13;
+const BALL_R = 6; // the little ball that rolls at the tip of the line
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
 const TOP_SPEED = 800; // px of line per second: the calm pace the line (and Pac-Man) never goes past
@@ -261,7 +262,7 @@ export function ReadingPath() {
       rings: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__ring")),
       stations: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__station")),
     };
-    const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
+    const head = svg.querySelector<SVGGElement>(".reading-path__head");
     const pacman = svg.querySelector<SVGPathElement>(".reading-path__pacman");
     let lastDrawn = drawnRef.current ?? -1;
     let chomping = document.documentElement.classList.contains("ball-chomping");
@@ -299,11 +300,22 @@ export function ReadingPath() {
     let drawnSoFar = 0;
     let lastTime = performance.now() - 16; // first frame already has a step, so the entrance does not stall
     const shown = { dots: 0, eaten: 0, rings: 0, stations: 0 };
-    const sync = (key: keyof typeof shown, list: { len: number }[], drawn: number) => {
+    // the line reaching a project ring or a How I work step taps the dot grid there (forward only)
+    const tap = (q: { x: number; y: number }) => {
+      if (reduced) return;
+      const box = svg.getBoundingClientRect();
+      window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: box.left + q.x, y: box.top + q.y, k: 0.55 } }));
+    };
+    const sync = (key: keyof typeof shown, list: { len: number; x?: number; y?: number }[], drawn: number, ripple = false) => {
       let n = 0;
       while (n < list.length && list[n].len <= drawn) n++;
       const els = groups[key];
-      if (n > shown[key]) for (let i = shown[key]; i < n; i++) els[i]?.classList.add("is-on");
+      if (n > shown[key])
+        for (let i = shown[key]; i < n; i++) {
+          els[i]?.classList.add("is-on");
+          const q = list[i];
+          if (ripple && q.x !== undefined && q.y !== undefined) tap({ x: q.x, y: q.y });
+        }
       else for (let i = n; i < shown[key]; i++) els[i]?.classList.remove("is-on");
       shown[key] = n;
     };
@@ -341,8 +353,8 @@ export function ReadingPath() {
       if (moving) raf = requestAnimationFrame(frame);
       sync("dots", marks.dots, drawn);
       sync("eaten", marks.eaten, drawn);
-      sync("rings", marks.rings, drawn);
-      sync("stations", marks.stations, drawn);
+      sync("rings", marks.rings, drawn, true);
+      sync("stations", marks.stations, drawn, true);
       for (const b of reveal) {
         const on = drawn >= b.pass.start;
         if (on === b.on) continue;
@@ -361,8 +373,9 @@ export function ReadingPath() {
       if (head) {
         head.style.opacity = live && !pac ? "1" : "0";
         if (tip) {
-          head.setAttribute("cx", String(tip.x));
-          head.setAttribute("cy", String(tip.y));
+          // a tiny ball rolls at the tip: its spot turns with the distance drawn (rolling, not sliding)
+          const spin = ((drawn / BALL_R) * 180) / Math.PI;
+          head.setAttribute("transform", `translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${spin.toFixed(1)})`);
         }
       }
       if (pacman) {
@@ -408,7 +421,10 @@ export function ReadingPath() {
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.rings.map((r, i) => <circle key={`r${i}`} className="reading-path__ring" cx={r.x} cy={r.y} r={14} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={4} />)}
-      <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
+      <g className="reading-path__head" style={{ opacity: 0 }}>
+        <circle r={BALL_R} />
+        <circle className="reading-path__spot" cx={BALL_R * 0.45} cy={0} r={BALL_R * 0.3} />
+      </g>
       <path className="reading-path__pacman" />
     </svg>
   );

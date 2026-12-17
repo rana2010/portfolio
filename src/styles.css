@@ -2901,11 +2901,17 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 .reading-path__dot.is-on { opacity: 0.45; }
 .reading-path__eaten { fill: var(--bg); display: none; }
 .reading-path__eaten.is-on { display: inline; }
-.reading-path__head { fill: var(--signal); opacity: 0.8; transition: opacity 200ms; }
+.reading-path__head { fill: var(--ink); transition: opacity 200ms; }
+.reading-path__head .reading-path__spot { fill: var(--bg); } /* the spot shows the ball rolling */
 .reading-path__ring { fill: none; stroke: var(--signal); stroke-width: 1px; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: opacity 500ms var(--ease-expo), transform 600ms var(--ease-expo); }
 .reading-path__ring.is-on { opacity: 0.55; transform: none; }
 .reading-path__station { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 400ms var(--ease-expo), transform 500ms var(--ease-expo); }
 .reading-path__station.is-on { opacity: 0.7; transform: none; }
+.reading-path__station.is-on, .reading-path__ring.is-on { animation: rp-pop 520ms var(--ease-expo); } /* a small pop when the line arrives */
+@keyframes rp-pop { 0% { transform: scale(0.3); } 55% { transform: scale(1.35); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .reading-path__station.is-on, .reading-path__ring.is-on { animation: none; }
+}
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
   .work-list__head,
   .work-list li,
