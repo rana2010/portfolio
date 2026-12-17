@@ -2584,7 +2584,9 @@ body { font-family: var(--font-sans); }
 /* prototype: steps, bigger, quieter hints */
 .pv-steps { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
 .pv-steps li { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 14px; line-height: 20px; transition: color 200ms var(--ease-expo); }
-.pv-steps span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font-size: 11px; }
+.pv-steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.pv-steps button:hover { color: var(--ink); }
+.pv-steps span { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font-size: 11px; }
 .pv-steps li.is-on { color: var(--ink); }
 .pv-steps li.is-on span { background: var(--ink); color: var(--bg); box-shadow: none; }
 .pv-steps li.is-done { color: var(--ink-2); }

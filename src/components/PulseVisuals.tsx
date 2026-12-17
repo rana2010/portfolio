@@ -194,14 +194,21 @@ export function PulsePrototype() {
   return (
     <figure className="pv-proto">
       <ol className="pv-steps" aria-live="polite">
+        {/* the steps are buttons too: on a phone the in-screen targets are small */}
         <li className={view === "agent" ? "is-on" : "is-done"}>
-          <span>1</span>Open the dashboard from the sidebar
+          <button type="button" onClick={() => go("tl")}>
+            <span>1</span>Open the dashboard from the sidebar
+          </button>
         </li>
         <li className={view === "tl" && !drawer ? "is-on" : drawer ? "is-done" : undefined}>
-          <span>2</span>Click an agent in the Agents table
+          <button type="button" onClick={() => (view === "tl" ? setDrawer(true) : go("tl"))}>
+            <span>2</span>Click an agent in the Agents table
+          </button>
         </li>
         <li className={drawer ? "is-on" : undefined}>
-          <span>3</span>See their load and message them
+          <button type="button" onClick={() => (view === "tl" ? setDrawer(true) : go("tl"))}>
+            <span>3</span>See their load and message them
+          </button>
         </li>
       </ol>
       <div className="pv-device">
