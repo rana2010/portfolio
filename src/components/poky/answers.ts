@@ -218,7 +218,7 @@ export const TOPICS: Topic[] = [
   },
 ];
 
-export const UNKNOWN = `I don't know that one, and I'd rather not guess. Ask Rana directly: ${EMAIL}.`;
+export const UNKNOWN = "I don't know that one, and I'd rather not guess. Ask Rana directly on LinkedIn.";
 export const ERROR = `Something went wrong on my side. You can still reach Rana at ${EMAIL}.`;
 
 // pick the topic whose words match best; ties go to the earlier, more specific topic

@@ -958,6 +958,9 @@ figcaption {
   height: 100%;
   border: 0;
 }
+/* wide screens: the prototype renders at 1280x800 and is scaled to the frame, like a real laptop screen */
+.stage-preview--live.is-scaled { position: relative; height: auto; aspect-ratio: 1280 / 800; }
+.stage-preview--live.is-scaled iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; transform: scale(var(--s)); transform-origin: 0 0; }
 .stage-code {
   background: #16181d;
   color: #e7e6e1;
@@ -1548,14 +1551,14 @@ body { font-family: var(--font-sans); }
   .home-ds { --t-hero: clamp(38px, 10vw, 46px); --t-xl: 28px; --t-xl-lh: 34px; --t-l: 22px; --t-l-lh: 30px; --t-m: 18px; --t-m-lh: 26px; --t-small: 13px; --t-small-lh: 20px; }
 }
 .home-hero__title { font-size: var(--t-hero); line-height: 0.95; }
-.home-hero__sub { font-family: var(--font-display); font-size: var(--t-m); line-height: var(--t-m-lh); }
+.home-hero__sub { font-family: var(--font-display); font-size: var(--t-hero); line-height: 0.95; } /* the end of the hero sentence, same size, softer colour */
 .work-list__name { font-family: var(--font-display); font-size: var(--t-xl); line-height: var(--t-xl-lh); }
 .home-about__big { font-family: var(--font-display); font-size: var(--t-l); line-height: var(--t-l-lh); letter-spacing: -0.01em; }
 .home-about__body > p:not(.home-about__big),
+.work-list__meta,
 .home-career__co,
 .home-edu li > span:nth-child(1),
 .home-flow__step { font-size: var(--t-body); line-height: var(--t-body-lh); }
-.work-list__meta,
 .home-career__yr,
 .home-edu li > span:nth-child(2),
 .home-edu li > .home-edu__yr,
@@ -2169,20 +2172,17 @@ body { font-family: var(--font-sans); }
   font-weight: 560;
 }
 .home-hero__sub {
-  margin: var(--space-3) 0 0;
-  color: var(--ink-2);
+  margin: 0;
+  color: var(--ink-3);
   font-family: var(--font-display);
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.01em;
+  font-weight: 640;
+  letter-spacing: -0.025em;
 }
 /* v0.3.11: hero sized like his (two lines at 1440), dots only while hovering */
 
 @media (max-width: 640px) {
   .home-hero__br { display: none; }
 }
-/* v0.3.12 hero subtitle upright */
-.home-hero__sub { font-style: normal; }
 /* v0.3.13: petite composer, pill suggestions, bubbles with timestamps */
 .chat-page {
   --bubble-rana: #161615;
@@ -3091,6 +3091,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .laptop { margin-top: var(--space-3); padding-inline: 6%; } /* room for the base, which is wider than the lid */
 .laptop__screen { overflow: hidden; border-radius: 4px; background: var(--bg); }
 .laptop .stage { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.laptop :is(.stage-preview, .stage-code) { border: 0; border-radius: 0; } /* the laptop is the frame; no second box inside it */
 :is(.echo, .analyst) .glance { margin-top: var(--space-4); }
 .echo-tries { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-top: var(--space-3); }
 .echo-try h3 { margin: var(--space-2) 0 var(--space-1); }

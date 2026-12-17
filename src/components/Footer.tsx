@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { asset } from "../asset";
 
 const EMAIL = "ranaebrahim@aucegypt.edu";
+const CV = "/Rana_Ebrahim_Product_Designer_CV.pdf"; // the final CV (Rana, 17 Dec)
 
 /* "Email" copies the address; falls back to opening the mail app. */
 function CopyEmail() {
@@ -49,6 +51,9 @@ export function Footer({
           <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
             LinkedIn
           </a>
+          <a className="u-link" href={asset(CV)} target="_blank" rel="noreferrer">
+            CV
+          </a>
         </p>
       ) : null}
     </div>
@@ -74,6 +79,9 @@ export function Footer({
         <CopyEmail />
         <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
           LinkedIn
+        </a>
+        <a className="u-link" href={asset(CV)} target="_blank" rel="noreferrer">
+          CV
         </a>
       </div>
       <p className="hi__big">

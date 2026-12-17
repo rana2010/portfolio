@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { Laptop } from "../components/Laptop";
 
@@ -70,8 +70,28 @@ function fitPrototype(e: React.SyntheticEvent<HTMLIFrameElement>) {
   tryCollapse();
 }
 
+// The prototype was designed for a laptop screen. On wide pages it is rendered at a real laptop
+// size and scaled down to fit, so it keeps its proportions instead of being squeezed; on narrow
+// screens it fills the frame at its own size (with the sidebar collapsed, see fitPrototype).
+const SCREEN = { w: 1280, h: 800 };
+function useScreenScale() {
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth >= 720 ? el.clientWidth / SCREEN.w : null);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return { box, scale };
+}
+
 export function Analyst() {
   const [mode, setMode] = useState<"preview" | "code">("preview");
+  const { box, scale } = useScreenScale();
 
   useEffect(() => {
     document.title = "CS Analytics Bot · Rana Ebrahim";
@@ -166,7 +186,12 @@ export function Analyst() {
           </div>
 
           {mode === "preview" ? (
-            <div className="stage-preview stage-preview--live" role="tabpanel">
+            <div
+              ref={box}
+              className={scale ? "stage-preview stage-preview--live is-scaled" : "stage-preview stage-preview--live"}
+              style={scale ? ({ "--s": scale } as React.CSSProperties) : undefined}
+              role="tabpanel"
+            >
               <iframe
                 title="CS AI Analyst prototype"
                 src={ANALYST_PREVIEW_SRC}

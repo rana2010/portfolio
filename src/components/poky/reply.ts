@@ -17,7 +17,7 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms)); // a 
 
 function fromFacts(question: string): Omit<PokyMessage, "at"> {
   const topic = findTopic(question);
-  if (!topic) return { from: "poky", text: UNKNOWN, link: { label: "Or message her on LinkedIn", to: LINKEDIN, external: true }, next: STARTERS.slice(0, 2) };
+  if (!topic) return { from: "poky", text: UNKNOWN, link: { label: "Message Rana on LinkedIn", to: LINKEDIN, external: true }, next: STARTERS.slice(0, 2) };
   return { from: "poky", text: topic.answer, link: topic.link, next: topic.next };
 }
 
