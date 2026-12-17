@@ -4,30 +4,52 @@ import { PokyMark } from "./PokyMark";
 import { askPoky, POKY_HELLO, type PokyMessage } from "./reply";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const NEAR_BOTTOM = 80; // px: closer than this counts as "reading the latest"
 
-// The small chat box that opens above Poky: answers with a link into the site where it helps,
-// and suggested questions under the latest answer.
+// The small chat box that opens above Poky. States: opening line with suggested questions, a
+// question in flight (typing dots, "thinking…"), an answer with an optional link into the site
+// and follow-up questions, "I don't know", off-topic, and an error line if an AI relay fails.
+// Suggestions live in the conversation, so they scroll away with it; if the reader has scrolled
+// up, new messages don't yank them down: a "Latest" button appears instead.
 export function PokyChat({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<PokyMessage[]>(() => [{ ...POKY_HELLO, at: Date.now() }]);
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [away, setAway] = useState(false); // scrolled up from the latest message
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => input.current?.focus({ preventScroll: true }), []);
+  // focus the field on computers; on phones that would open the keyboard over the opening line
   useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
-  }, [messages, thinking]);
+    if (window.matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
+  }, []);
+
+  const toLatest = (smooth = true) => {
+    const el = list.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  };
+  // follow new messages only if the reader is already at the bottom
+  useEffect(() => {
+    if (!away) toLatest();
+  }, [messages, thinking]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const onScroll = () => {
+    const el = list.current;
+    if (!el) return;
+    setAway(el.scrollHeight - el.scrollTop - el.clientHeight > NEAR_BOTTOM);
+  };
+
   const ask = async (raw: string) => {
     const text = raw.trim();
     if (!text || thinking) return;
     const next: PokyMessage[] = [...messages, { from: "you", text, at: Date.now() }];
+    setAway(false); // asking means you want to see the answer
     setMessages(next);
     setDraft("");
     setThinking(true);
@@ -38,6 +60,8 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
   const send = (e: FormEvent) => (e.preventDefault(), void ask(draft));
 
   const last = messages[messages.length - 1];
+  const chips = !thinking && last.from === "poky" ? last.next ?? [] : [];
+
   return (
     <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
@@ -52,7 +76,7 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
           </svg>
         </button>
       </header>
-      <ol className="poky-chat__list" ref={list} aria-live="polite">
+      <ol className="poky-chat__list" ref={list} onScroll={onScroll} aria-live="polite">
         {messages.map((m, i) => (
           <li key={i} className={m.from === "you" ? "is-you" : undefined}>
             <p>
@@ -84,15 +108,20 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
             </p>
           </li>
         ) : null}
+        {chips.length ? (
+          <li className="poky-chat__chips" aria-label="Suggested questions">
+            {chips.map((q) => (
+              <button key={q} type="button" onClick={() => void ask(q)}>
+                {q}
+              </button>
+            ))}
+          </li>
+        ) : null}
       </ol>
-      {!thinking && last.from === "poky" && last.next?.length ? (
-        <div className="poky-chat__chips" aria-label="Suggested questions">
-          {last.next.map((q) => (
-            <button key={q} type="button" onClick={() => void ask(q)}>
-              {q}
-            </button>
-          ))}
-        </div>
+      {away ? (
+        <button type="button" className="poky-chat__latest" onClick={() => (setAway(false), toLatest())}>
+          Latest ↓
+        </button>
       ) : null}
       <form className="poky-chat__form" onSubmit={send}>
         <input
@@ -103,6 +132,7 @@ export function PokyChat({ onClose }: { onClose: () => void }) {
           aria-label="Your question"
           maxLength={400}
           enterKeyHint="send"
+          autoComplete="off"
         />
         <button type="submit" disabled={!draft.trim() || thinking}>
           Send
