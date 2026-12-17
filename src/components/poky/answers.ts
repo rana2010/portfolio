@@ -14,7 +14,7 @@ const ANALYST: PokyLink = { label: "See the AI Analyst", to: "/work/analyst" };
 const ECHO: PokyLink = { label: "Read the Echo case study", to: "/work/echo" };
 const MAIL: PokyLink = { label: `Email Rana`, to: `mailto:${EMAIL}`, external: true };
 
-export const STARTERS = ["What did Rana design at noon?", "How does the AI Analyst work?", "What changed after Pulse launched?"];
+export const STARTERS = ["What did Rana design at noon?", "How does the AI Analyst work?", "What makes a good product?"];
 
 export const TOPICS: Topic[] = [
   {
@@ -90,15 +90,29 @@ export const TOPICS: Topic[] = [
   },
   {
     id: "ai",
-    words: [/\bai\b/, /\bllms?\b/, /\bclaude\b/, /\bgpt\b/, /\bartificial intelligence\b/, /\bmachine learning\b/, /\bcursor\b/],
+    words: [/\bai\b/, /\bllms?\b/, /\bclaude\b/, /\bgpt\b/, /\bartificial intelligence\b/, /\bmachine learning\b/, /\bcursor\b/, /\bfuture of\b/, /\bchang(e|es|ing) (product )?design\b/],
     answer:
-      "Two ways. She designs AI products: AI replies and summaries inside Pulse's agent chat, and the AI Analyst. And she designs with AI: Claude and Cursor help her benchmark, prototype in real code and test ideas faster than static screens would.",
+      "Rana thinks AI is changing product design most through speed: prototyping in real code is now fast enough to test ideas in days, and adding motion and microinteractions is much easier than it used to be. She works on both sides of it: she designs AI products (AI replies and summaries in Pulse, the AI Analyst) and designs with AI, using Claude and Cursor to benchmark and prototype.",
     link: ANALYST,
     next: ["How does the AI Analyst work?", "What did Rana design at noon?"],
   },
   {
+    id: "good-product",
+    words: [/\bgood (product|design|designer|ux)\b/, /\bphilosoph/, /\bwhat makes\b/, /\bbelieve\b/, /\bprinciples?\b/, /\bdesign systems?\b/, /\bconsisten/, /\bcraft\b/, /\bvalues?\b/],
+    answer:
+      "For Rana, the essence of a product is what it does and how it makes people feel. She goes flow by flow: what task is someone trying to get done here, then a logical, intuitive path for it, then making it enjoyable, even fun. What holds it all together is consistency, so a design system is her starting point on every screen.",
+    next: ["What is her design process?", "How does she use AI?"],
+  },
+  {
+    id: "process",
+    words: [/\bprocess\b/, /\bhow does she (work|design|approach|start)\b/, /\bworkflow\b/, /\bapproach\b/, /\bmethod/, /\bwhere does she start\b/, /\bsteps\b/],
+    answer:
+      "It depends on the size of the task, but for a new product she starts with the problem statement and the personas, then tries products that do the same job, benchmarks them and gathers visual inspiration in Figma. Next come user flows and a sitemap for the agreed MVP features, then wireframes and iterations to final screens, visual polish and microinteractions. Once the MVP is out, it's back and forth between user research, iterations and product discussions.",
+    next: ["What makes a good product?", "How does she do research?"],
+  },
+  {
     id: "research",
-    words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bprocess\b/, /\bhow does she work\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/],
+    words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/],
     answer:
       "Research first. On Pulse she ran several rounds of interviews with agents and team leads, two focus groups (Arabic and English) and a team lead workflow session, then synthesised it all in Dovetail. One finding shaped the design: the information agents hunted for in other tools was already on screen, just not findable.",
     link: PULSE,
