@@ -7,6 +7,7 @@ import { PokyMark } from "./PokyMark";
 import { isAway, place, positionOf, reducedMotion, restOf } from "./stage";
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
+import { watchCraftPlay } from "./craftPlay";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -33,14 +34,30 @@ import { SUMMON, type SummonDetail } from "./summon";
 //   end       dribbled in when the footer comes into view, with questions about that project (case studies)
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana" };
+const TIPS = {
+  ask: "Ask Poky!",
+  drag: "Drag Poky!",
+  about: "Ask me about Rana",
+  land: "Land on a piece",
+  three: "That's all three.",
+};
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
 
 type Entrance = "kick" | "summoned" | "end";
 
-export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: number; entrance?: Entrance; starters?: string[] }) {
+export function Poky({
+  delay = 2500,
+  entrance = "kick",
+  play,
+  starters,
+}: {
+  delay?: number;
+  entrance?: Entrance;
+  play?: "craft";
+  starters?: string[];
+}) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
   const [tip, setTip] = useState<Tip | null>(null);
@@ -70,7 +87,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       stop = kickIn(ball.current, () => go("resting", tip), reducedMotion());
     };
     if (entrance === "kick") {
-      const wait = window.setTimeout(() => kick("ask"), delay);
+      const wait = window.setTimeout(() => kick(play === "craft" ? "land" : "ask"), delay);
       return () => (window.clearTimeout(wait), stop());
     }
     if (entrance === "end") {
@@ -98,7 +115,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     };
     window.addEventListener(SUMMON, arrive);
     return () => (window.removeEventListener(SUMMON, arrive), root.classList.remove("poky-waiting"), stop());
-  }, [delay, entrance]);
+  }, [delay, entrance, play]);
 
   // once Poky is on screen, other balls (Pac-Man) stay away
   useEffect(() => {
@@ -158,6 +175,14 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     window.addEventListener("resize", refit);
     return () => (window.removeEventListener("resize", refit), stop());
   }, []);
+
+  useEffect(() => {
+    if (play !== "craft") return;
+    return watchCraftPlay(() => {
+      if (now.current === "chatting") return;
+      go("resting", "three");
+    });
+  }, [play]);
 
   const landed = state !== "waiting" && state !== "entering";
 

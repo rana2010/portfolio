@@ -4,13 +4,15 @@ import { place, positionOf, restOf, ripple } from "./stage";
 // pieces on screen (so a ball can land on them). It runs until Poky comes to rest on the floor
 // or on a piece, and Poky stays where it stopped.
 
-export type Platform = { left: number; right: number; top: number; kind?: "line" | "piece" };
+export type Platform = { left: number; right: number; top: number; kind?: "line" | "piece"; el?: HTMLElement };
 
 export function piecePlatforms(): Platform[] {
   return [...document.querySelectorAll<HTMLElement>(".gallery__frame")]
-    .map((f) => f.getBoundingClientRect())
-    .filter((b) => b.top > 60 && b.top < window.innerHeight - 120 && b.right > 0 && b.left < window.innerWidth)
-    .map((b) => ({ left: b.left, right: b.right, top: b.top, kind: "piece" as const }));
+    .map((el) => {
+      const b = el.getBoundingClientRect();
+      return { el, left: b.left, right: b.right, top: b.top, kind: "piece" as const };
+    })
+    .filter((p) => p.top > 60 && p.top < window.innerHeight - 120 && p.right > 0 && p.left < window.innerWidth);
 }
 
 // the visible thread as steps, including the curves. Steep drops stay open so it can fall
@@ -108,7 +110,11 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
     if (still) {
       restSince ||= now;
       if (now - restSince > REST_PAUSE) {
+        const landed = surface?.platform;
         done();
+        if (landed?.kind === "piece" && landed.el) {
+          window.dispatchEvent(new CustomEvent("poky-land", { detail: { el: landed.el } }));
+        }
         return;
       }
     } else restSince = 0;

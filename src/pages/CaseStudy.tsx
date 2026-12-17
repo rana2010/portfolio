@@ -88,7 +88,7 @@ export function CaseStudy() {
       <ReadProgress />
       <main>
         <header className="ds-hero">
-          <p className="ds-hero__eyebrow"><span className="ds-hero__name" style={{ viewTransitionName: "work-pulse" }}>Pulse</span> · Case study · noon</p>
+          <p className="ds-hero__eyebrow"><span className="ds-hero__name" style={{ viewTransitionName: "work-pulse" }}>Pulse</span></p>
           <h1 className="ds-hero__title">
             Removing
             <br />
@@ -117,7 +117,7 @@ export function CaseStudy() {
             </div>
             <div>
               <dt>Platform</dt>
-              <dd>Web · Arabic + English</dd>
+              <dd>Web, in Arabic and English</dd>
             </div>
             <div>
               <dt>Status</dt>
@@ -137,7 +137,6 @@ export function CaseStudy() {
         </div>
 
         <div className="ds-stats">
-          <p className="ds-stats__label">Results</p>
           <div>
             <p>20%</p>
             <span>lower average handling time in the first 6 months after agents onboarded, with no other workflow changes (per PM)</span>
@@ -214,16 +213,14 @@ export function CaseStudy() {
             </div>
           </div>
           <p className="ds-trade">
-            <b>Cut a Must</b>
-            Canned replies started as a Must. We never built them. The chat already showed
-            history and context, and we wanted agents using the AI replies, not notebooks.
+            <b>We cut a Must.</b> Canned replies started as one, and we never built them: the chat already
+            showed history and context, and we wanted agents using AI replies, not notebooks.
           </p>
         </Section>
 
         <Section label="What I designed">
           <div className="ds-branch">
             <header className="ds-branch__head">
-              <span>01</span>
               <h3>The agent chat workspace</h3>
               <p>Everything an agent needs to answer, without leaving the conversation.</p>
             </header>
@@ -289,8 +286,7 @@ export function CaseStudy() {
 
           <div className="ds-branch">
             <header className="ds-branch__head">
-              <span>02</span>
-              <h3>The team lead real-time dashboard</h3>
+              <h3>The team lead dashboard</h3>
               <p>Where breaches come from, and who has room to take more.</p>
             </header>
 
@@ -315,17 +311,16 @@ export function CaseStudy() {
 
         <Section label="Decisions">
           <div className="ds-dgrid">
-            {decisions.map((d, i) => (
+            {decisions.map((d) => (
               <article key={d.constraint}>
-                <p className="ds-dgrid__top">
-                  <span className="ds-dgrid__n">0{i + 1}</span>
-                  <UxLaw law={d.law} />
-                </p>
                 <h3>{d.constraint}</h3>
-                <p>{d.decision}</p>
-                <p className="ds-dgrid__trade">
-                  <b>Trade-off</b> {d.tradeoff}
-                </p>
+                <div>
+                  <p>{d.decision}</p>
+                  <p className="ds-dgrid__trade">
+                    <b>Trade-off:</b> {d.tradeoff}
+                  </p>
+                  <UxLaw law={d.law} />
+                </div>
               </article>
             ))}
           </div>
