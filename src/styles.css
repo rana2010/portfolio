@@ -43,10 +43,11 @@
   --t-label: 12px;                       --lh-label: 1.34;   /* uppercase labels, tags */
   /* Spacing roles (17 Dec): use these between things, the --space-* steps inside components */
   /* rule: space inside a group is always smaller than the space around it */
-  --section-gap: clamp(112px, 12vw, 176px); /* between major sections: work, about, footer, case-study sections */
+  --section-pad: clamp(56px, 6vw, 88px);   /* top AND bottom of every major section (work, about, footer, case-study sections), so two sections sit 2x apart and each is centred in its space */
   --block-gap: clamp(64px, 6vw, 88px);      /* between blocks inside a section: Career, Education, How I work */
   --label-gap: 16px;                        /* a section label to its items */
-  --row-pad: 10px;                          /* top and bottom of every list row: items sit close together */
+  --row-pad: 10px;                          /* top and bottom of every small list row: items sit close together */
+  --project-pad: 24px;                      /* top and bottom of a project row (3 lines: context, name, description) */
   --space-half: 4px; --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 40px;
   --space-6: 48px; --space-8: 64px; --space-12: 96px; --space-16: 128px; --space-24: 192px;
   --gutter: 32px;
@@ -1452,7 +1453,7 @@ body { font-family: var(--font-sans); }
   width: calc(100% - 2 * var(--page-pad));
   max-width: 1360px;
   margin: 0 auto;
-  padding: var(--section-gap) 0 0;
+  padding: var(--section-pad) 0 0;
 }
 .work-list__head h2,
 .home-hero__label,
@@ -1502,7 +1503,7 @@ body { font-family: var(--font-sans); }
 .site-footer__base p, .site-footer__base a { font-size: var(--t-label); }
 .site-footer__contact { display: flex; gap: var(--space-3); }
 /* ---------- Work list (home + work page) ---------- */
-.work-list { padding: var(--space-3) 0 0; } /* right after the full-screen hero */
+.work-list { padding: var(--section-pad) 0; }
 .work-list__head { display: flex; justify-content: space-between; padding-bottom: var(--label-gap); }
 .work-list ol { margin: 0; }
 .work-list li { border-top: 1px solid var(--line); }
@@ -1586,7 +1587,7 @@ body { font-family: var(--font-sans); }
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--gutter);
-  padding: var(--section-gap) 0 0;
+  padding: var(--section-pad) 0;
   border-top: 1px solid var(--line);
 }
 .home-about__body { grid-column: 2 / 6; }
@@ -2815,7 +2816,7 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 .site-footer__base .site-footer__time { order: 0; width: auto; }
 /* v1.1.0 · home layout: calmer work list, "How I work" flow */
 #work { scroll-margin-top: 72px; }
-.work-list a { grid-template-columns: minmax(0, 1fr) 32px; column-gap: var(--space-3); row-gap: 2px; padding: var(--row-pad) 0; }
+.work-list a { grid-template-columns: minmax(0, 1fr) 32px; column-gap: var(--space-3); row-gap: 2px; padding: var(--project-pad) 0; }
 .work-list__head, .work-list ol { margin-left: calc((100% + var(--gutter)) / 6); } /* label and projects line up with the About text column */
 @media (max-width: 1024px) {
   .work-list__head, .work-list ol { margin-left: 0; }

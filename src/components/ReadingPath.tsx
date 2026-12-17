@@ -84,6 +84,11 @@ export function ReadingPath() {
       const label = $(".home-hero__label");
       const para = box(document.querySelector(".home-about__big")?.nextElementSibling ?? null);
       const careerList = $(".home-career");
+      // where the next block starts, so each run of the line sits halfway between two blocks
+      const topOf = (el: Element | null | undefined) => { const b = box(el ?? null); return b ? unfade(el!, b).t : null; };
+      const aboutTop = topOf(document.querySelector(".home-about__big"));
+      const careerTop = topOf(document.querySelector(".home-career")?.previousElementSibling);
+      const eduTop = topOf(document.querySelector(".home-pair .home-about__sub"));
       const flowLabel = box(document.querySelector(".home-flow-wrap")?.previousElementSibling ?? null);
       const steps = all(".home-flow li");
       const connectEl = document.querySelector(".site-footer__links");
@@ -96,6 +101,7 @@ export function ReadingPath() {
       const hi = hiRaw ? unfade(hiEl, hiRaw) : null;
       if (!label || !sub || !lastRow || !arrows.length || !para) return;
       if (!careerList || !flowLabel || !steps.length || !connect || !hi) return;
+      if (aboutTop == null || careerTop == null || eduTop == null) return;
 
       const mid = (a: number, b: number) => (a + b) / 2;
       const turn = Math.min(P * 12, Math.max(P * 5, W * 0.2)); // corner size follows the screen
@@ -145,13 +151,13 @@ export function ReadingPath() {
         { x: edgeL, y: gy(sub.b + P * 1.2) },
         { x: ringX, y: gy(sub.b + P * 1.2), r: turn }, // just under it, a big easy curve down to the work
         ...rings.map((r) => ({ ...r, through: true })), // straight down through every ring
-        { x: ringX, y: gy(lastRow.b + P * 1.5), r: turn }, // just under the projects, back across
-        { x: overL, y: gy(lastRow.b + P * 1.5) }, // round "About", brushing over it
-        { x: overL, y: gy(para.b + P * (slim ? 1.4 : 0.8)) }, // round the statement, just under it
-        { x: hugR, y: gy(para.b + P * (slim ? 1.4 : 0.8)) },
-        { x: hugR, y: gy(careerList.b + P * 0.6) }, // round Career on the right, just under it
+        { x: ringX, y: gy(mid(lastRow.b, aboutTop)), r: turn }, // halfway between the projects and About, back across
+        { x: overL, y: gy(mid(lastRow.b, aboutTop)) },
+        { x: overL, y: gy(mid(para.b, careerTop)) }, // halfway between the statement and Career
+        { x: hugR, y: gy(mid(para.b, careerTop)) },
+        { x: hugR, y: gy(mid(careerList.b, eduTop)) }, // halfway between Career and Education
         // round Education: one wide, smooth curve out to the left that rolls onto the line before Research
-        { x: eduX, y: gy(careerList.b + P * 0.6), r: EDU_R },
+        { x: eduX, y: gy(mid(careerList.b, eduTop)), r: EDU_R },
         { x: eduX, y: laneY, r: EDU_R_LOW },
         { x: edgeR, y: laneY },
         ...sayHi, // two circles round "Email, LinkedIn / Say hi!", then off the left edge onto the floor
