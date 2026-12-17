@@ -1561,7 +1561,7 @@ body { font-family: var(--font-sans); }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: calc(100svh - 184px - var(--section-pad)); /* "Selected work" and the first project peek in above the fold, so no "Scroll" cue */
+  min-height: calc(100svh - 64px); /* a full screen: room above, the headline and the line sit at the bottom */
   padding-bottom: var(--section-pad);
 }
 .home-hero__title {
