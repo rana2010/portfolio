@@ -38,7 +38,7 @@ export const TOPICS: Topic[] = [
     words: [/\bresults?\b/, /\bimpact\b/, /\bmetrics?\b/, /\baht\b/, /\bhandling time\b/, /\boutcome\b/, /\bnumbers?\b/, /\bchanged after\b/, /\bsuccess\b/, /\breduc/, /\bcosts?\b/, /\bsav(e|ed|ings)\b/],
     answer:
       
-      "She only quotes numbers she can stand behind. On Pulse, handling time dropped 20% in the first six months, with nothing else changing in the workflow. Echo's still in development, and the AI Analyst is internal — those don't get a number until there's an honest one.",
+      "On Pulse, handling time dropped 20% in the first six months after agents onboarded, with no other workflow changes (per PM). Echo is still in development. The Analyst is a prototype. Those don't get a number yet.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "How does she do research?"],
   },
@@ -47,7 +47,7 @@ export const TOPICS: Topic[] = [
     words: [/\bdecisions?\b/, /\btrade-?offs?\b/, /\bcanned repl/, /\bvip\b/, /\bwhy did she\b/, /\bchoices?\b/],
     answer:
       
-      "She designs for what people will actually do under pressure. On Pulse that meant cutting canned replies — they would've kept agents on old habits — and a quiet crown for VIP customers instead of an alert that breaks the reply someone's writing.",
+      "On Pulse she cut canned replies so agents would use the AI drafts, and used a crown for VIP instead of an alert that would interrupt the reply they were writing.",
     link: PULSE,
     next: ["What is behavioral design?", "What changed after Pulse launched?"],
   },
@@ -55,7 +55,7 @@ export const TOPICS: Topic[] = [
     id: "hierarchy",
     words: [/\bhierarch/, /\bminimal/, /\bsaas\b/, /\bclutter/, /\bsimpl/, /\bdense\b/, /\binformation architecture\b/, /\bclean\b/, /\bcomplex/],
     answer:
-      "If everything looks equally important, nothing is — especially in SaaS, where people live in the same screens all day. On Pulse the old side panel had 20+ fields at the same weight. She made what agents need first impossible to miss.",
+      "On Pulse the old side panel had 20+ fields at the same size. VIP looked like everything else. She grouped the panel so agents could find history and status without leaving the chat.",
     link: { label: "See the before and after", to: "/work/pulse" },
     next: ["What makes a good product?", "What decisions did she make on Pulse?"],
   },
@@ -64,7 +64,7 @@ export const TOPICS: Topic[] = [
     words: [/\bpulse\b/, /\bsupport platform\b/, /\bagent (chat|workspace|inbox)\b/, /\bproud(est)?\b/, /\bbest (project|work)\b/, /\bdashboard\b/],
     answer:
       
-      "Pulse is noon's AI support platform. She was the only designer, working with a PM. The idea was simple: agents shouldn't have to leave the chat to do their job. Handling time dropped 20% in the first six months.",
+      "Pulse is noon's support platform: agent chat, a live dashboard, a QA Center. She was the only designer, with a PM. Agents were leaving the chat for other tools. Handling time dropped 20% in the first six months (per PM).",
     link: PULSE,
     next: ["What changed after Pulse launched?", "What decisions did she make on Pulse?"],
   },
@@ -73,7 +73,7 @@ export const TOPICS: Topic[] = [
     words: [/\bai analyst\b/, /\banalyst\b/, /\banalytics\b/, /\bfour agents\b/, /\bapprov/, /\bcs bot\b/, /\bchat ?bots?\b/, /\bconversational\b/],
     answer:
       
-      "People need to trust an answer before they act on it. The AI Analyst looks like a normal chat, but four agents — plan, query, themes, report — each wait for a yes before they run. Slower on purpose: you can stop a bad plan before it turns into a confident-looking report.",
+      "The Analyst is a chat. Four steps: plan, query, themes, report. Each one waits for a yes. Slower than one answer, because you can cancel a bad plan before it writes a report.",
     link: ANALYST,
     next: ["How was it built?", "How does she use AI?"],
   },
@@ -82,7 +82,7 @@ export const TOPICS: Topic[] = [
     words: [/\bhow (was it|did she) (build|built|make|made|code)/, /\bvibe/, /\bbuilt\b/, /\bcode\b/, /\bcoding\b/, /\bprototyp/, /\bdevelop(er)?\b/],
     answer:
       
-      "She thinks a clickable prototype aligns a team faster than a static mockup. On Pulse she built those in Cursor and Claude; the AI Analyst went from idea to working code in about a week.",
+      "She prototypes in code. Pulse click-throughs were Cursor and Claude. The Analyst went from idea to a working chat in about a week.",
     link: ANALYST,
     next: ["How does she use AI?", "What tools does she use?"],
   },
@@ -91,7 +91,7 @@ export const TOPICS: Topic[] = [
     words: [/\becho\b/, /\bcrm\b/, /\bzoho\b/, /\bticket/, /\bprogressive disclosure\b/],
     answer:
       
-      "Echo's ticket form failed twice — she'd rather fix the flow than polish the wrong one. What worked: two fields first, the rest after, because agents start filling a ticket while the customer's still talking.",
+      "Echo's ticket form failed twice: a scroll rail, then a stepper that moved. What worked: department and layout first, then only that ticket's fields. Agents start the form while the customer is still talking.",
     link: ECHO,
     next: ["How does she do research?", "What did Rana design at noon?"],
   },
@@ -100,7 +100,7 @@ export const TOPICS: Topic[] = [
     words: [/\baccessib/, /\bwcag\b/, /\bcontrast\b/, /\ba11y\b/],
     answer:
       
-      "Agents sit in Pulse for whole shifts, so comfort is a feature. She tested a few text and background pairs; the final colours pass WCAG AA.",
+      "Agents sit in Pulse all day. She tried a few text and background pairs. Final colours pass WCAG AA.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "How does she do research?"],
   },
@@ -109,7 +109,7 @@ export const TOPICS: Topic[] = [
     words: [/\bbehavio(u)?ral\b/, /\bpsychology\b/, /\bgamif/, /\bhabits?\b/, /\bnudge/, /\bengagement\b/],
     answer:
       
-      "Behavioral design, for her, is designing for what people actually do — not what they say they'll do. On Pulse she pulled canned replies so agents would build a habit with AI replies. She also has a Gamification certificate from Penn, through Coursera, 2024.",
+      "On Pulse she cut canned replies so agents would use the AI drafts. VIP is a crown, not an alert. She has a Gamification certificate from Penn, through Coursera, 2024.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "What is her background?"],
   },
@@ -117,7 +117,7 @@ export const TOPICS: Topic[] = [
     id: "ai",
     words: [/\bai\b/, /\bllms?\b/, /\bclaude\b/, /\bgpt\b/, /\bartificial intelligence\b/, /\bmachine learning\b/, /\bcursor\b/, /\bfuture of\b/, /\bchang(e|es|ing) (product )?design\b/],
     answer:
-      "For her, AI's biggest shift is speed: she can prototype in real code in days. She works both sides — designing AI products, like Pulse's replies and the Analyst, and designing with Claude and Cursor.",
+      "She designs AI into the product (Pulse replies, the Analyst) and she uses Claude and Cursor to build. Prototypes in code, in days.",
     link: ANALYST,
     next: ["How does the AI Analyst work?", "What did Rana design at noon?"],
   },
@@ -125,14 +125,14 @@ export const TOPICS: Topic[] = [
     id: "good-product",
     words: [/\bgood (product|design|designer|ux)\b/, /\bphilosoph/, /\bwhat makes\b/, /\bbelieve\b/, /\bprinciples?\b/, /\bdesign systems?\b/, /\bconsisten/, /\bcraft\b/, /\bvalues?\b/, /\bideas?\b/, /\bhow does she think\b/, /\bthink about\b/],
     answer:
-      "She designs for what people actually do under pressure, not the perfect user in a slide. Get the task right, make the path obvious, then make it feel good. A design system is how she keeps that consistent.",
+      "Get the task right. Make the path obvious. Then make it feel good. She designs for what people do under pressure, not the perfect user in a slide.",
     next: ["What's her process?", "How does she work?"],
   },
   {
     id: "process",
     words: [/\bprocess\b/, /\bhow does she (design|approach|start)\b/, /\bworkflow\b/, /\bapproach\b/, /\bmethod/, /\bwhere does she start\b/, /\bsteps\b/],
     answer:
-      "She starts with the problem and the people. Then she looks at how others do it, maps the flow, and iterates in wireframes before it looks finished. After it ships, she's back talking to users.",
+      "Start with the people and the problem. Look at how others do it. Map the flow. Wireframe before it looks finished. After it ships, talk to users again.",
     next: ["How does she work?", "How does she think?"],
   },
   {
@@ -140,7 +140,7 @@ export const TOPICS: Topic[] = [
     words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/],
     answer:
       
-      "She trusts what people do more than what they say, so she watches the real work first. On Pulse: interviews, two focus groups in Arabic and English, a team-lead session, all in Dovetail. The finding that stuck: what agents hunted for in other tools was already on screen — just not findable.",
+      "Pulse: 6 interviews, 2 focus groups in Arabic and English, a team-lead session. Notes in Dovetail. Agents were looking in other tools for details that were already in the chat.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "What tools does she use?"],
   },
@@ -186,7 +186,7 @@ export const TOPICS: Topic[] = [
     words: [/\bteam\b/, /\bcollaborat/, /\bstakeholders?\b/, /\bpm\b/, /\bproduct manager\b/, /\bwork with\b/, /\bengineer/, /\bdevelopers\b/],
     answer:
       
-      "She likes the trade-offs to happen early, with design, product and engineering in the same room. At noon she's the only designer on the customer-support tech squad, so that's how Pulse got scoped — with a PM and engineering, across two releases.",
+      "At noon she's the only designer on the customer-support tech squad. Pulse was scoped with a PM and engineering, across two releases.",
     next: ["What decisions did she make on Pulse?", "What did Rana design at noon?"],
   },
   {
@@ -194,7 +194,7 @@ export const TOPICS: Topic[] = [
     words: [/\bwhy (should|would) (we|i|you)\b/, /\bwhy rana\b/, /\bstrengths?\b/, /\bdifferent\b/, /\bstand out\b/, /\bunique\b/],
     answer:
       
-      "Each decision in her case studies starts from something she watched people do, and she can build what she designs. Pulse shipped with a real outcome; the AI Analyst went from idea to working code in about a week.",
+      "She can design it and build it. Pulse shipped; handling time dropped 20% (per PM). The Analyst went from idea to working code in about a week.",
     link: PULSE,
     next: ["What changed after Pulse launched?", "How does the AI Analyst work?"],
   },
@@ -225,7 +225,7 @@ export const TOPICS: Topic[] = [
     words: [/\bnoon\b/, /\bdesign(ed)? at\b/, /\bcurrent (job|role|work)\b/, /\bwhat does she do\b/, /\bprojects?\b/, /\bportfolio\b/, /\bwork(ed)? on\b/],
     answer:
       
-      "At noon she's the only designer on the customer-support tech squad, so she owns problems end to end. Pulse is the agent platform, then there's an AI analytics assistant, and Echo — a new internal CRM.",
+      "At noon she's the only designer on the customer-support tech squad. Pulse is the agent platform. There's an analytics chat, and Echo, a new CRM.",
     link: PULSE,
     next: ["What changed after Pulse launched?", "How does the AI Analyst work?"],
   },

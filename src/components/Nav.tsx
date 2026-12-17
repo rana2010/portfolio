@@ -4,7 +4,7 @@ import { MoonIcon, SunIcon, useTheme } from "./theme";
 import { playBall } from "./ball/playBall";
 import { asset } from "../asset";
 
-const RESUME = "/Rana_Ebrahim_Product_Designer_CV.pdf"; // the final CV (Rana, 17 Dec)
+const RESUME = "/Rana_Ebrahim_resume.pdf"; // the current resume (Rana, 17 Dec, 12:17)
 
 export function Nav() {
   const { theme, toggle } = useTheme();

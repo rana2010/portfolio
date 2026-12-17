@@ -372,31 +372,27 @@ export function VipQueue() {
   );
 }
 
-/* ---------- Journey map: one chat, before and after ---------- */
+/* ---------- Where a reply went, before Pulse and after ---------- */
 const STAGES = [
   {
-    stage: "Open the chat",
-    before: { text: "Chat opens with no context" },
-    pain: "",
-    after: "An AI summary opens with the chat",
+    stage: "Open",
+    before: { text: "No context" },
+    after: "Summary",
   },
   {
-    stage: "Find context",
-    before: { text: "Leaves the chat", tools: ["Zoho", "Order-tracking tool", "Personal notes"] },
-    pain: "4 of 6 had no order or complaint history in the chat. What was on screen wasn’t findable.",
-    after: "Order and history sit in the side panel",
+    stage: "Find",
+    before: { text: "Leaves the chat", tools: ["Zoho", "Order tool", "Notes"] },
+    after: "History in the panel",
   },
   {
-    stage: "Write the reply",
-    before: { text: "Leaves again", tools: ["Saved-replies notebook", "Paraphrase tool"] },
-    pain: "Fixing an AI draft took longer than pasting a saved reply.",
-    after: "AI drafts the reply, the agent edits it",
+    stage: "Write",
+    before: { text: "Leaves again", tools: ["Notebook", "Paraphrase"] },
+    after: "AI draft, then edit",
   },
   {
     stage: "Send",
     before: { text: "Sends" },
-    pain: "Slower replies, repeated questions, SLA risk.",
-    after: "Sends without leaving the chat",
+    after: "Stays in the chat",
   },
 ];
 
@@ -425,15 +421,10 @@ export function DetourMap() {
 
   return (
     <figure ref={ref} className={inView ? "jm is-in" : "jm"}>
-      <header className="jm-head">
-        <h4>An agent’s journey through one chat</h4>
-        <p>Before and after the redesign</p>
-      </header>
-      <div className="jm-grid" role="table" aria-label="Agent journey, before and after">
-        <div className="jm-rowlabel jm-rowlabel--stage" role="rowheader">Stage</div>
+      <div className="jm-grid" role="table" aria-label="A chat before Pulse and after">
+        <div className="jm-rowlabel jm-rowlabel--stage" role="presentation" />
         {STAGES.map((s, i) => (
           <div key={s.stage} className="jm-stage" role="columnheader" style={{ ["--i" as string]: i }}>
-            <span>0{i + 1}</span>
             {s.stage}
           </div>
         ))}
@@ -442,6 +433,7 @@ export function DetourMap() {
         {STAGES.map((s, i) => (
           <div key={s.stage} className={s.before.tools ? "jm-cell jm-before is-out" : "jm-cell jm-before"} role="cell" style={{ ["--i" as string]: i }}>
             <i className="jm-dot" aria-hidden="true" />
+            <p className="jm-cell__stage">{s.stage}</p>
             <p>{s.before.text}</p>
             {s.before.tools ? (
               <div className="jm-tools">
@@ -453,22 +445,15 @@ export function DetourMap() {
           </div>
         ))}
 
-        <div className="jm-rowlabel jm-rowlabel--pain" role="rowheader">Pain point</div>
-        {STAGES.map((s, i) => (
-          <div key={s.stage} className="jm-cell jm-pain" role="cell" style={{ ["--i" as string]: i }}>
-            {s.pain ? <p>{s.pain}</p> : <p className="jm-none">—</p>}
-          </div>
-        ))}
-
         <div className="jm-rowlabel jm-rowlabel--after" role="rowheader">After</div>
         {STAGES.map((s, i) => (
           <div key={s.stage} className="jm-cell jm-after" role="cell" style={{ ["--i" as string]: i }}>
             <i className="jm-dot" aria-hidden="true" />
+            <p className="jm-cell__stage">{s.stage}</p>
             <p>{s.after}</p>
           </div>
         ))}
       </div>
-      <figcaption>Pain points come from agent interviews and focus groups. The redesign keeps the agent inside the chat.</figcaption>
     </figure>
   );
 }

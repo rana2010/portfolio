@@ -15,7 +15,7 @@ export const work = [
     name: "CS Analytics Bot",
     to: "/work/analyst",
     context: "noon · Internal tool",
-    description: "AI analyst that answers questions about support data",
+    description: "Chat that answers questions about support data",
   },
   {
     name: "Ticket Creation",

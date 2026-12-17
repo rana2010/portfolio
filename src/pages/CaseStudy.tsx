@@ -4,31 +4,6 @@ import { Dots, Footer, Nav, ReadProgress } from "../components/Chrome";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
-const problems = [
-  { title: "Data without hierarchy", body: "The side panel listed 20+ fields at the same weight. “Is VIP: No” looked like everything else." },
-  { title: "Detours", body: "Agents left for Zoho, an internal order-tracking tool and personal notes: slower replies, repeated questions, SLA risk." },
-  { title: "A passive dashboard", body: "Team leads saw numbers on a screen they refreshed by hand, with no way to act on them." },
-  { title: "AI bypassed", body: "AI replies were the business’s main bet, and agents weren’t using them." },
-];
-
-const steps = [
-  {
-    n: "01",
-    title: "Research → MoSCoW",
-    body: "Every research finding became a card, sorted into Must, Should, Could and Won’t. The board is below.",
-  },
-  {
-    n: "02",
-    title: "Benchmarking",
-    body: "Zendesk, Tidio, Intercom, Front and more gave options. Research decided which fit our agents.",
-  },
-  {
-    n: "03",
-    title: "Iterating with the PM",
-    body: "Every new flow sent me back to research. Even the timestamp position in Arabic bubbles got a debate.",
-  },
-];
-
 const moscow = [
   {
     title: "Must",
@@ -62,36 +37,28 @@ const personas = [
     role: "L1 agent",
     where: "In the chat",
     asks: "Has this customer complained before, and what happened?",
-    pain: "Can’t see a customer’s complaint history without leaving the chat, while handling up to 3 chats in Arabic and English.",
   },
   {
     role: "Team lead",
     where: "On the dashboard",
     asks: "Where are breaches coming from, and who has room to take more?",
-    pain: "Can’t see SLA risk or rebalance workload across active agents in real time.",
   },
 ];
 
 const decisions = [
   {
     constraint: "Context and saved replies lived outside the chat.",
-    decision: "Bring them in: a side panel with live timers and history, and AI replies in the composer.",
+    decision: "A side panel with live timers and history, and AI replies in the composer.",
     tradeoff: "No in-chat notes, so agents lean on AI replies, not their own scripts.",
   },
   {
     constraint: "Fixing an AI draft took longer than pasting a saved reply.",
-    decision: "AI by default: a summary opens every chat, and drafts stay editable before sending.",
+    decision: "A summary opens every chat. Drafts stay editable before sending.",
     tradeoff: "Turn off AI per chat, with a confirm step, instead of a global toggle.",
   },
   {
-    constraint: "VIP customers had to stand out, without pulling agents out of the reply they were writing.",
-    decision:
-      "A crown and VVIP badge, not an alert. Agents juggle up to 3 chats mid-sentence; a buzz would break their reply and add stress. The crown is there when they pick the next chat, the moment it matters.",
-    tradeoff: "A quieter signal. Aging VIP chats still escalate with SLA badges.",
-  },
-  {
     constraint: "Team leads saw numbers they couldn’t act on.",
-    decision: "Put the action next to the signal: live breaches in v1; View, Assign and Message Agent proposed in v2.",
+    decision: "v1 shipped live breaches. v2 proposed View, Assign and Message Agent on the alert.",
     tradeoff: "CSAT, closed chats and concurrency were cut from v1: none helped act on this screen.",
   },
 ];
@@ -124,9 +91,8 @@ export function CaseStudy() {
             the detours
           </h1>
           <p className="ds-hero__lede">
-            <strong>Agents built workarounds: extra tabs, personal notes, paraphrase tools.</strong>{" "}
-            Team leads could see problems but couldn’t act on them. I redesigned Pulse so the
-            detours aren’t needed.
+            <strong>Agents left the chat for extra tabs, notes and paraphrase tools. Team leads could see problems and couldn’t act.</strong>{" "}
+            Context, history and AI replies now sit in the chat.
           </p>
           <dl className="ds-meta">
             <div>
@@ -139,7 +105,7 @@ export function CaseStudy() {
             </div>
             <div>
               <dt>With</dt>
-              <dd>A PM and engineering</dd>
+              <dd>PM and engineering</dd>
             </div>
             <div>
               <dt>Timeline</dt>
@@ -162,7 +128,7 @@ export function CaseStudy() {
               { label: "Before", src: "/pulse/c/home-before.webp", alt: "The MVP agent inbox, light and flat. Personal data hidden." },
               { label: "After", src: "/pulse/workspace.webp", alt: "Pulse workspace with an AI summary, the chat, and conversation details" },
             ]}
-            caption="The agent workspace, before and after: summary, chat and customer details on one screen. Personal data hidden."
+            caption="Summary, chat and customer details on one screen. Personal data hidden."
           />
         </div>
 
@@ -170,27 +136,16 @@ export function CaseStudy() {
           <p className="ds-stats__label">Results</p>
           <div>
             <p>20%</p>
-            <span>lower average handling time in the first 6 months, with no other workflow changes</span>
+            <span>lower handling time in the first 6 months after agents onboarded, with no other workflow changes (per PM)</span>
           </div>
         </div>
 
         <Section label="Context">
           <p>
             Pulse is noon’s internal support platform: agent chat, a live dashboard for team
-            leads and a QA Center. I was the only product designer, working with a PM.
+            leads and a QA Center. I was the only product designer, with a PM.
           </p>
-          <ul className="ds-problems">
-            {problems.map((p) => (
-              <li key={p.title}>
-                <b>{p.title}</b>
-                <span>{p.body}</span>
-              </li>
-            ))}
-          </ul>
           <DetourMap />
-        </Section>
-
-        <Section label="Who uses it">
           <div className="ds-personas">
             {personas.map((p) => (
               <article className="ds-persona" key={p.role}>
@@ -198,8 +153,6 @@ export function CaseStudy() {
                 <p className="ds-persona__where">{p.where}</p>
                 <p className="ds-persona__k ds-persona__k--asks">Asks</p>
                 <p className="ds-persona__q">{p.asks}</p>
-                <p className="ds-persona__k">Pain point</p>
-                <p className="ds-persona__v">{p.pain}</p>
               </article>
             ))}
           </div>
@@ -207,9 +160,8 @@ export function CaseStudy() {
 
         <Section label="Research">
           <p>
-            Multiple interview rounds with agents and team leads, including group interviews,
-            two focus groups in Arabic and English, a team lead workflow session, all
-            synthesized in Dovetail.
+            Six interviews with agents, two focus groups in Arabic and English, one team-lead
+            workflow session. Notes in Dovetail.
           </p>
           <ul className="ds-finds">
             <li>
@@ -217,23 +169,18 @@ export function CaseStudy() {
               <span>had no order or complaint history in the chat, so they left it to look.</span>
             </li>
             <li>
-              <b>Hidden in plain sight</b>
-              <span>Agents opened other tools for details already on the chat screen. It was there, just not findable.</span>
-            </li>
-            <li>
               <b>6 of 6 agents</b>
-              <span>kept canned replies in their own notebooks. The workarounds held what the UI should have.</span>
+              <span>kept canned replies in notebooks. Pulse didn’t have them.</span>
             </li>
             <li>
-              <b>AI felt like effort</b>
-              <span>Fixing a long, robotic draft took longer than pasting a saved reply, so agents skipped it.</span>
+              <b>AI was slower</b>
+              <span>Fixing a long draft took longer than pasting a saved reply, so they skipped it.</span>
             </li>
             <li>
-              <b>Team leads manage workload, live</b>
-              <span>They need to see where breaches come from as they happen, to rebalance work across active agents and keep SLAs.</span>
+              <b>Team leads work live</b>
+              <span>They need breaches as they happen, so they can move chats and keep SLAs.</span>
             </li>
           </ul>
-          <p className="ds-caption">Counts come from one round of 6 agent interviews.</p>
           <blockquote className="ds-quote">
             <p>
               “When a chat starts, I need to immediately see if the customer has previous
@@ -250,15 +197,7 @@ export function CaseStudy() {
         </blockquote>
 
         <Section label="Process">
-          <ol className="ds-flow">
-            {steps.map((step) => (
-              <li key={step.n}>
-                <span className="ds-flow__n">Step {step.n}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
+          <p>Every research finding became a card: Must, Should, Could, Won’t.</p>
           <div className="moscow-board">
             <div className="moscow-grid">
               {moscow.map((q) => (
@@ -275,9 +214,8 @@ export function CaseStudy() {
           </div>
           <p className="ds-trade">
             <b>Cut a Must</b>
-            Canned replies started as a Must. Once the chat screen showed what agents needed,
-            they had no reason to keep saved replies elsewhere, and we wanted them learning the
-            AI replies instead of falling back on old habits. So we never built them.
+            Canned replies started as a Must. We never built them. The chat already showed
+            history and context, and we wanted agents using the AI replies, not notebooks.
           </p>
         </Section>
 
@@ -286,12 +224,11 @@ export function CaseStudy() {
             <header className="ds-branch__head">
               <span>01</span>
               <h3>The agent chat workspace</h3>
-              <p>Everything an agent needs for the chat in front of them, without leaving it.</p>
+              <p>Context, history and replies, in the chat.</p>
             </header>
 
             <div className="ds-comp">
               <h4>Conversation details panel</h4>
-              <p>Customer, context and conversation, grouped in the order agents check them, with status as badges instead of more text.</p>
               <Compare
                 tall
                 items={[
@@ -300,15 +237,14 @@ export function CaseStudy() {
                 ]}
                 caption="Before: 20+ fields at the same weight. After: grouped, with live timers and badges. Personal data hidden."
               />
-              <Stage caption="Interaction history: the customer’s past tickets and their status, answering “has this customer complained before?” without leaving the chat.">
+              <Stage caption="Past tickets and their status, in the chat.">
                 <Piece src="/pulse/c/history.webp" alt="Interaction history card: a past ticket, its summary and status" w={340} />
               </Stage>
             </div>
 
             <div className="ds-comp">
               <h4>AI summary</h4>
-              <p>Opens every chat, so the agent knows the problem before reading the thread. Short by default, expandable, with a loading state.</p>
-              <Stage className="pv-stage--col">
+              <Stage className="pv-stage--col" caption="Opens every chat. Short, then expand.">
                 <Piece src="/pulse/c/sum-loading.webp" alt="AI summary, loading" w={460} />
                 <Piece src="/pulse/c/sum-collapsed.webp" alt="AI summary, short" w={460} />
                 <Piece src="/pulse/c/sum-expanded.webp" alt="AI summary, expanded" w={460} />
@@ -317,8 +253,7 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>Composer and AI replies</h4>
-              <p>AI drafts the reply in the composer and the agent edits before sending. AI Replies stays a per-chat toggle in the chat menu.</p>
-              <Stage className="pv-stage--ai">
+              <Stage className="pv-stage--ai" caption="AI drafts. Agent edits. Toggle per chat.">
                 <div className="pv-col">
                   <Piece src="/pulse/c/ai-suggestion.webp" alt="AI suggestion" w={420} />
                   <Piece src="/pulse/c/comp-generating.webp" alt="Composer while the AI reply is generating" w={420} />
@@ -331,8 +266,7 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>Messages</h4>
-              <p>Arabic reads right to left, AI-drafted replies are marked, and a failed send says so with Try again.</p>
-              <Stage className="pv-stage--col">
+              <Stage className="pv-stage--col" caption="Arabic RTL. AI marked. Failed send with Try again.">
                 <Piece className="pv-surface" src="/pulse/c/bubble-ar.webp" alt="Arabic message, right to left" w={460} />
                 <Piece className="pv-surface" src="/pulse/c/bubble-ai.webp" alt="AI-drafted reply" w={460} />
                 <Piece className="pv-surface" src="/pulse/c/bubble-failed.webp" alt="Failed send with Try again" w={460} />
@@ -341,35 +275,27 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>VIP signals</h4>
-              <p>A gold crown and VVIP badge follow the customer, in the list and in the details panel. When a VIP chat drifts down the list and gets close to breaching its SLA, it moves back to the top.</p>
-              <Stage className="pv-stage--vip">
+              <Stage className="pv-stage--vip" caption="Crown on the customer. Near-breach VIPs jump the queue.">
                 <VipQueue />
                 <Piece src="/pulse/c/panel-vip.webp" alt="Details panel for a VVIP customer, with the crown and VVIP badge" w={260} />
               </Stage>
             </div>
 
             <p className="ds-branch__note">
-              Agents read this screen for whole shifts, so I tested several text and background
-              combinations before settling the palette. The final colours pass WCAG AA contrast.
+              Agents sit on this screen all day. Final colours pass WCAG AA.
             </p>
           </div>
 
           <div className="ds-branch">
             <header className="ds-branch__head">
               <span>02</span>
-              <h3>The team lead realtime dashboard</h3>
-              <p>Where breaches come from, and who has room to take more, as it happens.</p>
+              <h3>The team lead real-time dashboard</h3>
+              <p>Where breaches come from, and who has room to take more.</p>
             </header>
 
             <div className="ds-comp">
               <h4>From refresh to real time</h4>
-              <p>
-                v1 (shipped) made the screen live: queue counts, a breach banner that names the
-                breaching chats, and each agent’s load. v2 (proposed, from the team lead workflow
-                session) puts the action next to the signal: View or Assign on every alert, an
-                agents overview, and an agent drawer that ends in Message Agent. v2 stayed a
-                proposal because of engineering constraints.
-              </p>
+              <p>v1 is live. v2 (not built) would let leads assign and message from the alert.</p>
               <Compare
                 items={[
                   { label: "Before", src: "/pulse/c/dash-before.webp", alt: "The MVP dashboard, refreshed by hand. Agent emails and chat codes hidden." },
@@ -386,7 +312,7 @@ export function CaseStudy() {
           </div>
         </Section>
 
-        <Section label="Constraints and decisions">
+        <Section label="Decisions">
           <div className="ds-dgrid">
             {decisions.map((d, i) => (
               <article key={d.constraint}>
@@ -401,14 +327,9 @@ export function CaseStudy() {
           </div>
         </Section>
 
-
         <Section label="Outcome">
-          <p className="ds-outcome__big">
-            <b>20%</b> lower average handling time in the first 6 months, with no other workflow
-            changes.
-          </p>
           <p className="ds-outcome__line">
-            AI is the default path for agents, and team leads see breaches as they happen.
+            Agents don’t leave the chat. Team leads see breaches live.
           </p>
         </Section>
 

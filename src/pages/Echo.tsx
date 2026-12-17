@@ -8,16 +8,16 @@ import { Editable } from "../components/EditContext";
 
 const glance = [
   ["role", "Role", "Product Designer"],
-  ["scope", "Scope", "Whole product"],
-  ["focus", "Focus", "Ticket creation"],
+  ["scope", "Scope", "CRM ticket form"],
+  ["focus", "Focus", "Mid-call"],
   ["status", "Status", "In development"],
 ] as const;
 
 const tags = [
-  ["tag-research", "User Research"],
+  ["tag-research", "User research"],
   ["tag-shadowing", "Shadowing"],
-  ["tag-ui", "UI Design"],
-  ["tag-disclosure", "Progressive Disclosure"],
+  ["tag-ui", "UI"],
+  ["tag-disclosure", "Ticket form"],
 ] as const;
 
 // the two tries that did not work: what it was, why it failed, the principle behind dropping it
@@ -26,17 +26,17 @@ const tries = [
     id: "v1",
     name: "A scroll rail",
     what: "One long form, with a rail that jumps to the required fields.",
-    why: "In testing, agents were confused: a new behaviour to learn mid-call.",
-    principle: "Jakob's law",
+    why: "In testing, agents got lost. New pattern, mid-call.",
+    principle: "New pattern mid-call",
     src: "/images/echo/echo-v1-rail.webp",
     alt: "Version 1: one long form with required-field chips and a scroll rail on the right.",
   },
   {
     id: "v2",
     name: "A numbered stepper",
-    what: "A familiar stepper down the side.",
-    why: "Fields change with the department and layout, so the steps shifted under the agent.",
-    principle: "Consistency",
+    what: "A numbered stepper down the side.",
+    why: "Fields change with the department, so the steps moved while they were filling the form.",
+    principle: "Steps kept moving",
     src: "/images/echo/echo-v2-stepper.webp",
     alt: "Version 2: a numbered stepper on the left of the ticket form.",
   },
@@ -64,7 +64,7 @@ export function Echo() {
           <Editable
             id="summary"
             className="case-summary"
-            text="I designed Echo, the CRM replacing Zoho at noon, end to end. This is the story of its most used flow: creating a ticket while a customer is waiting."
+            text="Ticket form for noon's new CRM, while the customer is still on the line."
           />
           <ul className="tags">
             {tags.map(([id, label]) => (
@@ -86,7 +86,7 @@ export function Echo() {
           <Editable
             id="why-1"
             className="support"
-            text="noon wanted to stop paying for Zoho and shape a CRM around its own teams. For agents, that meant giving up a tool they knew. A new tool that is merely different slows them down on day one."
+            text="noon is replacing Zoho. Agents already know Zoho. A form they have to learn mid-call is a bad first day."
           />
         </section>
 
@@ -95,7 +95,7 @@ export function Echo() {
           <Editable
             id="research-1"
             className="support"
-            text="Before designing anything, I ran research sessions and shadowed agents in Zoho to see how their days actually worked. One thing shaped everything after it:"
+            text="I shadowed agents in Zoho. One thing stuck:"
           />
           <Editable
             id="research-insight"
@@ -105,7 +105,7 @@ export function Echo() {
           <Editable
             id="research-2"
             className="support"
-            text="Listening, filtering and typing at once. Creating a ticket is the flow agents use most, and the one under the most pressure, so it is where I went deep."
+            text="They listen, filter and type at the same time. That's the flow they use most, so that's the one I spent time on."
           />
         </section>
 
@@ -130,19 +130,19 @@ export function Echo() {
           <Editable id="final-heading" as="h2" text="What worked" />
           <ul className="echo-principles">
             <li>
-              <span className="echo-chip">Progressive disclosure</span>
-              <Editable id="p1" as="span" text="Two decisions first: department and layout." />
+              <span className="echo-chip">Two questions first</span>
+              <Editable id="p1" as="span" text="Department and layout." />
             </li>
             <li>
-              <span className="echo-chip">Chunking</span>
-              <Editable id="p2" as="span" text="Then only that ticket's fields, grouped in sections." />
+              <span className="echo-chip">Then the rest</span>
+              <Editable id="p2" as="span" text="Only that ticket's fields, grouped." />
             </li>
             <li>
-              <span className="echo-chip">Error recovery</span>
-              <Editable id="p3" as="span" text="A missed field is outlined, with a message saying what to do." />
+              <span className="echo-chip">Missed field</span>
+              <Editable id="p3" as="span" text="Outline plus what to do." />
             </li>
           </ul>
-          <Editable id="tradeoff" className="statement" text="The trade-off: one extra click, for a form that fits the ticket." />
+          <Editable id="tradeoff" className="statement" text="One extra click, for a form that fits the ticket." />
         </section>
 
         <section className="case-block">
@@ -152,7 +152,7 @@ export function Echo() {
 
         <section className="case-block">
           <Editable id="outcome-heading" as="h2" text="Next" />
-          <Editable id="outcome-1" className="support" text="Echo is in development: no usage data yet. Usability testing of the final flow with agents comes next." />
+          <Editable id="outcome-1" className="support" text="Echo is in development. No usage data yet. Next: test this flow with agents." />
         </section>
       </main>
       <Footer next={{ name: "Pulse", to: "/work/pulse" }} />

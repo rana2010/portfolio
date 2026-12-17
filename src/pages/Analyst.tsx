@@ -107,10 +107,10 @@ export function Analyst() {
         <header className="case-hero">
           <p className="case-kicker">noon · internal tool</p>
           <h1 className="case-title">CS Analytics Bot</h1>
-          <p className="case-summary">AI analyst used for product discovery.</p>
+          <p className="case-summary">A chat that answers questions about support data.</p>
           <ul className="tags">
             <li>AI agents</li>
-            <li>Conversational UI</li>
+            <li>Chat UI</li>
             <li>Coded prototype</li>
           </ul>
           <dl className="glance">
@@ -124,15 +124,13 @@ export function Analyst() {
           <h2>The question</h2>
           <p className="statement">Why do customers contact support again after they have already filed a complaint?</p>
           <p className="support">
-            To help noon raise customer satisfaction, I designed and coded an analytics assistant that answers
-            questions like this about support data, in plain language.
+            I designed and coded a chat that answers questions like this about support data. One week.
           </p>
         </section>
         <section className="case-block">
           <h2>How it works</h2>
           <p className="support">
-            You ask in a chat, like any assistant. Then four agents work in order, and none of them runs until you
-            approve it. You can cancel at any step.
+            You ask in a chat. Four steps run in order. Each one waits for you to approve or cancel.
           </p>
           <ol className="analyst-steps">
             {STEPS.map((step, i) => (
@@ -147,17 +145,15 @@ export function Analyst() {
         </section>
         <section className="case-block">
           <h2>The decision</h2>
-          <p className="statement">A familiar chat, with checkpoints, so people can trust the answer.</p>
+          <p className="statement">Each step waits. You can stop a bad plan.</p>
           <p className="support">
-            The trade-off: it is slower than a one-shot answer. In exchange, people see each step and can stop a wrong
-            plan before it turns into a confident-looking report.
+            Slower than one answer. You see each step, and you can cancel before it writes a report.
           </p>
         </section>
         <section className="case-block">
-          <h2>What I learned</h2>
+          <h2>How I built it</h2>
           <p className="support">
-            How to bring AI into the design process itself. Claude helped me benchmark chat assistants, shape the
-            features and set up the design system; Cursor turned that into working code in a week.
+            Claude for the research and the UI. Cursor for the code. A week.
           </p>
         </section>
         <section className="case-block">
