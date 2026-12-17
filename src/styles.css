@@ -1167,7 +1167,6 @@ figcaption {
    =================================================================== */
 body { font-family: var(--font-sans); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
-.ds-section__label,
 .ds-next__label {
   font-family: var(--font-sans);
   font-size: var(--t-label);
@@ -1205,8 +1204,6 @@ body { font-family: var(--font-sans); }
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--gutter);
   margin: var(--space-12) 0 0;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
 }
 .ds-meta dt { color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 .ds-meta dd { margin: 2px 0 0; color: var(--ink); font-size: var(--t-small); line-height: var(--lh-small); }
@@ -1217,29 +1214,6 @@ body { font-family: var(--font-sans); }
   line-height: var(--lh-small);
 }
 .ds-case .browser { border-radius: 4px; }
-.ds-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gutter);
-  padding: var(--section-pad) 0; /* case studies use Home's spacing: the same padding above and below every section */
-}
-.ds-stats p {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--t-h1);
-  line-height: var(--lh-h1);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.ds-stats span {
-  display: block;
-  max-width: 22ch;
-  margin-top: var(--space-1);
-  color: var(--ink-2);
-  font-size: var(--t-small);
-  line-height: var(--lh-small);
-}
 .ds-section {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1248,10 +1222,17 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .ds-section__label {
+  position: sticky;
+  top: 96px; /* stays beside its section while you read it, like a docs sidebar */
+  align-self: start;
   grid-column: 1;
   margin: 0;
-  padding-top: var(--space-1);
-  color: var(--ink-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--t-h4);
+  line-height: var(--lh-h4);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .ds-section__body { grid-column: 2 / 6; }
 .ds-case .ds-section__body { grid-column: 2 / -1; }
@@ -1267,17 +1248,6 @@ body { font-family: var(--font-sans); }
   line-height: var(--lh-lead);
 }
 .ds-section__body > p strong { color: var(--ink); font-weight: 500; }
-.ds-quote { margin: var(--space-6) 0 0; }
-.ds-quote p {
-  max-width: 800px;
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--t-h2);
-  line-height: var(--lh-h2);
-  font-weight: 400;
-}
-.ds-quote footer { margin-top: var(--space-2); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 .ds-statement {
   margin: 0;
   padding: var(--section-pad) 0;
@@ -1380,7 +1350,6 @@ body { font-family: var(--font-sans); }
 @media (max-width: 1024px) {
   .ds-hero__lede { margin-left: 0; }
   .ds-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ds-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-6); }
   .ds-section { grid-template-columns: 1fr; gap: var(--space-2); }
   .ds-section__label, .ds-section__body, .ds-case .ds-section__body { grid-column: 1; } /* .ds-case's 2 / -1 made a second column and pushed phones sideways */
 }
@@ -1615,11 +1584,9 @@ body { font-family: var(--font-sans); }
 .ds-hero__title { margin-top: var(--space-4); }
 .ds-hero__lede { max-width: 720px; margin-top: var(--space-4); }
 .ds-meta { margin-top: var(--space-8); }
-.ds-section__label, .ds-next__label { font-size: var(--t-label); line-height: var(--lh-label); }
-.ds-stats p { font-size: var(--t-h1); line-height: var(--lh-h1); }
+.ds-next__label { font-size: var(--t-label); line-height: var(--lh-label); }
 .ds-section__body > p:first-child { font-size: var(--t-lead); line-height: var(--lh-lead); }
 .ds-section__body > p, .ds-trade { font-size: var(--t-body); line-height: var(--lh-body); }
-.ds-quote p { font-size: var(--t-h3); line-height: var(--lh-h3); }
 @media (max-width: 1024px) {
   .home-about { grid-template-columns: 1fr; gap: var(--space-2); }
   .home-about__body { grid-column: 1; }
@@ -2490,19 +2457,13 @@ body { font-family: var(--font-sans); }
   .pv-device__lid { padding: 2.4%; border-radius: 12px 12px 4px 4px; }
   .pv-device__base { height: 8px; }
 }
-.ds-case .ds-stats { grid-template-columns: repeat(2, minmax(0, 320px)); column-gap: var(--space-8); }
 /* hero before/after full width */
 .ds-hero-compare .pv-compare { margin-top: 0; }
 .ds-hero-compare .pv-compare__stage { padding: var(--space-3); }
 .ds-hero-compare .pv-compare__stage img { border-radius: 8px; }
 .ds-hero-compare figcaption { margin-top: var(--space-2); }
 /* results band aligned to the section grid */
-.ds-case .ds-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); border-top: 1px solid var(--line); }
-.ds-case .ds-stats > div:nth-of-type(1) { grid-column: 2 / -1; display: flex; align-items: baseline; gap: var(--space-4); }
-.ds-case .ds-stats > div p { font-size: var(--t-h1); line-height: var(--lh-h1); }
-.ds-case .ds-stats > div span { max-width: 44ch; margin: 0; color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); } /* the result as one sentence beside its number */
 @media (max-width: 760px) {
-  .ds-case .ds-stats > div:nth-of-type(1) { flex-direction: column; gap: var(--space-1); }
 }
 /* MoSCoW: floating notes, no quadrant fills */
 .ds-case .moscow-grid { gap: 0; }
@@ -2617,7 +2578,6 @@ body { font-family: var(--font-sans); }
 .ds-comp h4 + .pv-compare,
 .ds-comp h4 + .pv-stage,
 .ds-comp h4 + .pv-proto { margin-top: var(--space-3); }
-.ds-finds + .ds-quote { margin-top: var(--space-6); }
 /* v0.7.6: hero layout, softer containers */
 .ds-case .ds-hero { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
 .ds-hero__eyebrow { grid-column: 1 / -1; margin: 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
@@ -2674,7 +2634,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* v0.9.1: fewer lines, process flow, evolution strip with pins */
 .ds-case .ds-section { border-top: 0; }
 .ds-case .ds-statement { border: 0; }
-.ds-case .ds-quote, .ds-case .ds-quote p { border: 0; }
 /* process: numbered steps joined by arrows */
 .ds-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0 0 var(--space-8); padding: 0; list-style: none; counter-reset: none; }
 .ds-flow li { position: relative; }
@@ -2938,7 +2897,6 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
   .home-hero__title em { white-space: nowrap; }
   /* never split "research-backed" across lines */
 
-  .ds-stats, .ds-case .ds-stats { row-gap: var(--space-4); }
 }
 /* v1.2.9 · reading progress runs along the nav's bottom hairline, thin and quiet */
 .read-progress { top: 63px; height: 1px; background: var(--ink-2); opacity: 0.7; z-index: 6; }
@@ -3312,11 +3270,9 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 
 /* ---------- UX law label (UxLaw.tsx): the principle behind a decision, the same on every case study.
    A defined term (dotted underline) with a small card that explains it on hover or keyboard focus. ---------- */
-.ux-law { position: relative; display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: var(--space-1); color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); cursor: help; outline: none; }
-.ux-law__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-big); flex: none; }
-.ux-law__name { text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 4px; transition: color 160ms var(--ease-expo); }
-.ux-law:hover .ux-law__name, .ux-law:focus-visible .ux-law__name { color: var(--ink); }
-.ux-law:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 4px; }
+.ux-law { position: relative; display: inline-flex; align-self: flex-start; align-items: center; margin-top: var(--space-1); padding: 3px 10px; border: 1px solid var(--line-control, color-mix(in srgb, var(--ink) 18%, transparent)); border-radius: 6px; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); cursor: help; outline: none; transition: color 160ms var(--ease-expo), border-color 160ms var(--ease-expo); }
+.ux-law:hover, .ux-law:focus-visible { color: var(--ink); border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+.ux-law:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 .ux-law__tip {
   position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 10;
   width: max-content; max-width: 260px; padding: 12px 14px;
@@ -3372,4 +3328,25 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .ds-asks figcaption { margin-top: var(--space-1); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 @media (max-width: 640px) {
   .ds-asks { grid-template-columns: 1fr; gap: var(--space-4); }
+}
+
+/* ---------- Case study components: a metric and a research quote, as they'd look in a product ---------- */
+.metric { display: grid; gap: 4px; }
+.ds-section__body > .metric p { margin: 0; max-width: none; }
+.metric__label { color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); }
+.ds-section__body > .metric .metric__value { color: var(--ink); font-family: var(--font-display); font-size: var(--t-h1); line-height: var(--lh-h1); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ds-section__body > .metric .metric__note { max-width: 52ch; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
+
+.quote { position: relative; margin: var(--space-8) 0 0; padding-left: var(--space-6); max-width: 820px; }
+.quote::before { content: "\201C"; position: absolute; left: 0; top: -0.18em; color: var(--signal-big); font-family: var(--font-display); font-size: 64px; line-height: 1; font-weight: 600; } /* one big opening mark */
+.quote blockquote { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 400; letter-spacing: -0.01em; }
+.quote figcaption { display: flex; align-items: center; gap: 12px; margin-top: var(--space-3); color: var(--ink); font-size: var(--t-small); line-height: var(--lh-small); }
+.quote figcaption small { display: block; color: var(--ink-3); font-size: var(--t-small); }
+.quote__avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink-2); font-size: var(--t-label); font-weight: 600; }
+@media (max-width: 1024px) {
+  .ds-section__label { position: static; }
+}
+@media (max-width: 640px) {
+  .quote { padding-left: var(--space-4); }
+  .quote::before { font-size: 48px; }
 }

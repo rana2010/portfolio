@@ -105,7 +105,7 @@ export function CaseStudy() {
             </div>
             <div>
               <dt>Role</dt>
-              <dd>Sole product designer</dd>
+              <dd>Product designer</dd>
             </div>
             <div>
               <dt>With</dt>
@@ -117,7 +117,7 @@ export function CaseStudy() {
             </div>
             <div>
               <dt>Platform</dt>
-              <dd>Web, in Arabic and English</dd>
+              <dd>Web</dd>
             </div>
             <div>
               <dt>Status</dt>
@@ -136,12 +136,15 @@ export function CaseStudy() {
           />
         </div>
 
-        <div className="ds-stats">
-          <div>
-            <p>20%</p>
-            <span>lower average handling time in the first 6 months after agents onboarded, with no other workflow changes (per PM)</span>
+        <Section label="Result">
+          <div className="metric">
+            <p className="metric__label">Average handling time</p>
+            <p className="metric__value">−20%</p>
+            <p className="metric__note">
+              In the first 6 months after agents onboarded, with no other workflow changes. Reported by the PM.
+            </p>
           </div>
-        </div>
+        </Section>
 
         <Section label="Context">
           <p>Pulse is noon’s internal support platform: the chat agents answer customers in, and a live dashboard for their team leads.</p>
@@ -181,13 +184,19 @@ export function CaseStudy() {
               <span>Team leads have to see breaches as they happen to move chats and keep SLAs.</span>
             </li>
           </ul>
-          <blockquote className="ds-quote">
-            <p>
-              “When a chat starts, I need to immediately see if the customer has previous
-              complaints and their status.”
-            </p>
-            <footer>L1 agent, research interview</footer>
-          </blockquote>
+          <figure className="quote">
+            <blockquote>
+              When a chat starts, I need to immediately see if the customer has previous complaints and their
+              status.
+            </blockquote>
+            <figcaption>
+              <span className="quote__avatar" aria-hidden="true">L1</span>
+              <span>
+                L1 agent
+                <small>Research interview</small>
+              </span>
+            </figcaption>
+          </figure>
         </Section>
 
         <blockquote className="ds-statement">
