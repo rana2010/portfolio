@@ -3,6 +3,7 @@ import { Compare, DetourMap, Piece, PulsePrototype, Stage, VipQueue } from "../c
 import { Dots, Footer, Nav, ReadProgress } from "../components/Chrome";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
+import { LAWS, UxLaw } from "../components/UxLaw";
 
 const moscow = [
   {
@@ -50,16 +51,19 @@ const decisions = [
     constraint: "Context and saved replies lived outside the chat.",
     decision: "A side panel with live timers and history, and AI replies in the composer.",
     tradeoff: "No in-chat notes, so agents lean on AI replies, not their own scripts.",
+    law: LAWS.proximity,
   },
   {
     constraint: "Fixing an AI draft took longer than pasting a saved reply.",
     decision: "A summary opens every chat. Drafts stay editable before sending.",
     tradeoff: "No global off switch: agents turn AI off chat by chat, with a confirm step, so AI stays the default.",
+    law: LAWS.disclosure,
   },
   {
     constraint: "Team leads saw numbers they couldn’t act on.",
     decision: "v1 shipped live breaches. v2 proposed View, Assign and Message Agent on the alert.",
     tradeoff: "CSAT, closed chats and concurrency were cut from v1: none helped act on this screen.",
+    law: LAWS.hick,
   },
 ];
 
@@ -113,7 +117,7 @@ export function CaseStudy() {
             </div>
             <div>
               <dt>Platform</dt>
-              <dd>Web · Arabic RTL + English</dd>
+              <dd>Web · Arabic + English</dd>
             </div>
             <div>
               <dt>Status</dt>
@@ -141,10 +145,7 @@ export function CaseStudy() {
         </div>
 
         <Section label="Context">
-          <p>
-            Pulse is noon’s internal support platform: agent chat, a live dashboard for team
-            leads and a QA Center. I was the only product designer, with a PM.
-          </p>
+          <p>Pulse is noon’s internal support platform: the chat agents answer customers in, and a live dashboard for their team leads.</p>
           <DetourMap />
           <div className="ds-personas">
             {personas.map((p) => (
@@ -165,20 +166,20 @@ export function CaseStudy() {
           </p>
           <ul className="ds-finds">
             <li>
-              <b>4 of 6 agents</b>
-              <span>had no order or complaint history in the chat, so they left it to look.</span>
+              <b>No history in the chat</b>
+              <span>4 of 6 agents had no order or complaint history in front of them, so they left the chat to look.</span>
             </li>
             <li>
-              <b>6 of 6 agents</b>
-              <span>kept canned replies in notebooks. Pulse didn’t have them.</span>
+              <b>Replies lived in notebooks</b>
+              <span>6 of 6 agents kept their own canned replies, because Pulse had none.</span>
             </li>
             <li>
-              <b>AI was slower</b>
-              <span>Fixing a long draft took longer than pasting a saved reply, so they skipped it.</span>
+              <b>AI drafts were slower</b>
+              <span>Fixing a long draft took longer than pasting a saved reply, so agents skipped it.</span>
             </li>
             <li>
-              <b>Team leads work live</b>
-              <span>They need breaches as they happen, so they can move chats and keep SLAs.</span>
+              <b>Leads need it live</b>
+              <span>Team leads have to see breaches as they happen to move chats and keep SLAs.</span>
             </li>
           </ul>
           <blockquote className="ds-quote">
@@ -266,8 +267,8 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>Messages</h4>
-              <Stage className="pv-stage--col" caption="Arabic runs right to left, AI messages are marked, and a failed send offers Try again.">
-                <Piece className="pv-surface" src="/pulse/c/bubble-ar.webp" alt="Arabic message, right to left" w={460} />
+              <Stage className="pv-stage--col" caption="AI-drafted messages are marked, and a failed send offers Try again.">
+                <Piece className="pv-surface" src="/pulse/c/bubble-ar.webp" alt="Arabic message" w={460} />
                 <Piece className="pv-surface" src="/pulse/c/bubble-ai.webp" alt="AI-drafted reply" w={460} />
                 <Piece className="pv-surface" src="/pulse/c/bubble-failed.webp" alt="Failed send with Try again" w={460} />
               </Stage>
@@ -316,7 +317,10 @@ export function CaseStudy() {
           <div className="ds-dgrid">
             {decisions.map((d, i) => (
               <article key={d.constraint}>
-                <span className="ds-dgrid__n">0{i + 1}</span>
+                <p className="ds-dgrid__top">
+                  <span className="ds-dgrid__n">0{i + 1}</span>
+                  <UxLaw law={d.law} />
+                </p>
                 <h3>{d.constraint}</h3>
                 <p>{d.decision}</p>
                 <p className="ds-dgrid__trade">
@@ -325,12 +329,6 @@ export function CaseStudy() {
               </article>
             ))}
           </div>
-        </Section>
-
-        <Section label="Outcome">
-          <p className="ds-outcome__line">
-            Agents answer from one screen, and team leads see breaches as they happen. Average handling time fell 20% in the first 6 months (per PM).
-          </p>
         </Section>
 
       </main>

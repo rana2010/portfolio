@@ -2539,6 +2539,7 @@ body { font-family: var(--font-sans); }
 /* decisions as cards */
 .ds-dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .ds-dgrid article { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); box-shadow: inset 0 0 0 1px var(--line); }
+.ds-dgrid__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
 .ds-dgrid__n { color: var(--ink-3); font-size: var(--t-label); line-height: var(--lh-label); font-weight: 500; letter-spacing: 0.14em; }
 .ds-dgrid h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h4); line-height: var(--lh-h4); font-weight: 600; }
 .ds-dgrid p { margin: 0; color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
@@ -2633,25 +2634,6 @@ body { font-family: var(--font-sans); }
 .pv-queue__steps li { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.05); color: #8b8886; font: 500 var(--t-label)/16px var(--font-sans); transition: background 300ms var(--ease-expo), color 300ms var(--ease-expo); }
 .pv-queue__steps li.is-on { background: rgba(255,255,255,0.14); color: #f5f0eb; }
 .pv-stage--vip .pv-stage__inner { justify-content: center; align-items: flex-start; gap: var(--space-4); }
-/* v0.7.3: minimal outcome */
-.ds-outcome__big { margin: 0; max-width: 24ch; color: var(--ink-2); font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 400; letter-spacing: -0.01em; }
-.ds-outcome__big b { color: var(--ink); font-weight: 600; }
-.ds-section__body > p.ds-outcome__big {
-  max-width: none;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--t-h1);
-  line-height: var(--lh-h1);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.ds-section__body > p.ds-outcome__line {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: var(--t-h3);
-  line-height: var(--lh-h3);
-}
 .ds-case .jm + .ds-personas { margin-top: var(--space-6); }
 .ds-comp h4 + .pv-compare,
 .ds-comp h4 + .pv-stage,
@@ -2739,15 +2721,9 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .site-footer__big:active em { color: var(--signal-display); }
   .gallery__item { transition: transform 250ms var(--ease-expo); }
   .gallery__item:active { transform: scale(0.98); }
-  .ds-finds li, .ds-dgrid article, .ds-persona, .ds-problems li { transition: transform 250ms var(--ease-expo), background 250ms var(--ease-expo); }
-  .ds-finds li:active, .ds-dgrid article:active, .ds-persona:active { transform: scale(0.985); }
   .pv-tabs button:active, .pv-rail__btn:active { transform: scale(0.95); }
 }
-/* desktop: cards lift a little on hover */
-@media (hover: hover) and (pointer: fine) {
-  .ds-finds li, .ds-dgrid article, .ds-persona { transition: transform 450ms var(--ease-expo), box-shadow 450ms var(--ease-expo); }
-  .ds-finds li:hover, .ds-dgrid article:hover, .ds-persona:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--line-control); }
-}
+/* research, persona and decision cards are not links, so they don't move on hover or tap */
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1; transform: none; transition: none; }
 }
@@ -3413,3 +3389,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   }
   .work-list { padding-top: var(--section-pad); }
 }
+
+/* ---------- UX law label (UxLaw.tsx): the principle behind a decision, the same on every case study ---------- */
+.ux-law { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: var(--t-label); line-height: var(--lh-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; cursor: help; }
+.ux-law__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-big); flex: none; }
