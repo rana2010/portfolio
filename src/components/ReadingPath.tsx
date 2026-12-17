@@ -83,14 +83,13 @@ export function ReadingPath() {
       const lastRow = all(".work-list li").pop();
       const label = $(".home-hero__label");
       const para = box(document.querySelector(".home-about__big")?.nextElementSibling ?? null);
+      const careerList = $(".home-career");
       // where the next block starts, so each run of the line sits halfway between two blocks
       const topOf = (el: Element | null | undefined) => { const b = box(el ?? null); return b ? unfade(el!, b).t : null; };
-      const processTop = topOf(document.querySelector(".home-process .home-label"));
       const aboutTop = topOf(document.querySelector(".home-about__big"));
-      const expTop = topOf(document.querySelector(".home-exp")?.previousElementSibling);
-      const flowLabelEl = document.querySelector(".home-process .home-label");
-      const flowLabelRaw = box(flowLabelEl);
-      const flowLabel = flowLabelRaw ? unfade(flowLabelEl, flowLabelRaw) : null;
+      const careerTop = topOf(document.querySelector(".home-career")?.previousElementSibling);
+      const eduTop = topOf(document.querySelector(".home-pair .home-about__sub"));
+      const flowLabel = box(document.querySelector(".home-flow-wrap")?.previousElementSibling ?? null);
       const steps = all(".home-flow li");
       const connectEl = document.querySelector(".site-footer__links");
       const connectRaw = box(connectEl);
@@ -101,9 +100,8 @@ export function ReadingPath() {
       const hiRaw = hiEl ? box({ getBoundingClientRect: () => hiWords.getBoundingClientRect() } as Element) : null;
       const hi = hiRaw ? unfade(hiEl, hiRaw) : null;
       if (!label || !sub || !lastRow || !arrows.length || !para) return;
-      if (!flowLabel || !steps.length || !connect || !hi) return;
-      if (processTop == null || aboutTop == null || expTop == null) return;
-      const stepsB = Math.max(...steps.map((st) => st.b));
+      if (!careerList || !flowLabel || !steps.length || !connect || !hi) return;
+      if (aboutTop == null || careerTop == null || eduTop == null) return;
 
       const mid = (a: number, b: number) => (a + b) / 2;
       const turn = Math.min(P * 12, Math.max(P * 5, W * 0.2)); // corner size follows the screen
@@ -153,16 +151,15 @@ export function ReadingPath() {
         { x: edgeL, y: gy(sub.b + P * 1.2) },
         { x: ringX, y: gy(sub.b + P * 1.2), r: turn }, // just under it, a big easy curve down to the work
         ...rings.map((r) => ({ ...r, through: true })), // straight down through every ring
-        // halfway between the projects and How I work, back across; one wide curve on the left rolls onto
-        // the line between the label and the steps, so every step sits on it
-        { x: ringX, y: gy(mid(lastRow.b, processTop)), r: turn },
-        { x: eduX, y: gy(mid(lastRow.b, processTop)), r: EDU_R },
+        { x: ringX, y: gy(mid(lastRow.b, aboutTop)), r: turn }, // halfway between the projects and About, back across
+        { x: overL, y: gy(mid(lastRow.b, aboutTop)) },
+        { x: overL, y: gy(mid(para.b, careerTop)) }, // halfway between the statement and Career
+        { x: hugR, y: gy(mid(para.b, careerTop)) },
+        { x: hugR, y: gy(mid(careerList.b, eduTop)) }, // halfway between Career and Education
+        // round Education: one wide, smooth curve out to the left that rolls onto the line before Research
+        { x: eduX, y: gy(mid(careerList.b, eduTop)), r: EDU_R },
         { x: eduX, y: laneY, r: EDU_R_LOW },
-        { x: hugR, y: laneY }, // through the steps
-        { x: hugR, y: gy(mid(stepsB, aboutTop)) }, // halfway between How I work and About
-        { x: overL, y: gy(mid(stepsB, aboutTop)) },
-        { x: overL, y: gy(mid(para.b, expTop)) }, // halfway between the statement and Experience
-        { x: edgeR, y: gy(mid(para.b, expTop)) }, // out past Experience on the right, down to "Say hi!"
+        { x: edgeR, y: laneY },
         ...sayHi, // two circles round "Email, LinkedIn / Say hi!", then off the left edge onto the floor
         ...(phone ? [] : [{ x: lI - GAP * 2, y: floorY }]),
         { x: floorR, y: floorY },

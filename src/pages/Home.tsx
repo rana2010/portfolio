@@ -5,13 +5,10 @@ import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
-// one list, newest first: work and study together (titles and dates from Rana_Profile_Facts.md)
-const experience = [
-  { name: "noon", detail: "Product Designer II · Junior Product Designer", years: "Jan 2025 – Present" },
-  { name: "Fawry", detail: "Product Designer", years: "Jan – Sep 2024" },
-  { name: "Gamification", detail: "University of Pennsylvania · Online certificate", years: "2024" },
-  { name: "Promolinks International", detail: "User Experience Designer", years: "May – Nov 2023" },
-  { name: "The American University in Cairo", detail: "BA, Communication and Interactive Design", years: "2018 – 2023" },
+const career = [
+  { company: "noon", years: "Jan 2025 – Present" },
+  { company: "Fawry", years: "Jan – Sep 2024" },
+  { company: "Promolinks International", years: "May – Nov 2023" },
 ];
 
 const flow = [
@@ -43,20 +40,6 @@ export function Home() {
 
         <WorkList />
 
-        {/* the story: what I make → how I work → who I am */}
-        <section className="home-process" aria-labelledby="process-title">
-          <h2 className="home-label" id="process-title">How I work</h2>
-          <ol className="home-flow">
-            {flow.map((f) => (
-              <li key={f.step}>
-                <span className="home-flow__step">{f.step}</span>
-                <span className="home-flow__line">{f.line}</span>
-                <span className="home-flow__tools">{f.tools.join(", ")}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <section className="home-about" id="about">
           <h2 className="sr-only">About</h2>
           <div className="home-about__body">
@@ -66,16 +49,48 @@ export function Home() {
               behavioral design and AI-assisted products.
             </p>
 
-            <h3 className="home-about__sub">Experience</h3>
-            <ol className="home-exp">
-              {experience.map((x) => (
-                <li key={x.name}>
-                  <span className="home-exp__name">{x.name}</span>
-                  <span className="home-exp__detail">{x.detail}</span>
-                  <span className="home-exp__yr">{x.years}</span>
+            <h3 className="home-about__sub">Career</h3>
+            <ol className="home-career">
+              {career.map((job) => (
+                <li key={job.company}>
+                  <span className="home-career__co">{job.company}</span>
+                  <span className="home-career__yr">{job.years}</span>
                 </li>
               ))}
             </ol>
+
+            <div className="home-pair">
+              <div>
+                <h3 className="home-about__sub">Education</h3>
+                <ol className="home-edu">
+                  <li>
+                    <span>The American University in Cairo</span>
+                    <span>BA, Communication and Interactive Design</span>
+                    <span className="home-edu__yr">2018 – 2023</span>
+                  </li>
+                  <li>
+                    <span>Gamification</span>
+                    <span>University of Pennsylvania · Online certificate</span>
+                    <span className="home-edu__yr">2024</span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <h3 className="home-about__sub">How I work</h3>
+            <div className="home-flow-wrap">
+            <ol className="home-flow">
+              {flow.map((f) => (
+                <li key={f.step}>
+                  <span className="home-flow__step">
+                    {f.step}
+                  </span>
+                  <span className="home-flow__line">{f.line}</span>
+                  <span className="home-flow__tools">{f.tools.join(", ")}</span>
+                </li>
+              ))}
+            </ol>
+            </div>
           </div>
         </section>
       </main>
