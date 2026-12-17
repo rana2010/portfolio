@@ -1702,9 +1702,9 @@ body { font-family: var(--font-sans); }
 .site-footer__big:active em { color: var(--signal); }
 /* Work list: hover or focus = the title turns orange and its ring on the line lights up (titles never move) */
 .work-list__name { display: inline-block; transition: color 240ms var(--ease-expo); }
-.work-list a:focus-visible .work-list__name { color: var(--signal); }
+.work-list a:focus-visible .work-list__name { color: var(--signal-big); } /* the same orange as "research-backed" */
 @media (hover: hover) and (pointer: fine) {
-  .work-list a:hover .work-list__name { color: var(--signal); }
+  .work-list a:hover .work-list__name { color: var(--signal-big); }
 }
 .work-list__arrow { opacity: 0; transform: translateX(-0.5em); transition: opacity var(--dur-base-ds) var(--ease-expo), transform var(--dur-base-ds) var(--ease-expo); }
 @media (hover: hover) and (pointer: fine) {
@@ -2834,7 +2834,7 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 .reading-path__ring { fill: none; stroke: var(--signal); stroke-width: 1px; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: opacity 500ms var(--ease-expo), transform 600ms var(--ease-expo), fill 240ms var(--ease-expo); }
 .reading-path__ring.is-on { opacity: 0.55; transform: none; }
 /* the hovered project's ring fills with orange */
-.reading-path__ring.is-on.is-hot { opacity: 1; fill: color-mix(in srgb, var(--signal) 30%, transparent); stroke-width: 1.5px; transform: scale(1.15); }
+.reading-path__ring.is-on.is-hot { opacity: 1; stroke: var(--signal-big); fill: color-mix(in srgb, var(--signal-big) 30%, transparent); stroke-width: 1.5px; transform: scale(1.15); }
 .reading-path__station { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 400ms var(--ease-expo), transform 500ms var(--ease-expo); }
 .reading-path__station.is-on { opacity: 0.7; transform: none; }
 .reading-path__station.is-on, .reading-path__ring.is-on { animation: rp-pop 520ms var(--ease-expo); } /* a small pop when the line arrives */

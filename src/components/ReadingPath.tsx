@@ -12,7 +12,7 @@ import { pokyOut } from "./poky/summon";
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; heroY: number; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
+type Route = { d: string; floorY: number; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
 const PHONE = 640;
 const EAT_RADIUS = 10;
 const PAC_R = 13;
@@ -192,7 +192,7 @@ export function ReadingPath() {
         if (i === route.length - 2) floorStart = b.x;
       }
       d += ` L ${f(floorR)} ${f(floorY)}`;
-      setRoute({ d, floorY, heroY: gy(sub.b + P * 1.2), straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
+      setRoute({ d, floorY, straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
     };
 
     let t = 0;
@@ -335,8 +335,7 @@ export function ReadingPath() {
       const near = Math.max(0, Math.min(1, 1 - (max - y) / (H * 0.6)));
       if (near >= 0.999) return total;
       const settle = Math.min(1, y / (H * 0.5));
-      // the hero is a full screen: on arrival the line is already drawn round the headline to its foot
-      const readY = Math.max(y + H * (0.3 + 0.25 * settle + 0.45 * near), route.heroY);
+      const readY = y + H * (0.3 + 0.25 * settle + 0.45 * near); // the line follows the reader's scroll
       let k = 0;
       while (k < samples.length && samples[k].len <= floorLen && samples[k].at <= readY) k++;
       const upTo = samples[Math.max(0, k - 1)]?.len ?? 0;
