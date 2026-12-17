@@ -54,7 +54,7 @@ const decisions = [
   {
     constraint: "Fixing an AI draft took longer than pasting a saved reply.",
     decision: "A summary opens every chat. Drafts stay editable before sending.",
-    tradeoff: "Turn off AI per chat, with a confirm step, instead of a global toggle.",
+    tradeoff: "No global off switch: agents turn AI off chat by chat, with a confirm step, so AI stays the default.",
   },
   {
     constraint: "Team leads saw numbers they couldn’t act on.",
@@ -101,7 +101,7 @@ export function CaseStudy() {
             </div>
             <div>
               <dt>Role</dt>
-              <dd>Solo product designer</dd>
+              <dd>Sole product designer</dd>
             </div>
             <div>
               <dt>With</dt>
@@ -136,7 +136,7 @@ export function CaseStudy() {
           <p className="ds-stats__label">Results</p>
           <div>
             <p>20%</p>
-            <span>lower handling time in the first 6 months after agents onboarded, with no other workflow changes (per PM)</span>
+            <span>lower average handling time in the first 6 months after agents onboarded, with no other workflow changes (per PM)</span>
           </div>
         </div>
 
@@ -224,7 +224,7 @@ export function CaseStudy() {
             <header className="ds-branch__head">
               <span>01</span>
               <h3>The agent chat workspace</h3>
-              <p>Context, history and replies, in the chat.</p>
+              <p>Everything an agent needs to answer, without leaving the conversation.</p>
             </header>
 
             <div className="ds-comp">
@@ -237,14 +237,14 @@ export function CaseStudy() {
                 ]}
                 caption="Before: 20+ fields at the same weight. After: grouped, with live timers and badges. Personal data hidden."
               />
-              <Stage caption="Past tickets and their status, in the chat.">
+              <Stage caption="Past tickets and their status sit next to the conversation.">
                 <Piece src="/pulse/c/history.webp" alt="Interaction history card: a past ticket, its summary and status" w={340} />
               </Stage>
             </div>
 
             <div className="ds-comp">
               <h4>AI summary</h4>
-              <Stage className="pv-stage--col" caption="Opens every chat. Short, then expand.">
+              <Stage className="pv-stage--col" caption="A short summary opens every chat; agents expand it when they need more.">
                 <Piece src="/pulse/c/sum-loading.webp" alt="AI summary, loading" w={460} />
                 <Piece src="/pulse/c/sum-collapsed.webp" alt="AI summary, short" w={460} />
                 <Piece src="/pulse/c/sum-expanded.webp" alt="AI summary, expanded" w={460} />
@@ -253,7 +253,7 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>Composer and AI replies</h4>
-              <Stage className="pv-stage--ai" caption="AI drafts. Agent edits. Toggle per chat.">
+              <Stage className="pv-stage--ai" caption="The AI writes a draft, the agent edits it, and AI can be switched off per chat.">
                 <div className="pv-col">
                   <Piece src="/pulse/c/ai-suggestion.webp" alt="AI suggestion" w={420} />
                   <Piece src="/pulse/c/comp-generating.webp" alt="Composer while the AI reply is generating" w={420} />
@@ -266,7 +266,7 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>Messages</h4>
-              <Stage className="pv-stage--col" caption="Arabic RTL. AI marked. Failed send with Try again.">
+              <Stage className="pv-stage--col" caption="Arabic runs right to left, AI messages are marked, and a failed send offers Try again.">
                 <Piece className="pv-surface" src="/pulse/c/bubble-ar.webp" alt="Arabic message, right to left" w={460} />
                 <Piece className="pv-surface" src="/pulse/c/bubble-ai.webp" alt="AI-drafted reply" w={460} />
                 <Piece className="pv-surface" src="/pulse/c/bubble-failed.webp" alt="Failed send with Try again" w={460} />
@@ -275,7 +275,7 @@ export function CaseStudy() {
 
             <div className="ds-comp">
               <h4>VIP signals</h4>
-              <Stage className="pv-stage--vip" caption="Crown on the customer. Near-breach VIPs jump the queue.">
+              <Stage className="pv-stage--vip" caption="VIP customers get a crown, and VIP chats close to breaching move to the top of the queue.">
                 <VipQueue />
                 <Piece src="/pulse/c/panel-vip.webp" alt="Details panel for a VVIP customer, with the crown and VVIP badge" w={260} />
               </Stage>
@@ -329,7 +329,7 @@ export function CaseStudy() {
 
         <Section label="Outcome">
           <p className="ds-outcome__line">
-            Agents don’t leave the chat. Team leads see breaches live.
+            Agents answer from one screen, and team leads see breaches as they happen. Average handling time fell 20% in the first 6 months (per PM).
           </p>
         </Section>
 

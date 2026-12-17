@@ -1226,7 +1226,7 @@ body { font-family: var(--font-sans); }
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--gutter);
-  padding: var(--space-12) 0 var(--space-24);
+  padding: var(--section-pad) 0; /* case studies use Home's spacing: the same padding above and below every section */
 }
 .ds-stats p {
   margin: 0;
@@ -1249,7 +1249,7 @@ body { font-family: var(--font-sans); }
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--gutter);
-  padding: var(--space-4) 0 var(--space-24);
+  padding: var(--section-pad) 0;
   border-top: 1px solid var(--line);
 }
 .ds-section__label {
@@ -1285,7 +1285,7 @@ body { font-family: var(--font-sans); }
 .ds-quote footer { margin-top: var(--space-2); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 .ds-statement {
   margin: 0;
-  padding: var(--space-8) 0 var(--space-24);
+  padding: var(--section-pad) 0;
   color: var(--ink);
   font-family: var(--font-display);
   font-size: var(--t-h1);
@@ -1313,7 +1313,7 @@ body { font-family: var(--font-sans); }
 .ds-persona__v { color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
 .ds-next {
   display: block;
-  padding: var(--space-6) 0 var(--space-12);
+  padding: var(--section-pad) 0;
   border-top: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
@@ -1344,8 +1344,8 @@ body { font-family: var(--font-sans); }
   background: none;
   box-shadow: none;
   color: #0a0a0a;
-  font-size: var(--t-small);
-  line-height: var(--lh-small);
+  font-size: var(--t-label); /* Must / Should / Could / Won't: the same caps label as everywhere else */
+  line-height: var(--lh-label);
   font-weight: 500;
   letter-spacing: 0.14em;
 }
@@ -1395,12 +1395,11 @@ body { font-family: var(--font-sans); }
   .ds-hero__lede { margin-left: 0; }
   .ds-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ds-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-6); }
-  .ds-section { grid-template-columns: 1fr; gap: var(--space-2); padding-bottom: var(--space-12); }
-  .ds-section__label, .ds-section__body { grid-column: 1; }
+  .ds-section { grid-template-columns: 1fr; gap: var(--space-2); }
+  .ds-section__label, .ds-section__body, .ds-case .ds-section__body { grid-column: 1; } /* .ds-case's 2 / -1 made a second column and pushed phones sideways */
 }
 @media (max-width: 640px) {
   .ds-meta { grid-template-columns: 1fr 1fr; }
-  .ds-statement { padding-bottom: var(--space-12); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ds-next__title span { transition: none; }
@@ -1630,14 +1629,11 @@ body { font-family: var(--font-sans); }
 .ds-hero__title { margin-top: var(--space-4); }
 .ds-hero__lede { max-width: 720px; margin-top: var(--space-4); }
 .ds-meta { margin-top: var(--space-8); }
-.ds-meta dt, .ds-section__label, .ds-next__label, .ds-persona__role, .ds-persona__where, .ds-persona__k, .ds-trade b { font-size: var(--t-label); }
-.ds-stats { padding: var(--space-8) 0 var(--space-12); }
+.ds-meta dt, .ds-section__label, .ds-next__label, .ds-persona__role, .ds-persona__where, .ds-persona__k, .ds-trade b { font-size: var(--t-label); line-height: var(--lh-label); }
 .ds-stats p { font-size: var(--t-h1); line-height: var(--lh-h1); }
-.ds-section { padding-bottom: var(--space-12); }
 .ds-section__body > p:first-child { font-size: var(--t-lead); line-height: var(--lh-lead); }
 .ds-section__body > p, .ds-trade, .ds-persona__q { font-size: var(--t-body); line-height: var(--lh-body); }
 .ds-quote p { font-size: var(--t-h3); line-height: var(--lh-h3); }
-.ds-statement { padding: var(--space-4) 0 var(--space-12); }
 @media (max-width: 1024px) {
   .home-about { grid-template-columns: 1fr; gap: var(--space-2); }
   .home-about__body { grid-column: 1; }
@@ -1758,8 +1754,7 @@ body { font-family: var(--font-sans); }
 /* v0.3.4: name in Inter like his; case-study footer = Next + base row */
 .site-nav__name { display: inline-flex; align-items: center; }
 .site-nav__sig { display: block; width: 84px; height: 36px; background: currentColor; -webkit-mask: var(--sig) center / contain no-repeat; mask: var(--sig) center / contain no-repeat; }
-.site-footer--case { padding-top: var(--space-8); }
-.site-footer--case .ds-next { padding: var(--space-6) 0 var(--space-16); border-top: 1px solid var(--line); }
+.site-footer--case .ds-next { padding: var(--section-pad) 0; border-top: 1px solid var(--line); }
 .site-footer--case .ds-next__title { font-size: var(--t-display); line-height: var(--lh-display); }
 .site-footer--case .site-footer__base { margin-top: 0; }
 /* v0.3.5: chatbot in the design system, with an opening screen */
@@ -2516,8 +2511,8 @@ body { font-family: var(--font-sans); }
 .ds-hero-compare .pv-compare__stage img { border-radius: 8px; }
 .ds-hero-compare figcaption { margin-top: var(--space-2); }
 /* results band aligned to the section grid */
-.ds-case .ds-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); padding: var(--space-8) 0 var(--space-12); border-top: 1px solid var(--line); margin-top: var(--space-8); }
-.ds-stats__label { grid-column: 1; margin: 0; padding-top: 6px; color: var(--ink-2); font-size: var(--t-label) !important; line-height: var(--lh-label) !important; letter-spacing: 0.14em; text-transform: uppercase; font-family: var(--font-sans) !important; font-weight: 500 !important; }
+.ds-case .ds-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); border-top: 1px solid var(--line); }
+.ds-stats .ds-stats__label { grid-column: 1; margin: 0; padding-top: 6px; color: var(--ink-2); font-family: var(--font-sans); font-size: var(--t-label); line-height: var(--lh-label); font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; } /* beats .ds-stats p without !important */
 .ds-case .ds-stats > div:nth-of-type(1) { grid-column: 2 / -1; }
 .ds-case .ds-stats > div p { font-size: var(--t-h1); line-height: var(--lh-h1); }
 .ds-case .ds-stats > div span { max-width: 52ch; font-size: var(--t-small); line-height: var(--lh-small); }
@@ -2544,7 +2539,7 @@ body { font-family: var(--font-sans); }
 /* decisions as cards */
 .ds-dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .ds-dgrid article { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); box-shadow: inset 0 0 0 1px var(--line); }
-.ds-dgrid__n { color: var(--ink-3); font-size: var(--t-label); line-height: var(--lh-label); letter-spacing: 0.14em; }
+.ds-dgrid__n { color: var(--ink-3); font-size: var(--t-label); line-height: var(--lh-label); font-weight: 500; letter-spacing: 0.14em; }
 .ds-dgrid h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h4); line-height: var(--lh-h4); font-weight: 600; }
 .ds-dgrid p { margin: 0; color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
 .ds-dgrid .ds-dgrid__trade { margin-top: auto; padding-top: var(--space-2); border-top: 1px solid var(--line); }
@@ -2781,7 +2776,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 .read-progress { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 /* v0.9.1: fewer lines, process flow, evolution strip with pins */
-.ds-case .ds-section { border-top: 0; padding-top: var(--space-8); }
+.ds-case .ds-section { border-top: 0; }
 .ds-case .ds-statement { border: 0; }
 .ds-case .ds-quote, .ds-case .ds-quote p { border: 0; }
 /* process: numbered steps joined by arrows */
@@ -3047,10 +3042,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
   .home-hero__title em { white-space: nowrap; }
   /* never split "research-backed" across lines */
 
-  .ds-section { padding-top: 40px; padding-bottom: 56px; }
-  .ds-stats, .ds-case .ds-stats { margin-top: 32px; padding-top: 40px; padding-bottom: 56px; row-gap: var(--space-4); }
-  .ds-statement { padding-bottom: 56px; }
-  .ds-next { padding-top: 40px; padding-bottom: 80px; }
+  .ds-stats, .ds-case .ds-stats { row-gap: var(--space-4); }
 }
 /* v1.2.9 · reading progress runs along the nav's bottom hairline, thin and quiet */
 .read-progress { top: 63px; height: 1px; background: var(--ink-2); opacity: 0.7; z-index: 6; }
