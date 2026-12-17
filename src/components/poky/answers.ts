@@ -116,8 +116,8 @@ export const TOPICS: Topic[] = [
     id: "handcrafted",
     words: [/\bhandcraft/, /\bart\b/, /\bdraw/, /\billustrat/, /\bpaint/, /\bkemet\b/, /\bcolor wheel\b/, /\bqueen\b/, /\bhobby|hobbies\b/],
     answer:
-      "Before screens, there was paper: an ink icon collage, a 3D colour wheel cut and layered by hand, and Kemet, an encrypted map of Egypt decoded by a film sheet. They're right here on the Handcrafted page.",
-    link: { label: "Back to the pieces", to: "/handcrafted" },
+      "Before screens, there was paper: an ink icon collage, a 3D colour wheel cut and layered by hand, and Kemet, an encrypted map of Egypt decoded by a film sheet. They're on the Handcrafted page.",
+    link: { label: "See the pieces", to: "/handcrafted" },
     next: ["What did Rana design at noon?", "Who is Rana?"],
   },
   {
