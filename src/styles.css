@@ -166,9 +166,9 @@ ol {
     height: 58px;
   }
 }
-a/* screen-reader-only text: keeps headings for assistive tech without showing them */
+/* screen-reader-only text: keeps headings for assistive tech without showing them */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-:focus-visible {
+a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
@@ -1540,15 +1540,15 @@ body { font-family: var(--font-sans); }
 .home-hero__sub { font-family: var(--font-sans); font-size: var(--t-h4); line-height: var(--lh-h4); }
 .work-list__name { font-family: var(--font-display); font-size: var(--t-h2); line-height: var(--lh-h2); font-weight: 600; letter-spacing: -0.02em; }
 .home-about__big { font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.015em; }
-.home-about__body > p:not(.home-about__big),
-.work-list__meta,
+/* Home hierarchy, same in every section: label (12, caps) → item title (Bricolage 600) → description (16, ink-2) → date (14, ink-3) */
 .home-career__co,
 .home-edu li > span:nth-child(1),
-.home-flow__step { font-size: var(--t-body); line-height: var(--lh-body); }
-.home-career__yr,
+.home-flow__step { color: var(--ink); font-family: var(--font-display); font-size: var(--t-h4); line-height: var(--lh-h4); font-weight: 600; letter-spacing: -0.01em; }
+.work-list__meta,
 .home-edu li > span:nth-child(2),
-.home-edu li > .home-edu__yr,
-.home-flow__line { font-size: var(--t-small); line-height: var(--lh-small); }
+.home-flow__line { color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
+.home-career__yr,
+.home-edu li > .home-edu__yr { color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 .home-hero__label,
 .work-list__head h2,
 .home-about__sub,
@@ -1596,8 +1596,8 @@ body { font-family: var(--font-sans); }
   max-width: var(--reading-width);
   margin: 0;
   color: var(--ink-2);
-  font-size: var(--t-body);
-  line-height: var(--lh-body);
+  font-size: var(--t-lead);
+  line-height: var(--lh-lead);
 }
 .home-about__sub { margin: var(--space-6) 0 var(--space-2); }
 /* Work page */
@@ -1621,10 +1621,6 @@ body { font-family: var(--font-sans); }
   .work-list a { grid-template-columns: 32px minmax(0, 1fr) 24px; row-gap: var(--space-1); }
   .work-list__meta { grid-column: 1; grid-row: 2; }
   .work-list__arrow { grid-column: 2; grid-row: 1; }
-}
-@media (max-width: 480px) {
-  .site-nav .site-nav__links { gap: 10px; } /* signature + Work, Handcrafted, Resume + theme fit a 375px phone */
-  .site-nav__links a { letter-spacing: 0.04em; }
 }
 @media (max-width: 640px) {
   .site-nav__links { gap: var(--space-2); }
@@ -2020,12 +2016,8 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .home-career li:last-child { border-bottom: 1px solid var(--line); }
-.home-career__co { color: var(--ink); font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; }
-.home-career__yr { color: var(--ink-2); }
 .home-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
 .home-edu li { display: flex; flex-direction: column; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
-.home-edu li span:first-child { color: var(--ink); }
-.home-edu li span:last-child { color: var(--ink-2); }
 /* Handcrafted gallery */
 .craft { width: calc(100% - 2 * var(--page-pad)); max-width: 1360px; }
 .gallery {
@@ -2848,8 +2840,7 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 .reading-path__dot.is-on { opacity: 0.45; }
 .reading-path__eaten { fill: var(--bg); display: none; }
 .reading-path__eaten.is-on { display: inline; }
-.reading-path__head { fill: var(--ink); transition: opacity 200ms; }
-.reading-path__head .reading-path__spot { fill: var(--bg); } /* the spot shows the ball rolling */
+.reading-path__head { fill: var(--signal); opacity: 0.8; transition: opacity 200ms; }
 .reading-path__ring { fill: none; stroke: var(--signal); stroke-width: 1px; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: opacity 500ms var(--ease-expo), transform 600ms var(--ease-expo); }
 .reading-path__ring.is-on { opacity: 0.55; transform: none; }
 .reading-path__station { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 400ms var(--ease-expo), transform 500ms var(--ease-expo); }
@@ -2930,8 +2921,6 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 }
 .home-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
 .home-flow li { display: flex; flex-direction: column; gap: 2px; }
-.home-flow__step { color: var(--ink); }
-.home-flow__line { color: var(--ink-2); }
 .home-flow__tools { display: block; margin-top: 10px; color: var(--signal); letter-spacing: 0.12em; text-transform: uppercase; }
 @media (max-width: 900px) {
   .home-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-3); }
@@ -2948,8 +2937,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 }
 .home-career li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 160px; align-items: baseline; padding: 12px 0; }
 .home-career li:last-child { border-bottom: 0; }
-.home-career__co { font-family: inherit; font-weight: 400; letter-spacing: 0; }
-.home-career__yr { color: var(--ink-3); text-align: right; }
+.home-career__yr { text-align: right; }
 .home-edu li { padding: 12px 0; }
 @media (max-width: 640px) {
   .home-career li { grid-template-columns: 1fr auto; row-gap: 0; }

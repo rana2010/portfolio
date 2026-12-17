@@ -15,7 +15,6 @@ type Route = { d: string; floorY: number; straight: number; ox: number; oy: numb
 const PHONE = 640;
 const EAT_RADIUS = 10;
 const PAC_R = 13;
-const BALL_R = 6; // the little ball that rolls at the tip of the line
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
 const TOP_SPEED = 800; // px of line per second: the calm pace the line (and Pac-Man) never goes past
@@ -262,7 +261,7 @@ export function ReadingPath() {
       rings: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__ring")),
       stations: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__station")),
     };
-    const head = svg.querySelector<SVGGElement>(".reading-path__head");
+    const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
     const pacman = svg.querySelector<SVGPathElement>(".reading-path__pacman");
     let lastDrawn = drawnRef.current ?? -1;
     let chomping = document.documentElement.classList.contains("ball-chomping");
@@ -373,9 +372,8 @@ export function ReadingPath() {
       if (head) {
         head.style.opacity = live && !pac ? "1" : "0";
         if (tip) {
-          // a tiny ball rolls at the tip: its spot turns with the distance drawn (rolling, not sliding)
-          const spin = ((drawn / BALL_R) * 180) / Math.PI;
-          head.setAttribute("transform", `translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${spin.toFixed(1)})`);
+          head.setAttribute("cx", String(tip.x));
+          head.setAttribute("cy", String(tip.y));
         }
       }
       if (pacman) {
@@ -421,10 +419,7 @@ export function ReadingPath() {
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.rings.map((r, i) => <circle key={`r${i}`} className="reading-path__ring" cx={r.x} cy={r.y} r={14} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={4} />)}
-      <g className="reading-path__head" style={{ opacity: 0 }}>
-        <circle r={BALL_R} />
-        <circle className="reading-path__spot" cx={BALL_R * 0.45} cy={0} r={BALL_R * 0.3} />
-      </g>
+      <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
       <path className="reading-path__pacman" />
     </svg>
   );

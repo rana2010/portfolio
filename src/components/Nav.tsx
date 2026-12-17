@@ -36,21 +36,6 @@ export function Nav() {
           <span className="site-nav__sig" style={{ "--sig": `url(${asset("/signature.png?v=7")})` } as CSSProperties} />
         </Link>
         <nav className="site-nav__links" aria-label="Main">
-          <Link
-            to={{ pathname: "/", hash: "work" }}
-            viewTransition
-            onClick={(e) => {
-              const onHome = window.location.pathname.replace(/\/+$/, "").match(/\/(portfolio)?(\/home)?$/);
-              const list = document.getElementById("work");
-              if (onHome && list) {
-                e.preventDefault();
-                list.scrollIntoView({ behavior: "smooth", block: "start" });
-                history.replaceState(null, "", "#work");
-              }
-            }}
-          >
-            Work
-          </Link>
           <NavLink to="/handcrafted" viewTransition>Handcrafted</NavLink>
           <a href={asset(RESUME)} target="_blank" rel="noreferrer">
             Resume
