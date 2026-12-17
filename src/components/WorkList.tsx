@@ -9,7 +9,7 @@ export const work = [
     name: "Pulse",
     to: "/work/pulse",
     context: "noon · Shipped",
-    description: "Customer support chat for agents, with AI built in",
+    description: "Customer support chat for agents, with AI built\u00a0in",
   },
   {
     name: "CS Analytics Bot",

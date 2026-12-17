@@ -204,7 +204,7 @@ export function ReadingPath() {
       if (aboutTop == null || careerTop == null || eduTop == null) return;
 
       const mid = (a: number, b: number) => (a + b) / 2;
-      const turn = Math.min(P * 12, Math.max(P * 5, W * 0.2)); // corner size follows the screen
+      const turn = Math.min(P * (slim ? 6 : 12), Math.max(P * (slim ? 3.2 : 5), W * (slim ? 0.14 : 0.2))); // smaller corners on phone/iPad so the curve stays off the type
       // Horizontal run above the kicker. Step up a grid row until Pac-Man's mouth has air
       // above the words (the sprite sits on the line and is painted over the type).
       const pacR = viewH() < 900 && W <= PHONE ? 11 : PAC_R;
@@ -258,8 +258,8 @@ export function ReadingPath() {
         { x: gx(L + Wm * 0.85), y: -P * 2 }, // from the very top of the page
         { x: gx(L + Wm * 0.85), y: heroRunY }, // turning left above the hero text, clear of the label
         { x: edgeL, y: heroRunY }, // hugging the headline round its left
-        { x: edgeL, y: gy(sub.b + P * 1.2) },
-        { x: ringX, y: gy(sub.b + P * 1.2), r: turn }, // just under it, a big easy curve down to the work
+        { x: edgeL, y: gy(sub.b + P * (phone ? 2.4 : slim ? 1.6 : 1.2)) },
+        { x: ringX, y: gy(sub.b + P * (phone ? 2.4 : slim ? 1.6 : 1.2)), r: turn }, // just under it; extra air on a phone so the turn misses the headline
         ...rings.map((r) => ({ ...r, through: true })), // straight down through every ring
         { x: ringX, y: gy(mid(lastRow.b, aboutTop)), r: turn }, // halfway between the projects and About, back across
         { x: overL, y: gy(mid(lastRow.b, aboutTop)) },
