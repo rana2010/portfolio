@@ -153,7 +153,7 @@ export function Echo() {
           <Editable id="outcome-1" className="support" text="Echo is in development: no usage data yet. Usability testing of the final flow with agents comes next." />
         </section>
       </main>
-      <Footer next={{ name: "CS Analytics Bot", to: "/work/analyst" }} />
+      <Footer next={{ name: "Pulse", to: "/work/pulse" }} />
     </div>
   );
 }

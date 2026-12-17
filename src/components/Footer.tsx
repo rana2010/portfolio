@@ -39,13 +39,22 @@ export function Footer({
   next?: { name: string; to: string };
   plain?: boolean; // just the base line, no "Say hi!"
 }) {
-  const base = (
+  // case studies and Handcrafted have no "Say hi!" block, so their base line carries the contact links
+  const base = (withLinks: boolean) => (
     <div className="site-footer__base">
       <p>© 2026 Rana Ebrahim</p>
+      {withLinks ? (
+        <p className="site-footer__contact">
+          <CopyEmail />
+          <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 
-  if (plain) return <footer className="site-footer">{base}</footer>;
+  if (plain) return <footer className="site-footer">{base(true)}</footer>;
 
   if (next) {
     return (
@@ -54,7 +63,7 @@ export function Footer({
           <span className="ds-next__label">Next</span>
           <span className="ds-next__title">{next.name}</span>
         </Link>
-        {base}
+        {base(true)}
       </footer>
     );
   }
@@ -70,7 +79,7 @@ export function Footer({
       <p className="hi__big">
         Say <em>hi!</em>
       </p>
-      {base}
+      {base(false)}
     </footer>
   );
 }

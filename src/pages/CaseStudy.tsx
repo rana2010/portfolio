@@ -418,7 +418,7 @@ export function CaseStudy() {
         </Section>
 
       </main>
-      <Footer next={{ name: "Ticket Creation", to: "/work/echo" }} />
+      <Footer next={{ name: "CS Analytics Bot", to: "/work/analyst" }} />
     </div>
   );
 }

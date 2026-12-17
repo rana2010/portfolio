@@ -201,7 +201,7 @@ export function Analyst() {
           <p className="analyst-note">Sample data, made up for this demo. No real noon numbers.</p>
         </section>
       </main>
-      <Footer next={{ name: "Pulse", to: "/work/pulse" }} />
+      <Footer next={{ name: "Ticket Creation", to: "/work/echo" }} />
     </div>
   );
 }

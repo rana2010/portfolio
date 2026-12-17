@@ -1490,6 +1490,7 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .site-footer__base p, .site-footer__base a { font-size: 12px; }
+.site-footer__contact { display: flex; gap: var(--space-3); }
 /* ---------- Work list (home + work page) ---------- */
 .work-list { padding: var(--space-8) 0 var(--space-12); }
 .work-list__head { display: flex; justify-content: space-between; padding-bottom: var(--space-3); }

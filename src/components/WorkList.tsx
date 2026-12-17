@@ -7,14 +7,14 @@ export const work = [
     description: "AI · Customer Support Chat",
   },
   {
-    name: "Ticket Creation",
-    to: "/work/echo",
-    description: "Understanding user needs and iterating for the best UI"
-  },
-  {
     name: "CS Analytics Bot",
     to: "/work/analyst",
     description: "AI analyst used for product discovery",
+  },
+  {
+    name: "Ticket Creation",
+    to: "/work/echo",
+    description: "Understanding user needs and iterating for the best UI",
   },
 ];
 
