@@ -1580,7 +1580,7 @@ body { font-family: var(--font-sans); }
   padding: var(--section-pad) 0;
   border-top: 1px solid var(--line);
 }
-.home-about__body { grid-column: 1 / 5; } /* one left edge for the whole page: hero, work, About and footer */
+.home-about__body { grid-column: 2 / 6; }
 .home-about__big {
   max-width: 800px;
   margin: 0 0 var(--space-3);
@@ -2806,6 +2806,10 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 /* v1.1.0 · home layout: calmer work list, "How I work" flow */
 #work { scroll-margin-top: 72px; }
 .work-list a { grid-template-columns: minmax(0, 1fr) 32px; column-gap: var(--space-3); row-gap: 2px; padding: var(--project-pad) 0; }
+.work-list__head, .work-list ol { margin-left: calc((100% + var(--gutter)) / 6); } /* label and projects line up with the About text column */
+@media (max-width: 1024px) {
+  .work-list__head, .work-list ol { margin-left: 0; }
+}
 .work-list__context { grid-column: 1; grid-row: 1; margin-bottom: 4px; color: var(--ink-3); font-size: var(--t-label); line-height: var(--lh-label); letter-spacing: 0.14em; text-transform: uppercase; }
 .work-list__name { grid-column: 1; grid-row: 2; justify-self: start; }
 .work-list__meta { grid-column: 1; grid-row: 3; justify-self: start; max-width: 560px; margin-top: 2px; text-align: left; color: var(--ink-2); }

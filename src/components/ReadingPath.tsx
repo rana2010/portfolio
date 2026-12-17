@@ -106,7 +106,7 @@ export function ReadingPath() {
       const mid = (a: number, b: number) => (a + b) / 2;
       const turn = Math.min(P * 12, Math.max(P * 5, W * 0.2)); // corner size follows the screen
       const edgeL = gx(Math.max(P * 0.5, L - (slim ? 0 : P))); // hugging the content's left edge
-      const overL = edgeL; // content starts at the page's left edge, so the line passes in the gutter, never through the type
+      const overL = slim ? edgeL : gx(L + P * 0.5); // on a narrow page stay in the gutter, not through the type
       const eduX = edgeL; // the curve round Education swings wide, out to the left edge of the content
       const hugR = slim ? gx(W - P * 0.4) : gx(Math.min(W - P * 0.5, L + Wm + P)); // hugging the content's right edge
       const edgeR = slim ? gx(W - P * 0.45) : gx(W + P * 3); // desktop swings past the screen; phone/iPad keep the tip on-screen

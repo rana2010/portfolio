@@ -26,8 +26,6 @@ uniform float uFocus;
 uniform float uBase;
 uniform float uLight;
 uniform vec4 uRip[4];
-uniform vec4 uBox;      // a hovered project row: left, top, right, bottom (px)
-uniform vec2 uBoxState; // x: seconds since hover began, y: strength 0..1
 uniform vec2 uShift;
 out vec2 vLocal;
 out float vRadius;
@@ -94,19 +92,6 @@ void main() {
     float amp = r.w * band * exp(-r.z * 1.9);
     display += (dist > 0.001 ? d / dist : vec2(0.0)) * amp * 12.0;
     lift = max(lift, amp);
-  }
-
-  // a hovered project: the dots inside its row light up as a rectangle (that's what you can click), and one
-  // rectangular wave runs from the middle out to its edges. Nothing happens outside the row.
-  if (uBoxState.y > 0.0) {
-    vec2 c = (uBox.xy + uBox.zw) * 0.5;
-    vec2 h = max((uBox.zw - uBox.xy) * 0.5, vec2(1.0));
-    vec2 q = abs(display - c) / h; // 0 in the middle, 1 at the edge, per axis: rings follow the row's shape
-    float inside = (1.0 - smoothstep(0.97, 1.03, q.x)) * (1.0 - smoothstep(0.9, 1.1, q.y));
-    float ring = exp(-pow((max(q.x, q.y) - uBoxState.x * 1.8) / 0.14, 2.0)) * exp(-uBoxState.x * 1.4);
-    vec2 out2 = display - c;
-    display += (length(out2) > 0.001 ? normalize(out2) : vec2(0.0)) * ring * uBoxState.y * inside * 5.0;
-    lift = max(lift, uBoxState.y * inside * (0.5 + ring));
   }
 
   float spark = 0.0;
@@ -499,8 +484,6 @@ export function DotField({
     let pageVisible = document.visibilityState !== "hidden";
     let lost = false;
     const ripples: { x: number; y: number; t0: number; k: number }[] = [];
-    // the hovered project row (container px), when its wave began, and how strongly it shows (eases in and out)
-    const box = { l: 0, t: 0, r: 0, b: 0, t0: 0, on: false, k: 0 };
     const ripData = new Float32Array(16);
 
     const strengthOf = (s: DotSettings, zoom: number) => {
@@ -621,10 +604,6 @@ export function DotField({
       for (let i = ripples.length - 1; i >= 0; i--) if ((now - ripples[i].t0) / 1000 > 1.6) ripples.splice(i, 1);
       ripples.slice(-4).forEach((r, i) => ripData.set([r.x, r.y, Math.max(0, (now - r.t0) / 1000), r.k], i * 4));
       gl.uniform4fv(u["uRip[0]"] ?? u.uRip ?? null, ripData);
-      box.k += ((box.on ? 1 : 0) - box.k) * (1 - Math.exp(-dt / (box.on ? 0.12 : 0.25)));
-      if (box.k < 0.002 && !box.on) box.k = 0;
-      gl.uniform4f(u.uBox, box.l, box.t, box.r, box.b);
-      gl.uniform2f(u.uBoxState, (now - box.t0) / 1000, reduced ? (box.on ? 1 : 0) : box.k);
       if (s.canvasGrid) {
         const anchor = document.querySelector("main")?.getBoundingClientRect().left ?? 0;
         const mod = (v: number) => ((v % gridStep) + gridStep) % gridStep;
@@ -638,8 +617,7 @@ export function DotField({
         Math.abs(zoomTarget - lens.zoom) > 0.002 ||
         (lens.presence > 0.002 && moving);
       const animated = !reduced && s.speed > 0 && (s.wave > 0 || s.sparkle > 0);
-      const boxMoving = (box.on ? box.k < 0.998 : box.k > 0) || (box.on && now - box.t0 < 1800);
-      const busy = focus < 1 || settling || animated || ripples.length > 0 || boxMoving;
+      const busy = focus < 1 || settling || animated || ripples.length > 0;
       if (busy && visible && pageVisible) raf = requestAnimationFrame(frame);
     };
 
@@ -655,8 +633,7 @@ export function DotField({
 
     // the dots answer only things you can use (projects, links, buttons, Poky), so the effect says "this is clickable"
     const CLICKABLE = 'a[href], button:not(:disabled), [role="button"], input, textarea, .poky';
-    const onClickable = (target: EventTarget | null) =>
-      target instanceof Element && !!target.closest(CLICKABLE) && !target.closest(".work-list a"); // project rows light their own rectangle
+    const onClickable = (target: EventTarget | null) => target instanceof Element && !!target.closest(CLICKABLE);
     const locate = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
       return {
@@ -721,18 +698,6 @@ export function DotField({
       wake();
     };
     window.addEventListener("dot-ripple", onRipple);
-    // a project row tells the dots where it is while it's hovered (detail: viewport rect, or null on leave)
-    const onBox = (event: Event) => {
-      const d = (event as CustomEvent<{ left: number; top: number; right: number; bottom: number } | null>).detail;
-      const rect = container.getBoundingClientRect();
-      if (d) {
-        const fresh = !box.on;
-        Object.assign(box, { l: d.left - rect.left, t: d.top - rect.top, r: d.right - rect.left, b: d.bottom - rect.top, on: true });
-        if (fresh) box.t0 = performance.now();
-      } else box.on = false;
-      wake();
-    };
-    window.addEventListener("dot-box", onBox);
     const onScroll = () => {
       if (settingsRef.current.canvasGrid) wake();
     };
@@ -784,7 +749,6 @@ export function DotField({
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener("dot-ripple", onRipple);
-      window.removeEventListener("dot-box", onBox);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("touchstart", onTouchMove);

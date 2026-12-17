@@ -1,10 +1,12 @@
-import { useEffect, useRef, type PointerEvent } from "react";
+import type { PointerEvent } from "react";
 import { Link } from "react-router-dom";
 
-// hovering a project says "you can open this" through the dots: the dots inside the row light up as a
-// rectangle and one wave runs to its edges (DotField, "dot-box"). Titles stay still. Mouse only.
-const sendBox = (el: Element | null) =>
-  window.dispatchEvent(new CustomEvent("dot-box", { detail: el ? el.getBoundingClientRect().toJSON() : null }));
+// hovering a project says "you can open this" through the dots: a ripple spreads from the cursor
+// (titles stay still; the dot grid also leans toward the cursor over anything clickable)
+const tapDots = (e: PointerEvent) => {
+  if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  window.dispatchEvent(new CustomEvent("dot-ripple", { detail: { x: e.clientX, y: e.clientY, k: 0.9 } }));
+};
 
 export const work = [
   {
@@ -28,24 +30,6 @@ export const work = [
 ];
 
 export function WorkList({ heading = "Selected work" }: { heading?: string }) {
-  const hovered = useRef<Element | null>(null);
-  useEffect(() => {
-    const follow = () => hovered.current && sendBox(hovered.current); // the row moves while you scroll
-    window.addEventListener("scroll", follow, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", follow);
-      if (hovered.current) sendBox(null);
-    };
-  }, []);
-  const enter = (e: PointerEvent<HTMLAnchorElement>) => {
-    if (e.pointerType !== "mouse") return;
-    hovered.current = e.currentTarget;
-    sendBox(e.currentTarget);
-  };
-  const leave = () => {
-    hovered.current = null;
-    sendBox(null);
-  };
   return (
     <section className="work-list" id="work">
       <div className="work-list__head">
@@ -54,7 +38,7 @@ export function WorkList({ heading = "Selected work" }: { heading?: string }) {
       <ol>
         {work.map((item) => (
           <li key={item.name}>
-            <Link to={item.to} viewTransition onPointerEnter={enter} onPointerLeave={leave} onClick={leave}>
+            <Link to={item.to} viewTransition onPointerEnter={tapDots}>
               <span className="work-list__context">{item.context}</span>
               <span className="work-list__name" style={{ viewTransitionName: `work-${item.to.split("/").pop()}` }}>{item.name}</span>
               <span className="work-list__meta">{item.description}</span>
