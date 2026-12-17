@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { MoonIcon, SunIcon, useTheme } from "./theme";
 import { playBall } from "./ball/playBall";
@@ -17,20 +17,10 @@ export function Nav() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     return playBall(ball.current);
   }, [onHome]);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    function handleScroll() {
-      setScrolled(window.scrollY > 20);
-    }
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   return (
     <>
-      <header className={scrolled ? "site-nav is-scrolled" : "site-nav"}>
+      <header className="site-nav">
         <Link className="site-nav__name" to="/" viewTransition aria-label="Rana Ebrahim, home">
           {/* Rana's own signature, drawn in the text colour (the PNG is only used as a mask) */}
           <span className="site-nav__sig" style={{ "--sig": `url(${asset("/signature.png?v=7")})` } as CSSProperties} />

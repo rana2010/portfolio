@@ -1413,10 +1413,9 @@ body { font-family: var(--font-sans); }
   gap: var(--space-4);
   height: 64px;
   padding: 0 var(--page-pad);
-  background: transparent;
-  transition: background-color 240ms var(--ease);
+  background: var(--bg); /* solid and the same on every page and at every scroll position */
+  border-bottom: 1px solid var(--line);
 }
-.site-nav.is-scrolled { background: linear-gradient(to bottom, var(--bg) 55%, color-mix(in srgb, var(--bg) 0%, transparent)); } /* content fades out under the nav */
 .site-nav__name {
   color: var(--ink);
   text-decoration: none;
@@ -1456,6 +1455,7 @@ body { font-family: var(--font-sans); }
   padding: var(--section-pad) 0 0;
 }
 .work-list__head h2,
+.home-label,
 .home-hero__label,
 .home-about__sub {
   margin: 0;
@@ -1545,16 +1545,15 @@ body { font-family: var(--font-sans); }
 .work-list__name { font-family: var(--font-display); font-size: var(--t-h2); line-height: var(--lh-h2); font-weight: 600; letter-spacing: -0.02em; }
 .home-about__big { font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.015em; }
 /* Home hierarchy, same in every section: label (12, caps) → item title (Bricolage 600) → description (16, ink-2) → date (14, ink-3) */
-.home-career__co,
-.home-edu li > span:nth-child(1),
+.home-exp__name,
 .home-flow__step { color: var(--ink); font-family: var(--font-display); font-size: var(--t-lead); line-height: var(--lh-h4); font-weight: 600; letter-spacing: -0.01em; }
 .work-list__meta,
-.home-edu li > span:nth-child(2),
+.home-exp__detail,
 .home-flow__line { color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
-.home-career__yr,
-.home-edu li > .home-edu__yr { color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
+.home-exp__yr { color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 .home-hero__label,
 .work-list__head h2,
+.home-label,
 .home-about__sub,
 .home-flow__tools { font-size: var(--t-label); line-height: var(--lh-label); letter-spacing: 0.14em; text-transform: uppercase; }
 .home-hero {
@@ -1994,18 +1993,12 @@ body { font-family: var(--font-sans); }
 }
 .bot-empty { position: relative; }
 .home-hero__title { max-width: 1000px; }
-/* v0.3.8: home hierarchy (Career > Education > Tech stack) and Handcrafted gallery */
-.home-career li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--row-pad) 0;
-  border-top: 1px solid var(--line);
-}
-.home-career li:last-child { border-bottom: 1px solid var(--line); }
-.home-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
-.home-edu li { display: flex; flex-direction: column; padding: var(--row-pad) 0; border-top: 1px solid var(--line); }
+/* Home · Experience: work and study in one list. Name and dates on one line, the role or degree under it. */
+.home-exp { list-style: none; margin: 0; padding: 0; }
+.home-exp li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: baseline; padding: var(--row-pad) 0; border-top: 1px solid var(--line); }
+.home-exp__name { grid-column: 1; grid-row: 1; }
+.home-exp__detail { grid-column: 1; grid-row: 2; }
+.home-exp__yr { grid-column: 2; grid-row: 1; text-align: right; }
 /* Handcrafted gallery */
 .craft { width: calc(100% - 2 * var(--page-pad)); max-width: 1360px; }
 .gallery {
@@ -2058,11 +2051,9 @@ body { font-family: var(--font-sans); }
 @keyframes rk-fade { from { opacity: 0; } }
 @media (max-width: 1024px) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-pair { grid-template-columns: 1fr; gap: 0; }
 }
 @media (max-width: 640px) {
   .gallery { grid-template-columns: 1fr; }
-    .home-career li { grid-template-columns: 1fr; gap: 0; }
 
 }
 /* v0.3.9: bot page always dark, centred portrait, quieter composer */
@@ -2383,11 +2374,6 @@ body { font-family: var(--font-sans); }
 }
 @media (max-width: 760px) {
   .ds-case .moscow-grid { grid-template-columns: 1fr; }
-}
-/* v0.4.1: home alignment */
-@media (min-width: 641px) {
-  .home-career li { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 140px; align-items: baseline; }
-  .home-career__yr { text-align: right; }
 }
 /* v0.5: Pulse visuals – toggle, floating stages, animated loading, prototype */
 .pv-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
@@ -2726,7 +2712,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .home-hero__title em { white-space: nowrap; }
   .home-hero__br { display: none; }
 
-  .home-flow-wrap { padding-top: var(--space-5); }
 }
 /* v0.9: page transitions, reading progress, tap ring */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
@@ -2806,9 +2791,9 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 /* v1.1.0 · home layout: calmer work list, "How I work" flow */
 #work { scroll-margin-top: 72px; }
 .work-list a { grid-template-columns: minmax(0, 1fr) 32px; column-gap: var(--space-3); row-gap: 2px; padding: var(--project-pad) 0; }
-.work-list__head, .work-list ol { margin-left: calc((100% + var(--gutter)) / 6); } /* label and projects line up with the About text column */
+.work-list__head, .work-list ol, .home-process > * { margin-left: calc((100% + var(--gutter)) / 6); } /* labels, projects and steps line up with the About text column */
 @media (max-width: 1024px) {
-  .work-list__head, .work-list ol { margin-left: 0; }
+  .work-list__head, .work-list ol, .home-process > * { margin-left: 0; }
 }
 .work-list__context { grid-column: 1; grid-row: 1; margin-bottom: 4px; color: var(--ink-3); font-size: var(--t-label); line-height: var(--lh-label); letter-spacing: 0.14em; text-transform: uppercase; }
 .work-list__name { grid-column: 1; grid-row: 2; justify-self: start; }
@@ -2818,7 +2803,6 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
   .work-list a { grid-template-columns: minmax(0, 1fr) 20px; column-gap: var(--space-2); }
 
 }
-.home-pair { grid-template-columns: 1fr; }
 /* ---------- Home reading thread (ReadingPath.tsx): a dotted orange line that eats the dots in its way as you read and lands on the footer as a straight floor ---------- */
 .reading-path { position: absolute; inset: 0; z-index: 0; overflow: visible; pointer-events: none; }
 .reading-path__guide { fill: none; stroke: none; }
@@ -2842,8 +2826,7 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
   .home-about__big,
   .home-about__body > p:not(.home-about__big),
   .home-about__sub,
-  .home-career li,
-  .home-edu li,
+  .home-exp li,
   .home-flow li,
   .site-footer__links,
   .hi__big,
@@ -2853,8 +2836,8 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
   .home-about__big,
   .home-about__body > p:not(.home-about__big),
   .home-about__sub,
-  .home-career li > *,
-  .home-edu li > *,
+  .home-label,
+  .home-exp li > *,
   .home-flow li > *,
   .site-footer__links,
   .hi__big,
@@ -2872,8 +2855,8 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
   .home-about__big.is-reached,
   .home-about__body > p.is-reached,
   .home-about__sub.is-reached,
-  .home-career li.is-reached > *,
-  .home-edu li.is-reached > *,
+  .home-label.is-reached,
+  .home-exp li.is-reached > *,
   .home-flow li.is-reached > *,
   .site-footer__links.is-reached,
   .hi__big.is-reached,
@@ -2885,7 +2868,7 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 }
 /* the thread is the only line on the home page */
 .has-reading-path .work-list__head, .has-reading-path .work-list li, .has-reading-path .work-list li:last-child,
-.has-reading-path .home-about, .has-reading-path .home-career li, .has-reading-path .home-edu li,
+.has-reading-path .home-about, .has-reading-path .home-exp li,
 .has-reading-path .site-footer__base { border-top-color: transparent; border-bottom-color: transparent; }
 .has-reading-path .work-list__arrow { visibility: hidden; } /* the thread's rings point at the projects instead */
 /* ---------- The ball (playBall.ts): hidden until the end of the home page, plays one round, then becomes Pac-Man ---------- */
@@ -2898,12 +2881,10 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 .reading-path__pacman { fill: var(--ink); opacity: 0; transition: opacity 200ms; }
 .reading-path__pacman.is-on { opacity: 1; }
 html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the footer type, not under it */
-/* ---------- Home · How I work: four steps; the reading thread runs through them (space above for it) ---------- */
-.home-flow-wrap { position: relative; padding-top: var(--space-2); }
-@media (max-width: 1100px) {
-  .home-flow-wrap { padding-top: var(--space-5); } /* room for the thread above the steps */
-}
-.home-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+/* ---------- Home · How I work: its own section after the projects; the reading thread runs between the label and the steps ---------- */
+.home-process { padding: var(--section-pad) 0; }
+.home-process .home-label { margin-top: 0; margin-bottom: 0; padding-bottom: var(--space-5); } /* room for the thread above the steps */
+.home-flow { list-style: none; margin-top: 0; margin-bottom: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
 .home-flow li { display: flex; flex-direction: column; gap: 2px; }
 .home-flow__tools { display: block; margin-top: 10px; color: var(--signal); letter-spacing: 0.12em; text-transform: uppercase; }
 @media (max-width: 900px) {
@@ -2912,26 +2893,8 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 @media (max-width: 520px) {
   .home-flow { grid-template-columns: 1fr; row-gap: var(--space-2); }
 }
-/* v1.1.1 · type-only home: flow, career and education share one quiet list style */
+/* type-only home: one quiet list style */
 .work-list li:last-child { border-bottom: 0; }
-.home-career li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 160px; align-items: baseline; }
-.home-career li:last-child { border-bottom: 0; }
-.home-career__yr { text-align: right; }
-@media (max-width: 640px) {
-  .home-career li { grid-template-columns: 1fr auto; row-gap: 0; }
-
-  .home-career__yr { grid-column: 2; grid-row: 1; }
-}
-/* v1.1.2 · career: company and dates only */
-.home-career li { grid-template-columns: minmax(0, 1fr) auto; }
-@media (max-width: 640px) {
-  .home-career__yr { grid-row: 1; }
-}
-/* v1.1.3 · flow tools read as labels; education years on the right edge like career */
-.home-edu li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: baseline; }
-.home-edu li > span:nth-child(1) { grid-column: 1; grid-row: 1; color: var(--ink); }
-.home-edu li > span:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--ink-2); }
-.home-edu li > .home-edu__yr { grid-column: 2; grid-row: 1; color: var(--ink-3); text-align: right; }
 /* v1.1.4 · no underline animations: hover is colour + a pulse in the dots */
 .u-link::after, .site-nav__links a::after, .site-footer__big::after { display: none !important; }
 @media (hover: hover) and (pointer: fine) {
