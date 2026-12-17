@@ -3310,20 +3310,41 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .work-list { padding-top: var(--section-pad); }
 }
 
-/* ---------- UX law label (UxLaw.tsx): the principle behind a decision, the same on every case study ---------- */
-.ux-law { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--space-1); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); cursor: help; }
+/* ---------- UX law label (UxLaw.tsx): the principle behind a decision, the same on every case study.
+   A defined term (dotted underline) with a small card that explains it on hover or keyboard focus. ---------- */
+.ux-law { position: relative; display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: var(--space-1); color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); cursor: help; outline: none; }
 .ux-law__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal-big); flex: none; }
+.ux-law__name { text-decoration: underline dotted color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 4px; transition: color 160ms var(--ease-expo); }
+.ux-law:hover .ux-law__name, .ux-law:focus-visible .ux-law__name { color: var(--ink); }
+.ux-law:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; border-radius: 4px; }
+.ux-law__tip {
+  position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 10;
+  width: max-content; max-width: 260px; padding: 12px 14px;
+  border-radius: 10px; background: var(--ink); color: color-mix(in srgb, var(--bg) 78%, var(--ink));
+  font-size: var(--t-small); line-height: var(--lh-small);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity 160ms var(--ease-expo), transform 200ms var(--ease-expo);
+}
+.ux-law__tip strong { display: block; margin-bottom: 2px; color: var(--bg); font-weight: 600; }
+.ux-law__tip::after { content: ""; position: absolute; left: 14px; top: 100%; border: 6px solid transparent; border-top-color: var(--ink); }
+.ux-law:hover .ux-law__tip, .ux-law:focus-visible .ux-law__tip { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ux-law__tip { transition: none; transform: none; }
+}
 
 /* ---------- Pulse · the detours (DetourMap): the title drawn literally. No box, no pills, no caps labels:
-   the "before" line dips out of the row where agents left the chat; the "with Pulse" line runs straight ---------- */
+   the "before" line swoops out of the row where agents left the chat; the "with Pulse" line runs straight.
+   Every stage has the same column; its dot and its words start at the column's left edge. ---------- */
 .detour { margin: var(--space-6) 0 0; }
 .detour__stages,
 .detour__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.detour__stages { margin-bottom: var(--space-4); }
-.detour__stages span { color: var(--ink); font-family: var(--font-display); font-size: var(--t-lead); line-height: var(--lh-h4); font-weight: 600; }
-.detour__row-name { margin: 0 0 var(--space-2); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
-.detour__row { position: relative; padding-top: 28px; }
-.detour__row--before { min-height: calc(var(--dip) + 20px); margin-bottom: var(--space-5); }
+.detour__stages { margin-bottom: var(--space-5); }
+.detour__stages span { padding-left: 16px; color: var(--ink); font-family: var(--font-display); font-size: var(--t-lead); line-height: var(--lh-h4); font-weight: 600; }
+.detour__row { position: relative; padding-top: 26px; }
+.detour__row-name { position: absolute; top: -26px; left: 16px; margin: 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
+.detour__row--before { min-height: calc(var(--dip) + 12px); }
+.detour__row--after { margin-top: calc(var(--space-6) + 26px); }
 .detour__lines { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
 .detour__lines path { fill: none; stroke: var(--ink-3); stroke-width: 2; }
 .detour__lines circle { fill: var(--bg); stroke: var(--ink-3); stroke-width: 2; }
@@ -3331,8 +3352,8 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .detour__lines circle.is-out { stroke: var(--signal-big); }
 .detour__row--after .detour__lines path { stroke: var(--ink); }
 .detour__row--after .detour__lines circle { fill: var(--ink); stroke: var(--ink); }
-.detour__cell { align-self: start; margin: 0; padding: 0 var(--space-3) 0 14px; color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
-.detour__cell--out { padding-left: 20px; padding-right: 36px; color: var(--ink); } /* sits inside its dip */
+.detour__cell { align-self: start; margin: 0; padding: 0 var(--space-4) 0 16px; /* every word starts just after its dot */ color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
+.detour__cell--out { padding-left: var(--space-4); padding-right: var(--space-6); color: var(--ink); } /* inside its swoop */
 .detour__row--after .detour__cell { color: var(--ink); }
 .detour__list { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the same content for screen readers */
 @media (max-width: 760px) {

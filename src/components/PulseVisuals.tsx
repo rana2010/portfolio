@@ -381,19 +381,19 @@ const STAGES = [
   { stage: "Open", before: "No context", after: "A summary opens the chat" },
   { stage: "Find", before: "Leaves the chat for Zoho, the order tool and notes", after: "History is in the side panel", detour: true },
   { stage: "Write", before: "Leaves again for a notebook and a paraphrase tool", after: "An AI draft, then a quick edit", detour: true },
-  { stage: "Send", before: "Sends", after: "Sends, without leaving the chat" },
+  { stage: "Send", before: "Sends", after: "Sends from the chat" },
 ];
 
 export function DetourMap() {
   const ref = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState({ w: 0, dip: 96 });
+  const [box, setBox] = useState({ w: 0, dip: 88 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const measure = () => {
       const cells = Array.from(el.querySelectorAll<HTMLElement>(".detour__cell--out"));
       const deepest = Math.max(0, ...cells.map((c) => c.offsetHeight));
-      setBox({ w: el.clientWidth, dip: deepest + 36 }); // just below the words inside each dip
+      setBox({ w: el.clientWidth, dip: deepest + 40 }); // the swoop clears the words inside it
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -402,15 +402,15 @@ export function DetourMap() {
   }, []);
 
   const R = 5; // dot radius
-  const Y = 8; // where each line runs
-  const col = (i: number) => R + (i * (box.w - 2 * R)) / STAGES.length;
-  const turn = 14; // corner radius of a dip
-  // dips: from a detour stage's dot down under its words and back up just before the next stage
-  const dip = (i: number) => {
-    const a = col(i), b = col(i + 1), y2 = Y + box.dip;
-    return `M ${a} ${Y} V ${y2 - turn} Q ${a} ${y2} ${a + turn} ${y2} H ${b - turn} Q ${b} ${y2} ${b} ${y2 - turn} V ${Y}`;
+  const Y = R + 1; // where each line runs
+  const step = box.w / STAGES.length; // every stage gets the same column; its dot sits at the column's left edge
+  const x = (i: number) => R + i * step;
+  // a detour: one smooth swoop down under the stage's words and back up to the next stage's dot
+  const swoop = (i: number) => {
+    const a = x(i), b = x(i + 1), y = Y + box.dip, k = Math.min(48, step * 0.22);
+    return `M ${a} ${Y} C ${a} ${y - 8}, ${a + k * 0.25} ${y}, ${a + k} ${y} H ${b - k} C ${b - k * 0.25} ${y}, ${b} ${y - 8}, ${b} ${Y}`;
   };
-  const straight = (i: number) => `M ${col(i)} ${Y} H ${col(i + 1)}`;
+  const last = STAGES.length - 1;
 
   return (
     <figure className="detour">
@@ -421,15 +421,15 @@ export function DetourMap() {
           ))}
         </div>
 
-        <p className="detour__row-name">Before Pulse</p>
         <div className="detour__row detour__row--before">
+          <p className="detour__row-name">Before Pulse</p>
           {box.w > 0 ? (
-            <svg className="detour__lines" width={box.w} height={Y + box.dip + 2}>
-              {STAGES.slice(0, -1).map((s, i) =>
-                s.detour ? <path key={i} className="detour__out" d={dip(i)} /> : <path key={i} d={straight(i)} />,
+            <svg className="detour__lines" width={box.w} height={Y + box.dip + 3}>
+              {STAGES.slice(0, last).map((s, i) =>
+                s.detour ? <path key={i} className="detour__out" d={swoop(i)} /> : <path key={i} d={`M ${x(i)} ${Y} H ${x(i + 1)}`} />,
               )}
               {STAGES.map((s, i) => (
-                <circle key={s.stage} cx={col(i)} cy={Y} r={R} className={s.detour ? "is-out" : undefined} />
+                <circle key={s.stage} cx={x(i)} cy={Y} r={R} className={s.detour ? "is-out" : undefined} />
               ))}
             </svg>
           ) : null}
@@ -440,13 +440,13 @@ export function DetourMap() {
           ))}
         </div>
 
-        <p className="detour__row-name">With Pulse</p>
         <div className="detour__row detour__row--after">
+          <p className="detour__row-name">With Pulse</p>
           {box.w > 0 ? (
             <svg className="detour__lines" width={box.w} height={Y + R + 2}>
-              <path d={`M ${col(0)} ${Y} H ${col(STAGES.length - 1)}`} />
+              <path d={`M ${x(0)} ${Y} H ${x(last)}`} />
               {STAGES.map((s, i) => (
-                <circle key={s.stage} cx={col(i)} cy={Y} r={R} />
+                <circle key={s.stage} cx={x(i)} cy={Y} r={R} />
               ))}
             </svg>
           ) : null}
