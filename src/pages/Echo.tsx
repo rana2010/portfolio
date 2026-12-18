@@ -137,10 +137,7 @@ export function Echo() {
               <p className="ds-trade">
                 <b>Trade-off:</b> one extra click, for a form that fits the ticket.
               </p>
-              <div className="ds-laws">
-                <UxLaw law={LAWS.surprise} />
-                <UxLaw law={LAWS.disclosure} />
-              </div>
+              <UxLaw law={LAWS.disclosure} />
             </Section>
           </div>
         </div>
