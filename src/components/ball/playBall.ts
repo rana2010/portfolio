@@ -1,5 +1,5 @@
 import { DOT_PITCH, snapX, snapY } from "../grid";
-import { BALL_ROUND, pokyWaiting, summonPoky } from "../poky/summon";
+import { pokyWaiting, summonPoky } from "../poky/summon";
 
 /* The home page ball, once per page load. It stays out of sight until you reach the end of the page, then
    drops into the bottom-right corner, plays one round (low hops along the footer line, a jump onto "Say hi!",
@@ -21,7 +21,12 @@ function footerLine() {
 let playedThisLoad = false;
 const PACMAN = "ball-pacman";
 
-export function playBall(el: HTMLElement) {
+// opts (Home on the web, Poky.tsx): play the same round on another element (Poky), starting from where it is
+// (`from`, its centre) and ending at `home()` (its corner, centre); `done` when it has settled there. No drop-in,
+// no dissolve, no Pac-Man, not tied to the scroll.
+type RoundOpts = { home: () => { x: number; y: number }; from: { x: number; y: number }; done: () => void };
+
+export function playBall(el: HTMLElement, opts?: RoundOpts) {
   const G = 2600; // gravity, px/s²
   const E = 0.62; // restitution: speed kept per bounce (height kept = E²)
   const R = el.offsetWidth / 2 || 15; // the real ball radius
@@ -54,6 +59,7 @@ export function playBall(el: HTMLElement) {
   // home = where CSS parks the button (fixed, right/bottom). Read from the stylesheet, never from the
   // moving element, so it is right even mid-flight.
   const homeCentre = () => {
+    if (opts) return opts.home();
     const cs = getComputedStyle(el);
     const w = el.offsetWidth;
     const h = el.offsetHeight;
@@ -364,18 +370,17 @@ export function playBall(el: HTMLElement) {
       else playedThisLoad = false; // left before it dropped: it can still come later
     }
   };
-  // Home on the web: Poky comes to the corner and hands over; the ball plays its round from there and hands back
-  const onRound = () => {
-    if (playing) return;
-    if (gone) return summonPoky(homeCentre().x, homeCentre().y); // already played on this page load: Poky just stays
-    playing = true;
-    playedThisLoad = true;
+  if (opts) {
+    // the round from where the element already is, then home
     origin = homeCentre();
-    pos = { ...origin };
-    el.classList.add("is-playing");
-    wait = window.setTimeout(playRound, 200);
-  };
-  window.addEventListener(BALL_ROUND, onRound);
+    pos = { ...opts.from };
+    const over = planOver();
+    const lastDrop = over.length ? over[over.length - 1].b.y - over[over.length - 1].Y : 200;
+    run(over, () => run(planBack(lastDrop), opts.done));
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }
   if (playedThisLoad) {
     // already played on this page load: straight to Pac-Man
     gone = true;
@@ -387,7 +392,6 @@ export function playBall(el: HTMLElement) {
     onScroll();
   }
   return () => {
-    window.removeEventListener(BALL_ROUND, onRound);
     window.removeEventListener("scroll", onScroll);
     window.visualViewport?.removeEventListener("scroll", onScroll);
     window.visualViewport?.removeEventListener("resize", onScroll);

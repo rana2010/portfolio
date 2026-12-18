@@ -6,7 +6,8 @@ import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
 import { arcTo, isAway, place, positionOf, reducedMotion, restOf, ripple, settle, squash } from "./stage";
 import { makeThrowable } from "./throwBall";
-import { BALL_ROUND, SUMMON, type SummonDetail } from "./summon";
+import { SUMMON, type SummonDetail } from "./summon";
+import { playBall } from "../ball/playBall";
 import { entranceWanted, markEntranceSeen } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
@@ -81,7 +82,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     if (entrance === "hero") {
       // Home on the web: Poky drops in from the top onto "research-backed" (the word dips under it), bounces a little,
       // hops down and says hello. Skip (click, scroll, key), a return visit or reduced motion: it is just there.
-      // At the bottom of the page it hands over to the end-of-page ball for its round, which hands back (SUMMON).
+      // At the bottom of the page it plays the end-of-page round itself, from where it is (see below).
       root.classList.add("poky-hero");
       const el = ball.current;
       if (!el) return () => root.classList.remove("poky-hero");
@@ -143,19 +144,6 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
           });
         });
       };
-      // back from the end-of-page round (playBall hands over where the ball stopped)
-      const back = (e: Event) => {
-        if (now.current !== "waiting") return;
-        const { x, y } = (e as CustomEvent<SummonDetail>).detail;
-        const { r: rr, y: floor } = restOf(el);
-        root.classList.remove("poky-waiting");
-        el.classList.add("is-in");
-        place(el, x - rr, Math.min(floor, y - rr), 0);
-        if (y - rr >= floor - 1 || reducedMotion()) return go("resting", "about");
-        go("moving");
-        stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "about"));
-      };
-      window.addEventListener(SUMMON, back);
       const skip = () => now.current === "moving" && !document.querySelector(".poky__ball.is-held") && settleThere();
       const skipOn = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
       if (play) {
@@ -167,8 +155,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
         stop();
         timers.forEach(window.clearTimeout);
         skipOn.forEach((e) => window.removeEventListener(e, skip, true));
-        window.removeEventListener(SUMMON, back);
-        root.classList.remove("poky-hero", "poky-waiting");
+        root.classList.remove("poky-hero");
       };
     }
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "summoned" : "end") : entrance;
@@ -323,37 +310,34 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     };
   }, [landed]);
 
-  // hero: at the bottom of the page Poky hops home to its corner and becomes the end-of-page ball for its full round
-  // (along the footer line, onto "Say hi!", across and back: playBall.ts); the ball then hands Poky back (SUMMON)
+  // hero: at the bottom of the page Poky plays the end-of-page round itself, from wherever it is: along the footer
+  // line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana"
   useEffect(() => {
     if (entrance !== "hero") return;
     let done = false;
     let stop = () => {};
-    const timers: number[] = [];
     const check = () => {
       const el = ball.current;
       if (done || !el || now.current !== "resting" || reducedMotion()) return;
       if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 8) return;
       done = true;
-      const handOver = () => {
-        settle(el);
-        document.documentElement.classList.add("poky-waiting");
-        go("waiting");
-        window.dispatchEvent(new CustomEvent(BALL_ROUND));
-      };
-      if (!isAway(el)) return handOver();
-      const { x: homeX, y: homeY } = restOf(el);
-      const home = arcTo(el, homeX, homeY, 70);
+      const { r } = restOf(el);
+      const at = positionOf(el);
       go("moving");
-      timers.push(window.setTimeout(() => squash(el), home.t * 1000));
-      stop = simulate(el, { vx: home.vx * 0.85, vy: home.vy }, [], () => timers.push(window.setTimeout(handOver, 250)));
+      stop = playBall(el, {
+        home: () => ({ x: restOf(el).x + r, y: restOf(el).y + r }),
+        from: { x: at.x + r, y: at.y + r },
+        done: () => {
+          settle(el); // docked in its corner
+          go("resting", "about");
+        },
+      });
     };
     const tick = window.setInterval(check, 400);
     window.addEventListener("scroll", check, { passive: true });
     return () => {
       window.clearInterval(tick);
       window.removeEventListener("scroll", check);
-      timers.forEach(window.clearTimeout);
       stop();
     };
   }, [entrance]);

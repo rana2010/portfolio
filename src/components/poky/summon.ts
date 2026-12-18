@@ -13,6 +13,3 @@ export const pokyOut = () => document.documentElement.classList.contains("poky-o
 export function summonPoky(x: number, y: number) {
   window.dispatchEvent(new CustomEvent<SummonDetail>(SUMMON, { detail: { x, y } }));
 }
-
-// Home on the web: Poky, docked in its corner at the bottom of the page, asks the end-of-page ball to play its round
-export const BALL_ROUND = "poky-ball-round";
