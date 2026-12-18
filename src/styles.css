@@ -1903,7 +1903,7 @@ body { font-family: var(--font-sans); }
   .craft-row__art:hover .craft-row__frame img { transform: scale(1.03); }
 }
 .craft-row__idea { margin: var(--space-1) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); }
-.craft-row__medium { display: inline-block; margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); } /* the materials, set apart by a short rule */
+.craft-row__medium { display: inline-block; margin: var(--space-2) 0 0; padding-top: var(--space-1); border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); } /* the materials, set apart by a short rule */
 .craft-row__title { margin: 0; color: var(--ink); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); font-weight: 500; }
 @media (max-width: 1024px) {
   .craft-rows { gap: var(--space-8); }
