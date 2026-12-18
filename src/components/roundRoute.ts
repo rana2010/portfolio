@@ -1,7 +1,7 @@
 import { DOT_PITCH } from "./grid";
 
 // Shared by the reading lines (case studies, Handcrafted).
-export type V = { x: number; y: number; r?: number }; // a corner; r caps its turn
+export type V = { x: number; y: number; r?: number; rv?: number }; // a corner; r caps its turn, rv (optional) its vertical side for a steeper turn
 
 const P = DOT_PITCH;
 const K = 0.5523; // cubic handle length for a quarter circle
@@ -21,7 +21,7 @@ export function roundRoute(route: V[]): string {
     let rIn = side(i - 1, i), rOut = side(i, i + 1);
     const v = inDir.y ? rIn : rOut;
     const h = Math.min(inDir.x ? rIn : rOut, here.r ?? P * 10, Math.max(v * 1.6, P * 2));
-    const vv = Math.min(v, here.r ?? P * 14);
+    const vv = Math.min(v, here.rv ?? here.r ?? P * 14);
     if (inDir.x) [rIn, rOut] = [h, vv];
     else [rIn, rOut] = [vv, h];
     const a = { x: here.x - inDir.x * rIn, y: here.y - inDir.y * rIn };

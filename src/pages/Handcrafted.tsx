@@ -35,6 +35,12 @@ const pieces: Piece[] = [
   },
 ];
 
+// "Paper, ink pen and tracing paper"
+const listOf = (items: string[]) =>
+  items.length < 2
+    ? items.join("")
+    : `${items.slice(0, -1).map((t, i) => (i ? t.toLowerCase() : t)).join(", ")} and ${items[items.length - 1].toLowerCase()}`;
+
 function slotOf(index: number, active: number, count: number) {
   let d = index - active;
   const half = count / 2;
@@ -89,11 +95,11 @@ export function Handcrafted() {
         <header className="craft__head">
           <h1 className="craft__title">Before screens, I worked on paper…</h1>
         </header>
-        <ul className="gallery">
+        <ol className="craft-rows">
           {pieces.map((p, i) => (
-            <li key={p.title}>
-              <button type="button" className="gallery__item" onClick={() => show(i)}>
-                <span className={loaded[i] ? "gallery__frame is-loaded" : "gallery__frame"}>
+            <li key={p.title} className="craft-row" id={`piece-${i}`}>
+              <button type="button" className="craft-row__art" onClick={() => show(i)} aria-label={`Open ${p.title} full screen`}>
+                <span className={loaded[i] ? "craft-row__frame is-loaded" : "craft-row__frame"}>
                   {!loaded[i] && (
                     <span className="stage-loader" aria-hidden="true">
                       <span />
@@ -111,11 +117,17 @@ export function Handcrafted() {
                     onLoad={() => markLoaded(i)}
                   />
                 </span>
-                <span className="gallery__title">{p.title}</span>
               </button>
+              <div className="craft-row__text">
+                <h2 className="craft-row__title">{p.title}</h2>
+                {p.year ? <p className="craft-row__year">{p.year}</p> : null}
+                {p.verse ? <p className="craft-row__verse">“{p.verse}”</p> : null}
+                <p className="craft-row__idea">{p.idea}</p>
+                <p className="craft-row__tools">{listOf(p.tools)}</p>
+              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </main>
       {open !== null && piece ? (
         <div
@@ -172,11 +184,11 @@ export function Handcrafted() {
           <div className="gallery-view__caption" key={piece.title}>
             <strong>
               {piece.title}
-              {piece.year ? <span> · {piece.year}</span> : null}
+              {piece.year ? <span>, {piece.year}</span> : null}
             </strong>
             {piece.verse ? <em>“{piece.verse}”</em> : null}
             <p>{piece.idea}</p>
-            <small>{piece.tools.join(" · ")}</small>
+            <small>{listOf(piece.tools)}</small>
           </div>
           <div className="gallery-view__dots" onClick={(e) => e.stopPropagation()}>
             {pieces.map((p, i) => (

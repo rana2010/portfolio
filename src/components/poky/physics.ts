@@ -7,7 +7,7 @@ import { place, positionOf, restOf, ripple } from "./stage";
 export type Platform = { left: number; right: number; top: number; kind?: "line" | "piece" };
 
 export function piecePlatforms(): Platform[] {
-  return [...document.querySelectorAll<HTMLElement>(".gallery__frame")]
+  return [...document.querySelectorAll<HTMLElement>(".craft-row__frame")]
     .map((f) => f.getBoundingClientRect())
     .filter((b) => b.top > 60 && b.top < window.innerHeight - 120 && b.right > 0 && b.left < window.innerWidth)
     .map((b) => ({ left: b.left, right: b.right, top: b.top, kind: "piece" as const }));
