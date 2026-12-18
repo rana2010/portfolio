@@ -39,7 +39,7 @@ export function Nav() {
           <NavLink to="/handcrafted" viewTransition>
             Handcrafted
           </NavLink>
-          <CopyEmail label="Contact" copiedLabel="Copied" />
+          <CopyEmail label="Contact" tip />
           {/* Resume as an icon, next to the theme switch, so the nav stays two words */}
           <a className="site-nav__icon" href={asset(RESUME)} target="_blank" rel="noreferrer" title="Resume (PDF)" aria-label="Resume, PDF, opens in a new tab">
             <svg viewBox="0 0 16 16" aria-hidden="true">

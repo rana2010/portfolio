@@ -2302,7 +2302,8 @@ body { font-family: var(--font-sans); }
 .pv-tip,
 .ux-law__tip,
 .case-thread__tip,
-.poky__tip {
+.poky__tip,
+.copy-email__tip {
   --tip-fill: #222;
   --tip-ink: #fff;
   padding: 5px 10px;
@@ -2886,6 +2887,9 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .hi__big { display: block; white-space: nowrap; font-size: var(--t-sign-off); line-height: var(--lh-sign-off); }
 .hi__big em { display: inline; }
 .copy-email.is-copied { color: var(--signal); }
+/* nav: the address that was copied, in the site's tooltip, under "Contact" */
+.site-nav__links .copy-email { position: relative; }
+.copy-email__tip { position: absolute; top: calc(100% + 2px); right: 0; z-index: 10; width: max-content; text-transform: none; letter-spacing: -0.01em; pointer-events: none; animation: poky-pop 240ms var(--ease-expo); }
 /* v1.2.1 · end-of-page rounds: tooltip on each rest, tooltip flips when the ball is in the left corner */
 .hi__big { transform-origin: 50% 100%; }
 /* v1.2.2 · specks the ball breaks into before it fades into the dot grid */
