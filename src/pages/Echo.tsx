@@ -75,7 +75,7 @@ export function Echo() {
                 <dt>Research</dt>
                 <dd>Shadowing agents</dd>
               </div>
-              <div>
+              <div className="m-hide">
                 <dt>Platform</dt>
                 <dd>Web</dd>
               </div>

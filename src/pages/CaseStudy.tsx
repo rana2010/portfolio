@@ -61,7 +61,7 @@ export function CaseStudy() {
                 <dt>Role</dt>
                 <dd>Solo product designer</dd>
               </div>
-              <div>
+              <div className="m-hide">
                 <dt>With</dt>
                 <dd>PM and engineering</dd>
               </div>
@@ -69,7 +69,7 @@ export function CaseStudy() {
                 <dt>Timeline</dt>
                 <dd>12 months</dd>
               </div>
-              <div>
+              <div className="m-hide">
                 <dt>Platform</dt>
                 <dd>Web</dd>
               </div>
@@ -174,7 +174,7 @@ export function CaseStudy() {
             <div className="ds-comp">
               <h4>AI summary</h4>
               <Stage className="pv-stage--col" caption="A short summary opens every chat; agents expand it when they need more.">
-                <Piece src="/pulse/c/sum-loading.webp" alt="AI summary, loading" w={460} />
+                <Piece className="m-hide" src="/pulse/c/sum-loading.webp" alt="AI summary, loading" w={460} />
                 <Piece src="/pulse/c/sum-collapsed.webp" alt="AI summary, short" w={460} />
                 <Piece src="/pulse/c/sum-expanded.webp" alt="AI summary, expanded" w={460} />
               </Stage>
@@ -185,11 +185,11 @@ export function CaseStudy() {
               <Stage className="pv-stage--ai" caption="The AI writes a draft and the agent edits it before sending.">
                 <div className="pv-col">
                   <Piece src="/pulse/c/ai-suggestion.webp" alt="AI suggestion" w={420} />
-                  <Piece src="/pulse/c/comp-generating.webp" alt="Composer while the AI reply is generating" w={420} />
+                  <Piece className="m-hide" src="/pulse/c/comp-generating.webp" alt="Composer while the AI reply is generating" w={420} />
                   <Piece src="/pulse/c/comp-editing.webp" alt="Composer while editing an AI reply" w={420} />
-                  <Piece src="/pulse/c/comp-empty.webp" alt="Composer, empty" w={420} />
+                  <Piece className="m-hide" src="/pulse/c/comp-empty.webp" alt="Composer, empty" w={420} />
                 </div>
-                <Piece className="pv-float pv-surface" src="/pulse/c/menu.webp" alt="Chat menu with AI Replies turned on" w={150} />
+                <Piece className="pv-float pv-surface m-hide" src="/pulse/c/menu.webp" alt="Chat menu with AI Replies turned on" w={150} />
               </Stage>
             </div>
 
@@ -206,7 +206,7 @@ export function CaseStudy() {
               <h4>VIP signals</h4>
               <Stage className="pv-stage--vip" caption="VIP customers get a crown, and VIP chats close to breaching move to the top of the queue.">
                 <VipQueue />
-                <Piece src="/pulse/c/panel-vip.webp" alt="Details panel for a VVIP customer, with the crown and VVIP badge" w={260} />
+                <Piece className="m-hide" src="/pulse/c/panel-vip.webp" alt="Details panel for a VVIP customer, with the crown and VVIP badge" w={260} />
               </Stage>
             </div>
           </div>

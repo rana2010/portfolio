@@ -3540,6 +3540,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 @keyframes rise-move { from { transform: translateY(14px); } } /* the page rise, movement only */
 @media (max-width: 767px) {
   :root { --section-pad: 40px; --block-gap: 40px; }
+  .m-hide { display: none !important; } /* summarised for phones: extra states, side panels and meta that a small screen does not need */
   .page main { animation-name: rise-move; } /* never starts invisible */
 
   /* nav: one row down to 320px, sentence case, 44px targets */
@@ -3607,18 +3608,17 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .echo-flow .pv-hot, .echo-flow__spot { display: none; }
   .echo-tries { gap: var(--space-6); }
 
-  /* Pulse demos: AI summary and Messages run the full width of the screen, so they read at almost their real size */
-  .pv-stage--col { margin-inline: -20px; }
-  .pv-stage--col .pv-stage__inner { padding: 12px 8px; border-radius: 0; box-shadow: none; }
-  .pv-stage--col .pv-piece { width: 100% !important; }
-  .pv-stage--col figcaption { padding-inline: 20px; }
+  /* Pulse demos: AI summary, the composer and Messages run the full width of the screen, so they read at almost their real size */
+  .pv-stage--col, .pv-stage--ai { margin-inline: -20px; }
+  .pv-stage--col .pv-stage__inner, .pv-stage--ai .pv-stage__inner { min-height: 0; padding: 12px 8px; border-radius: 0; box-shadow: none; }
+  .pv-stage--col .pv-piece, .pv-stage--ai .pv-col, .pv-stage--ai .pv-piece { width: 100% !important; }
+  .pv-stage--col figcaption, .pv-stage--ai figcaption { padding-inline: 20px; }
 
   /* VIP signal steps: one row that scrolls, never wraps */
   .pv-queue__steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .pv-queue__steps::-webkit-scrollbar { display: none; }
   .pv-queue__steps li { flex: none; white-space: nowrap; }
   /* shorter where a tall screenshot adds scroll but no meaning */
-  .pv-stage--vip .pv-stage__inner > .pv-piece { max-height: 220px; object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); } /* the VIP panel: its top, with the crown */
   .pv-compare--tall .pv-compare__stage img { max-height: 380px; }
   /* tighter rhythm inside sections, scaled to the 40px between them */
   .ds-branch { gap: 40px; }

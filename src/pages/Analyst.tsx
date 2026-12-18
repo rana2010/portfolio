@@ -137,7 +137,7 @@ export function Analyst() {
                 <dt>Timeline</dt>
                 <dd>One week</dd>
               </div>
-              <div>
+              <div className="m-hide">
                 <dt>Platform</dt>
                 <dd>Web</dd>
               </div>
@@ -155,7 +155,7 @@ export function Analyst() {
           <div className="ds-story">
             <div className="ds-hero-compare">
               <div className="pv-compare">
-              <div className="pv-tabs" role="tablist" aria-label="View">
+              <div className="pv-tabs m-hide" role="tablist" aria-label="View">
                 <button
                   type="button"
                   role="tab"
