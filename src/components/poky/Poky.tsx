@@ -225,8 +225,10 @@ export function Poky({
         place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
       };
       // the end of the stepper: it comes off the line with the speed it had, drops onto the floor and bounces a little
+      const unlock = () => delete el.dataset.sideLock;
       const fallOff = (v: { x: number; y: number }) => {
         free = true;
+        unlock();
         riding.current = false;
         go("moving");
         stop = simulate(el, { vx: Math.max(0, Math.min(700, v.x)), vy: Math.max(0, Math.min(900, v.y)) }, [], () => go("resting", "about")); // it stays where it lands
@@ -258,7 +260,7 @@ export function Poky({
         let lastT = performance.now();
         const step = (t: number) => {
           raf = 0;
-          if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void ((free = true), (riding.current = false));
+          if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void ((free = true), (riding.current = false), unlock());
           const R = threadRide.current;
           if (!R) return void (raf = requestAnimationFrame(step));
           const dt = Math.min(0.032, (t - lastT) / 1000);
@@ -277,7 +279,7 @@ export function Poky({
       const ride = () => {
         raf = 0;
         if (free || rolling) return;
-        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void ((free = true), (riding.current = false)); // picked up or chatting: it is just Poky now
+        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void ((free = true), (riding.current = false), unlock()); // picked up or chatting: it is just Poky now
         const R = threadRide.current;
         if (!R) return void (raf = requestAnimationFrame(ride)); // the line is being re-laid (a resize): wait for it
         put(); // stays put on the line (the line itself does not move while the card is pinned)
@@ -302,6 +304,7 @@ export function Poky({
           put();
           if (k < 1) return (raf = requestAnimationFrame(roll));
           raf = 0;
+          el.dataset.sideLock = "1"; // while it is on the line its bubble stays on one side, even as it rolls past the edge zone
           go("resting");
           wake();
         };
@@ -313,6 +316,7 @@ export function Poky({
         stop();
         cancelAnimationFrame(raf);
         riding.current = false;
+        unlock();
         timers.forEach(window.clearTimeout);
         window.removeEventListener("scroll", wake);
       };

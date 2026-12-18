@@ -20,7 +20,7 @@ export function place(el: HTMLElement, x: number, y: number, spin: number) {
   where.set(el, { x, y, spin });
   el.style.transform = `translate(${x - rest.x}px, ${y - rest.y}px)`;
   el.style.setProperty("--spin", `${spin}deg`); // only the ball inside turns, so the tip stays upright
-  el.dataset.side = x < 170 ? "right" : "left"; // which side the tip sits on
+  if (!el.dataset.sideLock) el.dataset.side = x < 170 ? "right" : "left"; // which side the tip sits on (sideLock: keep it)
 }
 
 // true when Poky is away from its corner (thrown, jumped or jolted somewhere)
