@@ -1,5 +1,5 @@
 import { DOT_PITCH, snapX, snapY } from "../grid";
-import { pokyWaiting, summonPoky } from "../poky/summon";
+import { BALL_ROUND, pokyWaiting, summonPoky } from "../poky/summon";
 
 /* The home page ball, once per page load. It stays out of sight until you reach the end of the page, then
    drops into the bottom-right corner, plays one round (low hops along the footer line, a jump onto "Say hi!",
@@ -364,6 +364,18 @@ export function playBall(el: HTMLElement) {
       else playedThisLoad = false; // left before it dropped: it can still come later
     }
   };
+  // Home on the web: Poky comes to the corner and hands over; the ball plays its round from there and hands back
+  const onRound = () => {
+    if (playing) return;
+    if (gone) return summonPoky(homeCentre().x, homeCentre().y); // already played on this page load: Poky just stays
+    playing = true;
+    playedThisLoad = true;
+    origin = homeCentre();
+    pos = { ...origin };
+    el.classList.add("is-playing");
+    wait = window.setTimeout(playRound, 200);
+  };
+  window.addEventListener(BALL_ROUND, onRound);
   if (playedThisLoad) {
     // already played on this page load: straight to Pac-Man
     gone = true;
@@ -375,6 +387,7 @@ export function playBall(el: HTMLElement) {
     onScroll();
   }
   return () => {
+    window.removeEventListener(BALL_ROUND, onRound);
     window.removeEventListener("scroll", onScroll);
     window.visualViewport?.removeEventListener("scroll", onScroll);
     window.visualViewport?.removeEventListener("resize", onScroll);
