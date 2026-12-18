@@ -15,7 +15,7 @@ type Route = { d: string; ringTop: number; closeY: number };
 
 const P = DOT_PITCH;
 const DESKTOP = "(min-width: 1025px)";
-const READ = 0.6; // the line's tip sits this far down the screen while you read
+const READ = 0.7; // the line's tip sits this far down the screen
 
 export function CraftThread() {
   const svg = useRef<SVGSVGElement>(null);
@@ -94,9 +94,7 @@ export function CraftThread() {
   }, []);
 
   // 2) dots every quarter grid step, from the first one under Queen Falling.
-  // "at" is where on the page each dot is reached: going down counts in full, going across or back up counts less,
-  // so the line keeps moving along a sideways run instead of jumping it.
-  useEffect(() => {
+    useEffect(() => {
     const path = pathRef.current;
     if (!route || !path) return setDots(null);
     const total = path.getTotalLength(), all: Pt[] = [];
@@ -104,13 +102,15 @@ export function CraftThread() {
       const p = path.getPointAtLength(l);
       all.push({ x: p.x, y: p.y, len: l });
     }
+    // "at": the page height at which each dot is drawn. Going down, the tip stays level with the reading line, so it
+    // moves exactly as fast as you scroll (also while it's out of sight under a piece); a run across or back up is
+    // spread over a short scroll instead of appearing all at once, then the line catches up with the page again.
     const at: number[] = [];
-    let low = all[0]?.y ?? 0;
     all.forEach((d, i) => {
       if (!i) return at.push(d.y);
-      const down = Math.max(0, d.y - low);
-      low = Math.max(low, d.y);
-      at.push(at[i - 1] + down + 0.4 * (P / 4 - down));
+      const prev = all[i - 1], dy = d.y - prev.y;
+      // a sideways or upward step costs half its length; a downward one catches back up with the page
+      at.push(Math.max(at[i - 1] + 0.5 * (Math.abs(d.x - prev.x) + (dy < 0 ? -dy : 0)), dy > 0 ? d.y : -Infinity));
     });
     const top = 0; // it grows from its first dot, under Queen Falling
     const from = all.findIndex((d) => Math.abs(d.y - route.ringTop) < 1 && d.len > total * 0.5);
@@ -148,12 +148,14 @@ export function CraftThread() {
       g?.setAttribute("transform", `translate(0 ${-y})`);
       if (reduced || y >= max - 4) drawn = ds.total;
       else {
-        // the reading point, stretched so the last of the line is drawn by the bottom of the page
-        const end = ds.at[ds.at.length - 1], eyeMax = max + H * READ;
-        const eye = y + H * READ + Math.max(0, end - eyeMax) * (y / Math.max(1, max));
+        // the reading line, 70% down the screen. What is left once you reach the end of the pieces (the loop round
+        // "See my product work" and the floor) is drawn over the last bit of scroll, so it ends with the page.
+        const last = ds.at[ds.at.length - 1], excess = Math.max(0, last - (max + H * READ));
+        const ramp = Math.min(1, Math.max(0, (y - (max - H * 0.4)) / (H * 0.4)));
+        const want = y + H * READ + excess * ramp;
         let i = 0;
-        while (i < ds.at.length - 1 && ds.at[i + 1] <= eye) i++;
-        drawn = Math.max(ds.top, ds.all[i].len);
+        while (i < ds.at.length - 1 && ds.at[i + 1] <= want) i++;
+        drawn = ds.at[0] <= want ? ds.all[i].len : 0;
       }
       paint();
     };

@@ -16,7 +16,7 @@ const pieces: Piece[] = [
     verse: "I'd rather watch my kingdom fall, I want it all or not at all",
     idea: "An icon collage inspired by a line from Kingdom Fall by Claire Wyndham.",
     tools: ["Paper", "Ink pen", "Tracing paper"],
-    medium: "Ink pen and tracing paper, 2019",
+    medium: "Ink pen and tracing paper",
     ratio: 613 / 708,
   },
   {
@@ -26,7 +26,7 @@ const pieces: Piece[] = [
     alt: "A hand-cut paper color wheel arranged as a starburst",
     idea: "Hand-painted paper diamonds, cut and layered from dark edges toward a bright center.",
     tools: ["Bristol paper", "Acrylic paint"],
-    medium: "Acrylic on Bristol paper, 2019",
+    medium: "Acrylic on Bristol paper",
     ratio: 1205 / 1305,
   },
   {
@@ -36,7 +36,7 @@ const pieces: Piece[] = [
     alt: "A film sheet of a halftone portrait laid over a map",
     idea: "An encrypted map of Egypt, “the Black Land”; a film sheet decodes its Nile.",
     tools: ["Paper", "Ink pen", "Polka-dot film sheet"],
-    medium: "Ink pen and a polka-dot film sheet, 2019",
+    medium: "Ink pen and a polka-dot film sheet",
     ratio: 1024 / 1005,
   },
 ];

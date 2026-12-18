@@ -1884,6 +1884,7 @@ body { font-family: var(--font-sans); }
 .craft-row__frame {
   position: relative;
   display: block;
+  border-radius: 10px; /* softened, like a mounted print, not an app card */
   overflow: hidden; /* the piece itself, no mat: its own shape (aspect-ratio set from the image) on the dotted wall */
   transition: background 400ms var(--ease-expo);
 }
@@ -2961,7 +2962,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .gallery-view__card[data-slot="1"] { --slot: 1; }
 .gallery-view__card[data-slot="0"] { --slot: 0; z-index: 3; transform: none; filter: none; opacity: 1; cursor: default; }
 .gallery-view__card[data-wrap] { transition: none; }
-.gallery-view__card img { display: block; width: auto; height: var(--gv-h); max-width: 44vw; object-fit: contain; pointer-events: none; }
+.gallery-view__card img { display: block; width: auto; height: var(--gv-h); max-width: 44vw; object-fit: contain; border-radius: 10px; pointer-events: none; }
 .gallery-view__card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .gallery-view__caption {
   display: grid;
