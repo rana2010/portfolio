@@ -55,15 +55,11 @@ export function Echo() {
               </p>
               <h1 className="ds-intro__title">A ticket form agents fill mid-call</h1>
               <p className="ds-intro__lede">
-                noon is replacing Zoho with Echo, its own CRM. Agents start a ticket while the customer is still talking, so
-                the form has to work mid-call. It took three versions.
+                To cut costs, noon set out to replace Zoho with Echo, its own CRM. Agents start a ticket while the customer
+                is still talking, so the form had to work mid-call. It took three versions.
               </p>
             </div>
             <dl className="ds-intro__meta">
-              <div className="ds-intro__result">
-                <dt>Status</dt>
-                <dd>In development, usability testing next</dd>
-              </div>
               <div>
                 <dt>Role</dt>
                 <dd>Product designer</dd>

@@ -20,7 +20,7 @@ export const work = [
   {
     name: "Ticket Creation",
     to: "/work/echo",
-    context: "noon · In development",
+    context: "noon · CRM",
     description: "Ticket form for a new CRM, rebuilt after two failed versions",
   },
 ];

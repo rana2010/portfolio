@@ -23,17 +23,16 @@ export const PAGE_STARTERS = {
   handcrafted: ["What is Handcrafted?", "Who is Poky?", "What's her design process?"],
   pulse: ["Why did she cut canned replies?", "Why a crown instead of a VIP alert?", "What did research find?", "What changed after launch?"],
   analyst: ["Why Cursor, not Figma?", "When is AI the right tool?", "How does Rana use AI?", "Why does each step wait?"],
-  echo: ["What is Echo?", "How did she research Echo?", "Why did the ticket form fail twice?", "What's next for Echo?"],
+  echo: ["What is Echo?", "Why replace Zoho?", "How did she research Echo?", "Why did the ticket form fail twice?"],
 };
 
 export const TOPICS: Topic[] = [
   {
-    id: "echo-next",
-    words: [/\bnext\b.*\becho\b/, /\becho\b.*\b(status|next|launch(ed)?|live|testing)\b/, /\busability test/],
-    answer:
-      "Echo is in development, so there's no usage data yet. Next is usability testing of the ticket flow with agents.",
+    id: "zoho",
+    words: [/\bwhy\b.*\b(replace|replacing|leave|leaving|drop)\b.*\bzoho\b/, /\bwhy\b.*\bzoho\b/, /\bbudget\b/],
+    answer: "To cut costs: noon was replacing Zoho with its own CRM because of budget cuts. Agents already knew Zoho, so the new ticket form had to be easy to pick up mid-call.",
     link: ECHO,
-    next: ["Why did the ticket form fail twice?", "What is Echo?"],
+    next: ["How did she research Echo?", "Why did the ticket form fail twice?"],
   },
   {
     id: "echo-research",
@@ -41,13 +40,13 @@ export const TOPICS: Topic[] = [
     answer:
       "She shadowed agents in Zoho. They listen, filter and type at the same time, and they start the ticket while the customer is still talking. That's the flow they use most, so that's where the design time went.",
     link: ECHO,
-    next: ["Why did the ticket form fail twice?", "What's next for Echo?"],
+    next: ["Why did the ticket form fail twice?", "Why replace Zoho?"],
   },
   {
     id: "echo-about",
     words: [/\bwhat('?s| is) echo\b/, /\babout echo\b/, /\bnew crm\b/],
     answer:
-      "Echo is noon's own CRM, replacing Zoho, and Rana designed it from scratch. This page is about its ticket form, which agents fill in while the customer is still on the line. It's in development.",
+      "Echo is the CRM noon set out to build to replace Zoho, and Rana designed it from scratch. This page is about its ticket form, which agents fill in while the customer is still on the line.",
     link: ECHO,
     next: ["How did she research Echo?", "Why did the ticket form fail twice?"],
   },
@@ -118,7 +117,7 @@ export const TOPICS: Topic[] = [
     words: [/\bresults?\b/, /\bimpact\b/, /\bmetrics?\b/, /\baht\b/, /\bhandling time\b/, /\boutcome\b/, /\bnumbers?\b/, /\bchanged after\b/, /\bsuccess\b/, /\breduc/, /\bcosts?\b/, /\bsav(e|ed|ings)\b/],
     answer:
       
-      "On Pulse, average handling time dropped 20% in the first six months after agents onboarded, with no other workflow changes. The CS Analytics Bot is in use by leadership and the CS team, but it has no measured number, and Echo is still in development.",
+      "On Pulse, average handling time dropped 20% in the first six months after agents onboarded, with no other workflow changes. The CS Analytics Bot is used by leadership and the CS team, but it has no measured number.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "How does she do research?"],
   },
@@ -172,7 +171,7 @@ export const TOPICS: Topic[] = [
     answer:
       "The ticket form failed twice. A long form with a scroll rail lost agents in testing, and a numbered stepper broke because the fields change with the department, so the steps moved. What worked: department and layout first, then only that ticket's fields. The cost is one extra click.",
     link: ECHO,
-    next: ["What's next for Echo?", "How did she research Echo?"],
+    next: ["Why replace Zoho?", "How did she research Echo?"],
   },
   {
     id: "accessibility",
