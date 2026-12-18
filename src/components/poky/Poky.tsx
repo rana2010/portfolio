@@ -342,7 +342,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     };
   }, [entrance]);
 
-  // hero: at rest, Poky leans a little toward the cursor, as if it is watching it
+  // hero: at rest, Poky leans a little toward the cursor, as if it is watching it, and braces when it is close
   useEffect(() => {
     const el = ball.current;
     if (entrance !== "hero" || state !== "resting" || !el || reducedMotion()) return;
@@ -353,12 +353,14 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       const d = Math.hypot(dx, dy) || 1, k = Math.min(1, 180 / d) * Math.min(1, d / 40);
       el.style.setProperty("--lx", `${((dx / d) * 5 * k).toFixed(1)}px`);
       el.style.setProperty("--ly", `${((dy / d) * 5 * k).toFixed(1)}px`);
+      el.classList.toggle("is-near", d < 90); // close enough to grab: it braces, a tiny squash
     };
     window.addEventListener("pointermove", lean, { passive: true });
     return () => {
       window.removeEventListener("pointermove", lean);
       el.style.removeProperty("--lx");
       el.style.removeProperty("--ly");
+      el.classList.remove("is-near");
     };
   }, [entrance, state]);
 

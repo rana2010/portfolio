@@ -1,6 +1,9 @@
 import { playPlatforms, simulate } from "./physics";
 import { place, positionOf, restOf } from "./stage";
 
+// while Poky is held: its centre on screen (detail null when it is let go). ReadingPath.tsx brightens the dots near it.
+export const CARRY = "poky-carry";
+
 // Drag Poky and let go: it flies with real physics (see physics.ts), can land on the pieces
 // or the reading line, and stays where it comes to rest. While held it follows the pointer
 // with a soft lag and never leaves the screen. A plain click still opens the chat.
@@ -27,6 +30,8 @@ export function makeThrowable(
     const x = at.x + (target.x - at.x) * 0.38;
     const y = at.y + (target.y - at.y) * 0.38;
     place(el, x, y, at.spin + (x - at.x) * 2);
+    const r = restOf(el).size / 2;
+    window.dispatchEvent(new CustomEvent(CARRY, { detail: { x: x + r, y: y + r } })); // the line lights up near it
     samples.push({ t: performance.now(), x, y });
     if (samples.length > 6) samples.shift();
     follow = requestAnimationFrame(chase);
@@ -65,6 +70,7 @@ export function makeThrowable(
     justThrown = true;
     cancelAnimationFrame(follow);
     el.classList.remove("is-held");
+    window.dispatchEvent(new CustomEvent(CARRY, { detail: null }));
     const a = samples[0];
     const b = samples[samples.length - 1];
     const dt = a && b && b.t > a.t ? (b.t - a.t) / 1000 : 0;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CARRY } from "./poky/throwBall";
 import { DOT_PITCH } from "./grid";
 import { pokyOut } from "./poky/summon";
 import { nearestLen, pluck } from "./linePluck";
@@ -548,12 +549,37 @@ export function ReadingPath() {
       const side = pluck(marks.dots, groups.dots, hitLen, k ?? 0.7);
       if (side != null) pluck(marks.stations, groups.stations, hitLen, k ?? 0.7, side);
     };
+    // while Poky is carried, the dots close to it brighten a little: a hint that it can land there
+    let near: SVGCircleElement[] = [];
+    let carryEnd = 0;
+    const onCarry = (e: Event) => {
+      const at = (e as CustomEvent<{ x: number; y: number } | null>).detail;
+      window.clearTimeout(carryEnd);
+      if (!at) {
+        near.forEach((d) => d.classList.remove("is-near"));
+        near = [];
+        carryEnd = window.setTimeout(() => svg.classList.remove("is-carrying"), 400); // lets the dots fade back
+        return;
+      }
+      svg.classList.add("is-carrying");
+      const box = svg.getBoundingClientRect();
+      const x = at.x - box.left, y = at.y - box.top;
+      const next: SVGCircleElement[] = [];
+      marks.dots.forEach((d, i) => {
+        if (Math.abs(d.x - x) < 80 && Math.abs(d.y - y) < 80 && Math.hypot(d.x - x, d.y - y) < 80) next.push(groups.dots[i]);
+      });
+      // only the dots that changed, so each one fades in and out once
+      near.forEach((d) => !next.includes(d) && d.classList.remove("is-near"));
+      next.forEach((d) => d.classList.add("is-near"));
+      near = next;
+    };
     const moved = () => (readerMoved.current = true);
     window.addEventListener("wheel", moved, { passive: true });
     window.addEventListener("touchmove", moved, { passive: true });
     window.addEventListener("keydown", moved);
     window.addEventListener("project-hover", onProject);
     window.addEventListener("line-hit", onLineHit);
+    window.addEventListener(CARRY, onCarry);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("resize", onScroll, { passive: true });
@@ -563,6 +589,8 @@ export function ReadingPath() {
       window.removeEventListener("keydown", moved);
       window.removeEventListener("project-hover", onProject);
       window.removeEventListener("line-hit", onLineHit);
+      window.removeEventListener(CARRY, onCarry);
+      window.clearTimeout(carryEnd);
       window.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("resize", onScroll);
