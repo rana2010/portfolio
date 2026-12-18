@@ -30,7 +30,7 @@ export function Footer({
   if (next) {
     return (
       <footer className="site-footer site-footer--case">
-        <Link className="ds-next" to={next.to} viewTransition>
+        <Link className="ds-next" to={next.to} viewTransition={!next.to.includes("#")}>{/* to a spot on a page (#work): straight there, no cross-fade to wait for */}
           <span className="sr-only">Next project: </span>
           <span className="ds-next__title">{next.name}</span>
         </Link>
