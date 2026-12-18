@@ -56,7 +56,7 @@ export function Poky({
   delay?: number;
   entrance?: Entrance;
   starters?: string[];
-  notes?: string[]; // case studies: Poky's comments; the last is its sign-off once it is home, any before it come halfway
+  notes?: string[]; // case studies: what Poky says while it sits on the line, halfway through the story
 }) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
@@ -174,9 +174,9 @@ export function Poky({
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "rail" : "end") : entrance;
     if (mode === "rail") {
       // Case studies on desktop: Poky rolls in from the left edge of the screen along the thread's first run (the line
-      // above the card) and sits on it while you read, with one comment about the project halfway. Near the end of the
-      // story it rolls along to the corner, round it, falls off where the line turns down, bounces and rolls into its
-      // corner, then signs off with the last comment. Drag it off or open it and it is just Poky.
+      // above the card) and sits on it while you read, with a comment halfway. Three quarters through the story it rolls
+      // along to the corner, round it, falls off where the line turns down and stays where it lands.
+      // Drag it off or open it and it is just Poky.
       // Reduced motion, or a page opened part-way down: it is simply in its corner.
       const el = ball.current;
       if (!el) return;
@@ -209,31 +209,15 @@ export function Poky({
         const at = spotAt(L);
         place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
       };
-      // the end of the stepper: it comes off the line with the speed it had, drops onto the floor, bounces a little
-      // and rolls on into its corner, as a real ball would
+      // the end of the stepper: it comes off the line with the speed it had, drops onto the floor and bounces a little
       const fallOff = (v: { x: number; y: number }) => {
         free = true;
         riding.current = false;
         go("moving");
-        // home: the last comment if it has not had its turn yet (it is the sign-off), else "Ask me about Rana"
-        const docked = () => {
-          settle(el);
-          if (notes && said < notes.length) {
-            said = notes.length;
-            setNote(notes[notes.length - 1]);
-            return go("resting", "note");
-          }
-          go("resting", "about");
-        };
-        stop = simulate(el, { vx: Math.max(0, Math.min(700, v.x)), vy: Math.max(0, Math.min(900, v.y)) }, [], () => {
-          // once it has settled on the floor, it rolls the rest of the way home: just enough push to stop there
-          const gap = restOf(el).x - positionOf(el).x;
-          if (Math.abs(gap) < 8) return docked();
-          stop = simulate(el, { vx: Math.sign(gap) * Math.sqrt(2 * 420 * Math.abs(gap)), vy: 0 }, [], docked);
-        });
+        stop = simulate(el, { vx: Math.max(0, Math.min(700, v.x)), vy: Math.max(0, Math.min(900, v.y)) }, [], () => go("resting", "about")); // it stays where it lands
       };
       let saidAt = 0;
-      // in order, and each one gets a few seconds before the next (a fast scroll does not skip one)
+      // in order, and each one gets a few seconds before the next
       const sayNote = (i: number) => {
         if (said !== i || !notes?.[i] || performance.now() - saidAt < 3500) return;
         said = i + 1;
@@ -255,7 +239,7 @@ export function Poky({
       let rolling = false;
       const rollOff = () => {
         rolling = true;
-        let v = 160;
+        let v = 40;
         let lastT = performance.now();
         const step = (t: number) => {
           raf = 0;
@@ -265,7 +249,7 @@ export function Poky({
           const dt = Math.min(0.032, (t - lastT) / 1000);
           lastT = t;
           const d = dirAt(L);
-          v += (650 + 2400 * Math.max(0, d.y)) * dt; // a push, then gravity along the slope
+          v += (180 + 2400 * Math.max(0, d.y)) * dt; // a nudge, then gravity along the slope
           L += v * dt;
           const at = spotAt(L);
           place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
@@ -283,8 +267,8 @@ export function Poky({
         if (!R) return void (raf = requestAnimationFrame(ride)); // the line is being re-laid (a resize): wait for it
         put(); // stays put on the line (the line itself does not move while the card is pinned)
         const f = (R.drawn() - R.top) / R.down; // how far through the story
-        if (f > 0.4 && notes && notes.length > 1) sayNote(0); // with more than one comment, the first is halfway; the last is the sign-off
-        if (f > 0.9 || R.dy() < -1) rollOff();
+        if (f > 0.4) sayNote(0); // its comment, halfway, while it sits up there
+        if (f > 0.75 || R.dy() < -1) rollOff(); // well before the end, so you see it go
       };
       const wake = () => {
         if (!raf && !free && now.current === "resting" && L > 0) raf = requestAnimationFrame(ride);
