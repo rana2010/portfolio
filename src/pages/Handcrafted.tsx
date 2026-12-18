@@ -44,6 +44,8 @@ function slotOf(index: number, active: number, count: number) {
 
 export function Handcrafted() {
   const [open, setOpen] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState<boolean[]>(() => pieces.map(() => false));
+  const markLoaded = (i: number) => setLoaded((l) => (l[i] ? l : l.map((v, j) => v || j === i)));
   const drag = useRef({ x: 0, swiped: false });
   const count = pieces.length;
   const show = (i: number | null) => setOpen(i);
@@ -82,12 +84,34 @@ export function Handcrafted() {
       <Dots />
       <Nav />
       <main className="craft">
+        <header className="craft__head">
+          <h1 className="craft__title">Before screens, I worked on paper.</h1>
+          <p className="craft__lede">
+            Now that AI can make a screen in seconds, I value the part it can’t do for me: an idea that starts from a concept
+            or from real life. These three pieces are from 2019, made by hand.
+          </p>
+        </header>
         <ul className="gallery">
           {pieces.map((p, i) => (
             <li key={p.title}>
               <button type="button" className="gallery__item" onClick={() => show(i)}>
-                <span className="gallery__frame">
-                  <img src={asset(p.image)} alt={p.alt} loading="lazy" />
+                <span className={loaded[i] ? "gallery__frame is-loaded" : "gallery__frame"}>
+                  {!loaded[i] && (
+                    <span className="stage-loader" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  )}
+                  <img
+                    src={asset(p.image)}
+                    alt={p.alt}
+                    loading="lazy"
+                    ref={(el) => {
+                      if (el?.complete && el.naturalWidth) markLoaded(i); // already cached: no onLoad
+                    }}
+                    onLoad={() => markLoaded(i)}
+                  />
                 </span>
                 <span className="gallery__title">{p.title}</span>
               </button>

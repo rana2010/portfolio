@@ -1868,6 +1868,9 @@ body { font-family: var(--font-sans); }
 .home-edu li { display: flex; flex-direction: column; padding: var(--row-pad) 0; border-top: 1px solid var(--line); }
 /* Handcrafted gallery */
 .craft { width: calc(100% - 2 * var(--page-pad)); max-width: 1360px; }
+.craft__head { max-width: 640px; margin: 0 0 var(--block-gap); }
+.craft__title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h2); line-height: var(--lh-h2); font-weight: 600; letter-spacing: -0.02em; }
+.craft__lede { margin: var(--space-3) 0 0; color: var(--ink-2); font-size: var(--t-lead); line-height: var(--lh-lead); }
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1888,6 +1891,7 @@ body { font-family: var(--font-sans); }
   -webkit-tap-highlight-color: transparent;
 }
 .gallery__frame {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 5;
@@ -1899,8 +1903,10 @@ body { font-family: var(--font-sans); }
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  transition: transform 450ms var(--ease-expo);
+  opacity: 0; /* fades in once loaded; the three dots hold the frame until then */
+  transition: transform 450ms var(--ease-expo), opacity 400ms var(--ease-expo);
 }
+.gallery__frame.is-loaded img { opacity: 1; }
 .gallery__item:active .gallery__frame img { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) {
   .gallery__item:hover .gallery__frame img { transform: scale(1.03); }
@@ -3008,11 +3014,8 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .echo-flow__screen { position: relative; aspect-ratio: 1600 / 1138; }
 .echo-flow__screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms var(--ease-expo); }
 .echo-flow__screen img.is-on { opacity: 1; }
-/* guided like Pulse's prototype: a soft pulsing outline (dark, as these screens are light) and the site's tooltip,
-   above the button and aligned to its right edge so it stays on the screen */
+/* guided like Pulse's prototype: a soft pulsing outline, dark as these screens are light. No tooltip: it covered the form */
 .echo-flow__spot .pv-pulse { inset: -3px; border-radius: 7px; box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.7); }
-.echo-flow__spot .pv-tip { right: 0; bottom: calc(100% + 10px); }
-.echo-flow__spot .pv-tip::after { content: ""; position: absolute; right: 14px; top: calc(100% - 1px); width: 11px; height: 6px; background: var(--tip-fill); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 
 /* ---------- Poky: Rana's AI chat, as a ball (components/poky) ---------- */

@@ -3,8 +3,7 @@ import { asset } from "../asset";
 import { Laptop } from "./Laptop";
 
 /* Click-through prototype of the final Create Ticket flow, built from Rana's own screens. Guided the same way as
-   Pulse's dashboard prototype: a soft pulsing outline on the one thing to press, and a small tooltip saying what
-   happens. Hotspots are fitted to the real buttons (in % of the screen, measured from the images). */
+   Pulse's dashboard prototype: a soft pulsing outline on the one thing to press. No tooltip: it covered the form. Hotspots are fitted to the real buttons (in % of the screen, measured from the images). */
 const STEPS = [
   { src: "/images/echo/echo-final-step1.webp", alt: "Step 1: department and layout", hint: "Pick a department and layout, then Next", spot: { left: 93.85, top: 88.7, w: 4.65, h: 4.25 } },
   { src: "/images/echo/echo-final-step2.webp", alt: "Step 2: only this ticket's fields", hint: "Only this ticket’s fields appear. Submit", spot: { left: 92.65, top: 92.75, w: 5.85, h: 4.3 } },
@@ -29,9 +28,6 @@ export function EchoFlow() {
             onClick={() => setStep((step + 1) % STEPS.length)}
           >
             <span className="pv-pulse" aria-hidden="true" />
-            <span className="pv-tip" aria-hidden="true">
-              {s.hint}
-            </span>
           </button>
           <p className="sr-only" aria-live="polite">
             {s.alt}

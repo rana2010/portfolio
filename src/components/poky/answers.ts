@@ -218,7 +218,7 @@ export const TOPICS: Topic[] = [
     words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/, /\bfind(ings?)?\b/, /\bfound\b/, /\bhow did (she|rana) research\b/],
     answer:
       
-      "Pulse research ran in rounds with agents and team leads: interviews, 2 focus groups in Arabic and English and a team-lead workflow session, synthesised in Dovetail. In one round of 6 agent interviews, 4 had no order or complaint history in the chat, and all 6 kept canned replies in their own notebooks. Agents also opened other tools for details that were already on the screen.",
+      "Pulse research ran in rounds with agents and team leads: interviews, 2 focus groups in Arabic and English and a team-lead workflow session, synthesized in Dovetail. In one round of 6 agent interviews, 4 had no order or complaint history in the chat, and all 6 kept canned replies in their own notebooks. Agents also opened other tools for details that were already on the screen.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "What tools does she use?"],
   },
@@ -235,7 +235,7 @@ export const TOPICS: Topic[] = [
     id: "handcrafted",
     words: [/\bhandcraft/, /\bart\b/, /\bdraw/, /\billustrat/, /\bpaint/, /\bkemet\b/, /\bcolor wheel\b/, /\bqueen\b/, /\bhobby|hobbies\b/],
     answer:
-      "Before screens, she worked on paper — an ink collage, a hand-cut colour wheel, and Kemet, a map of Egypt you decode with a film sheet. They're on Handcrafted.",
+      "Before screens, she worked on paper: an ink collage, a hand-cut color wheel, and Kemet, a map of Egypt you decode with a film sheet. Now that AI can make a screen in seconds, she values ideas that start from a concept or from real life.",
     link: { label: "See the pieces", to: "/handcrafted" },
     next: ["What did Rana design at noon?", "Who is Rana?"],
   },
