@@ -30,7 +30,7 @@ export function Home() {
       <Nav />
       <main className="home-ds">
         <section className="home-hero">
-          <p className="home-hero__label">Product designer · Cairo, Egypt</p>
+          <p className="home-hero__label">Product designer in Cairo, Egypt</p>
           <h1 className="home-hero__title">
             I make <em>research-backed</em>
             <br className="home-hero__br" /> design decisions

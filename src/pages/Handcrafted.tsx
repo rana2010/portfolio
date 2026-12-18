@@ -86,10 +86,6 @@ export function Handcrafted() {
       <main className="craft">
         <header className="craft__head">
           <h1 className="craft__title">Before screens, I worked on paper.</h1>
-          <p className="craft__lede">
-            Now that AI can make a screen in seconds, I value the part it can’t do for me: an idea that starts from a concept
-            or from real life. These three pieces are from 2019, made by hand.
-          </p>
         </header>
         <ul className="gallery">
           {pieces.map((p, i) => (

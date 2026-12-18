@@ -20,13 +20,21 @@ export const STARTERS = ["Who is Rana?", "How does she work?", "What's her proce
 // Home = who she is, how she works, process, how she thinks. Case studies = that project.
 export const PAGE_STARTERS = {
   home: ["Who is Rana?", "How does she work?", "What's her process?", "How does she think?"],
-  handcrafted: ["What is Handcrafted?", "Who is Poky?", "What's her design process?"],
+  handcrafted: ["Why does she still work by hand?", "What is Handcrafted?", "Who is Poky?"],
   pulse: ["Why did she cut canned replies?", "Why a crown instead of a VIP alert?", "What did research find?", "What changed after launch?"],
   analyst: ["Why Cursor, not Figma?", "When is AI the right tool?", "How does Rana use AI?", "Why does each step wait?"],
   echo: ["What is Echo?", "Why build its own CRM?", "How did she research Echo?", "Why did the ticket form fail twice?"],
 };
 
 export const TOPICS: Topic[] = [
+  {
+    id: "by-hand",
+    words: [/\bby hand\b/, /\bstill\b.*\bhand/, /\bhand ?made\b/, /\bai\b.*\b(creativ|concept|real life)/],
+    answer:
+      "Now that AI can make a screen in seconds, she values the part it can't do for her: an idea that starts from a concept or from real life. Handcrafted is where she keeps a few of those, made on paper.",
+    link: { label: "See the pieces", to: "/handcrafted" },
+    next: ["What is Handcrafted?", "How does Rana use AI?"],
+  },
   {
     id: "zoho",
     words: [/\bwhy\b.*\b(replace|replacing|leave|leaving|drop)\b.*\bzoho\b/, /\bwhy\b.*\bzoho\b/, /\bwhy\b.*\b(build|make)\b.*\b(echo|crm)\b/],
@@ -235,9 +243,9 @@ export const TOPICS: Topic[] = [
     id: "handcrafted",
     words: [/\bhandcraft/, /\bart\b/, /\bdraw/, /\billustrat/, /\bpaint/, /\bkemet\b/, /\bcolor wheel\b/, /\bqueen\b/, /\bhobby|hobbies\b/],
     answer:
-      "Before screens, she worked on paper: an ink collage, a hand-cut color wheel, and Kemet, a map of Egypt you decode with a film sheet. Now that AI can make a screen in seconds, she values ideas that start from a concept or from real life.",
+      "Before screens, she worked on paper: an ink collage, a hand-cut color wheel, and Kemet, a map of Egypt you decode with a film sheet. All three are from 2019.",
     link: { label: "See the pieces", to: "/handcrafted" },
-    next: ["What did Rana design at noon?", "Who is Rana?"],
+    next: ["Why does she still work by hand?", "What did Rana design at noon?"],
   },
   {
     id: "education",
