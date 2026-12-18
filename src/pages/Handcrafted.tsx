@@ -5,7 +5,7 @@ import { CraftThread } from "../components/CraftThread";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
-type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[] };
+type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[]; medium: string }; // medium: the wall label's one line
 
 const pieces: Piece[] = [
   {
@@ -16,6 +16,7 @@ const pieces: Piece[] = [
     verse: "I'd rather watch my kingdom fall, I want it all or not at all",
     idea: "An icon collage inspired by a line from Kingdom Fall by Claire Wyndham.",
     tools: ["Paper", "Ink pen", "Tracing paper"],
+    medium: "Ink pen and tracing paper, 2019",
   },
   {
     title: "3D Color Wheel",
@@ -24,6 +25,7 @@ const pieces: Piece[] = [
     alt: "A hand-cut paper color wheel arranged as a starburst",
     idea: "Hand-painted paper diamonds, cut and layered from dark edges toward a bright center.",
     tools: ["Bristol paper", "Acrylic paint"],
+    medium: "Acrylic on Bristol paper, 2019",
   },
   {
     title: "Kemet",
@@ -32,6 +34,7 @@ const pieces: Piece[] = [
     alt: "A film sheet of a halftone portrait laid over a map",
     idea: "An encrypted map of Egypt, “the Black Land”; a film sheet decodes its Nile.",
     tools: ["Paper", "Ink pen", "Polka-dot film sheet"],
+    medium: "Ink pen and a polka-dot film sheet, 2019",
   },
 ];
 
@@ -120,10 +123,7 @@ export function Handcrafted() {
               </button>
               <div className="craft-row__text">
                 <h2 className="craft-row__title">{p.title}</h2>
-                {p.year ? <p className="craft-row__year">{p.year}</p> : null}
-                {p.verse ? <p className="craft-row__verse">“{p.verse}”</p> : null}
-                <p className="craft-row__idea">{p.idea}</p>
-                <p className="craft-row__tools">{listOf(p.tools)}</p>
+                <p className="craft-row__medium">{p.medium}</p>
               </div>
             </li>
           ))}
