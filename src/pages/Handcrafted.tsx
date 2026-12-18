@@ -24,7 +24,7 @@ const pieces: Piece[] = [
     year: "2019",
     image: "/images/hand/color-wheel.webp",
     alt: "A hand-cut paper color wheel arranged as a starburst",
-    idea: "Hand-painted paper diamonds, cut and layered from dark edges toward a bright center.",
+    idea: "Every shade painted and cut by hand, from dark edges to a bright center.",
     tools: ["Bristol paper", "Acrylic paint"],
     medium: "Acrylic on Bristol paper",
     ratio: 1205 / 1305,

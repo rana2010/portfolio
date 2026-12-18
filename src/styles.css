@@ -1879,8 +1879,8 @@ body { font-family: var(--font-sans); }
 .craft-row:nth-child(1) .craft-row__text { grid-column: 7 / 11; }
 .craft-row:nth-child(2) .craft-row__art { grid-column: 7 / 12; }
 .craft-row:nth-child(2) .craft-row__text { grid-column: 3 / 7; justify-self: end; text-align: right; }
-.craft-row:nth-child(3) .craft-row__art { grid-column: 4 / 11; }
-.craft-row:nth-child(3) .craft-row__text { grid-column: 1 / 4; justify-self: end; text-align: right; }
+.craft-row:nth-child(3) .craft-row__art { grid-column: 3 / 10; }
+.craft-row:nth-child(3) .craft-row__text { grid-column: 10 / 13; }
 .craft-row__frame {
   position: relative;
   display: block;
