@@ -265,7 +265,7 @@ export function Analyst() {
         </div>
       </main>
       <Footer next={{ name: "Ticket Creation", to: "/work/echo" }} />
-      <Poky entrance="thread" starters={PAGE_STARTERS.analyst} notes={["I’ll ride the line while you read", "built in code with Cursor, in a week", "psst, you can try the demo on this page"]} />
+      <Poky entrance="thread" starters={PAGE_STARTERS.analyst} />
     </div>
   );
 }

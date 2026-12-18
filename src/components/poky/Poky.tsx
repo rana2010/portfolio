@@ -56,7 +56,7 @@ export function Poky({
   delay?: number;
   entrance?: Entrance;
   starters?: string[];
-  notes?: string[]; // case studies: what Poky says as it rides the line (start, about a third, near the end)
+  notes?: string[]; // case studies: Poky's comments as it rides the line (early on, halfway, near the end)
 }) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
@@ -66,6 +66,7 @@ export function Poky({
   const now = useRef<State>("waiting");
   now.current = state;
   const mustLeave = useRef(false); // after a move, the mouse has to leave Poky once before hover counts
+  const riding = useRef(false); // case studies: on the thread, moved by the ride, not by the scroll hop or a resize
   const introDone = useRef(entrance === "kick"); // Home / case studies: wait for the about → drag beat
 
   // every move goes through here: motion clears the tip and the hover, rest may bring a tip
@@ -175,7 +176,7 @@ export function Poky({
       // Case studies on desktop: Poky rolls in from the left edge of the screen along the thread's first run (the line
       // above the card) and stops on it. Then it rides the line with the reader: as you scroll it rolls to the corner,
       // round it and down the gap, staying with the line's head (the reading stepper), with a few comments on the way.
-      // When the line reaches the bottom of the card, it falls off the end and hops into its corner.
+      // When the line reaches the bottom of the card, it comes off the end, drops to the floor and rolls into its corner.
       // Scroll back up and it rolls back. Drag it off and it is just Poky.
       // Reduced motion, or a page opened part-way down: it is simply in its corner.
       const el = ball.current;
@@ -184,6 +185,7 @@ export function Poky({
       let raf = 0;
       let L = 0; // where Poky is along the line (path length)
       let said = 0; // comments made so far
+      let free = false; // off the line for good: fallen off the end, picked up or opened
       const home = () => {
         el.classList.add("is-in");
         settle(el);
@@ -208,43 +210,77 @@ export function Poky({
         const at = spotAt(L);
         place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
       };
-      const fallOff = () => {
+      // the end of the stepper: it comes off the line with the speed it had, drops onto the floor, bounces a little
+      // and rolls on into its corner, as a real ball would
+      const fallOff = (v: { x: number; y: number }) => {
+        free = true;
+        riding.current = false;
+        const rest = restOf(el);
+        const at = positionOf(el);
+        const toHome = Math.max(0, rest.x - at.x);
+        const roll = Math.sqrt(2 * 420 * toHome); // just enough to roll home against the floor's drag (physics.ts)
         go("moving");
-        stop = simulate(el, { vx: 90, vy: 0 }, [], () => {
-          // then a small hop into its corner, so it does not sit on the text
-          const rest = restOf(el);
-          const hop = arcTo(el, rest.x, rest.y, 40);
-          stop = simulate(el, { vx: hop.vx, vy: hop.vy }, [], () => (settle(el), go("resting", "about")));
+        // home: the last comment if it has not had its turn yet (it is the sign-off), else "Ask me about Rana"
+        const docked = () => {
+          settle(el);
+          if (notes && said < notes.length) {
+            said = notes.length;
+            setNote(notes[notes.length - 1]);
+            return go("resting", "note");
+          }
+          go("resting", "about");
+        };
+        stop = simulate(el, { vx: Math.max(roll, v.x), vy: Math.max(0, Math.min(900, v.y)) }, [], () => {
+          if (Math.abs(positionOf(el).x - restOf(el).x) < 8) return docked();
+          const hop = arcTo(el, restOf(el).x, restOf(el).y, 14); // a little short or long: one small hop to finish
+          stop = simulate(el, { vx: hop.vx, vy: hop.vy }, [], docked);
         });
       };
+      let saidAt = 0;
+      // in order, and each one gets a few seconds before the next (a fast scroll does not skip one)
       const sayNote = (i: number) => {
-        if (said > i || !notes?.[i]) return;
+        if (said !== i || !notes?.[i] || performance.now() - saidAt < 3500) return;
         said = i + 1;
+        saidAt = performance.now();
         setNote(notes[i]);
         go("resting", "note");
       };
+      let last = { x: 0, y: 0, t: 0 };
+      let v = { x: 0, y: 0 };
       const ride = () => {
         raf = 0;
+        if (free) return;
+        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void (free = true, (riding.current = false)); // picked up or chatting: it is just Poky now
         const R = threadRide.current;
-        if (!R || now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return; // picked up or chatting: free
+        if (!R) return void (raf = requestAnimationFrame(ride)); // the line is being re-laid (a resize): wait for it
         const restL = R.top * 0.3;
-        const p = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.45)));
-        const target = p < 1 ? restL + (R.top - restL) * p : Math.max(R.top, R.drawn());
-        L += (target - L) * 0.22;
         const end = R.top + R.down;
-        if (L >= end - 2 && R.drawn() >= end - 1) {
-          L = end;
-          put();
-          return fallOff(); // the end of the stepper: it falls off the line
+        const p = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.45)));
+        const target = p < 1 ? restL + (R.top - restL) * p : Math.min(end, Math.max(R.top, R.drawn()));
+        L += (target - L) * 0.22;
+        const at = spotAt(L);
+        const floor = restOf(el).y;
+        // its speed along the line, so it leaves the line moving the way it was
+        const t = performance.now();
+        if (last.t && t > last.t) {
+          const dt = (t - last.t) / 1000;
+          v = { x: v.x * 0.6 + ((at.x - last.x) / dt) * 0.4, y: v.y * 0.6 + ((at.y - last.y) / dt) * 0.4 };
         }
-        put();
+        last = { x: at.x, y: at.y, t };
+        // off the end of the line (or down at the floor already, where the line turns under the card)
+        if (at.y >= floor || L >= end - 2 || R.dy() < -1) {
+          place(el, at.x, Math.min(at.y, floor), (L / restOf(el).r) * 57.3);
+          return fallOff(v);
+        }
+        place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
         const f = (L - R.top) / R.down;
-        if (f > 0.35) sayNote(1);
-        if (f > 0.75) sayNote(2);
+        if (f > 0.12) sayNote(0);
+        if (f > 0.5) sayNote(1);
+        if (f > 0.86) sayNote(2);
         raf = requestAnimationFrame(ride);
       };
       const wake = () => {
-        if (!raf && now.current === "resting" && L > 0) raf = requestAnimationFrame(ride);
+        if (!raf && !free && now.current === "resting" && L > 0) raf = requestAnimationFrame(ride);
       };
       const rollIn = () => {
         const R = threadRide.current;
@@ -252,6 +288,7 @@ export function Poky({
         if (reducedMotion() || window.scrollY > 40) return home();
         const restL = R.top * 0.3, from = -3 * restOf(el).size, t0 = performance.now(), T = 1300;
         el.classList.add("is-in");
+        riding.current = true;
         go("moving");
         const roll = (t: number) => {
           const k = Math.min(1, (t - t0) / T);
@@ -260,7 +297,6 @@ export function Poky({
           if (k < 1) return (raf = requestAnimationFrame(roll));
           raf = 0;
           go("resting");
-          sayNote(0);
           wake();
         };
         raf = requestAnimationFrame(roll);
@@ -270,6 +306,7 @@ export function Poky({
       return () => {
         stop();
         cancelAnimationFrame(raf);
+        riding.current = false;
         timers.forEach(window.clearTimeout);
         window.removeEventListener("scroll", wake);
       };
@@ -347,7 +384,7 @@ export function Poky({
     let stop = () => {};
     const refit = () => {
       const el = ball.current;
-      if (!el || now.current !== "resting" || !isAway(el)) return; // at home the CSS corner already follows
+      if (!el || riding.current || now.current !== "resting" || !isAway(el)) return; // at home the CSS corner already follows
       const at = positionOf(el);
       const { size, y: floor } = restOf(el);
       const x = Math.max(0, Math.min(window.innerWidth - size, at.x));
@@ -386,7 +423,7 @@ export function Poky({
       lastY = window.scrollY;
       lastT = t;
       const el = ball.current;
-      if (!el || now.current !== "resting" || Math.abs(speed) < 150) return; // a real scroll, not drift
+      if (!el || riding.current || now.current !== "resting" || Math.abs(speed) < 150) return; // a real scroll, not drift
       const onPiece = positionOf(el).y < restOf(el).y - 1;
       const push = Math.min(1, (Math.abs(speed) - 150) / 3000); // 0 (gentle) → 1 (flick)
       go("moving");
