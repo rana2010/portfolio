@@ -174,7 +174,7 @@ ol {
   }
 }
 /* screen-reader-only text: keeps headings for assistive tech without showing them */
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sr-only, .detour__tag { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
@@ -2749,7 +2749,7 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
 @media (prefers-reduced-motion: reduce) {
   .reading-path__station.is-on, .reading-path__ring.is-on { animation: none; }
 }
-@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   .work-list li,
   .home-about__big,
   .home-about__body > p:not(.home-about__big),
@@ -2914,7 +2914,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 /* ---------- Laptop demos (Laptop.tsx) and the Echo / CS Analytics Bot layouts ---------- */
 .laptop { margin-top: var(--space-3); padding-inline: 6%; } /* room for the base, which is wider than the lid */
 /* the hero demo: the screen's edges line up with the tabs and the note (the lid's 2.1% bezel sits outside the column) */
-@media (min-width: 641px) {
+@media (min-width: 768px) {
   .ds-hero-compare .laptop { width: calc(100% / 0.958); max-width: none; margin-left: calc(-100% * 0.021 / 0.958); padding-inline: 0; }
   .ds-hero-compare .pv-compare:has(.laptop) + .ds-note { width: auto; margin-inline: calc(-100% * 0.021 / 0.958); } /* the note spans the laptop's frame */
 }
@@ -3008,6 +3008,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 }
 /* Echo click-through prototype (EchoFlow.tsx) */
 .echo-flow { margin-top: var(--space-3); }
+.echo-flow__tabs { display: none; } /* phones only: the steps as tabs */
 .echo-flow__screen { position: relative; aspect-ratio: 1600 / 1138; }
 .echo-flow__screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms var(--ease-expo); }
 .echo-flow__screen img.is-on { opacity: 1; }
@@ -3249,8 +3250,8 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .home-hero__title { animation-delay: 50ms; }
   .home-hero__sub { animation-delay: 110ms; }
   @keyframes home-in {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
+    from { transform: translateY(10px); } /* movement only: the text is visible even if the animation is paused */
+    to { transform: none; }
   }
   .work-list a { transition: transform 180ms var(--ease-expo), background 180ms var(--ease-expo); }
   .work-list a:active { transform: scale(0.985); }
@@ -3326,10 +3327,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .detour li { padding: var(--space-2) 0; border-top: 1px solid var(--line); color: var(--ink); font-size: var(--t-body); line-height: var(--lh-body); }
 .detour li > span:nth-of-type(1) { color: var(--muted); }
 .detour b { color: var(--ink); font-family: var(--font-display); font-size: var(--t-lead); line-height: var(--lh-lead); font-weight: 600; }
-@media (max-width: 640px) {
-  .detour__head { display: none; }
-  .detour li { grid-template-columns: 1fr; gap: 2px; }
-}
 
 
 /* ---------- Case study components ---------- */
@@ -3535,3 +3532,106 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   main.craft, .craft-rows, .craft-row { pointer-events: none; } /* Handcrafted: the same, for the rings on its line */
   .craft__head, .craft-row > * { pointer-events: auto; }
 }
+
+/* ==========================================================================
+   Phones (under 768px). Designed for the phone, not a shrunk desktop: decorations go, screenshots become readable
+   crops you can tap open, tap targets are 44px. Nothing here applies at 768px and up.
+   ========================================================================== */
+@keyframes rise-move { from { transform: translateY(14px); } } /* the page rise, movement only */
+@media (max-width: 767px) {
+  :root { --section-pad: 40px; --block-gap: 40px; }
+  .page main { animation-name: rise-move; } /* never starts invisible */
+
+  /* nav: one row down to 320px, sentence case, 44px targets */
+  .site-nav { gap: 8px; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .site-nav__links { gap: 4px; }
+  .site-nav__links a, .site-nav__links .copy-email { min-height: 44px; padding: 0 6px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+  .site-nav__links a.site-nav__icon, .site-nav__theme { justify-content: center; width: 44px; min-height: 44px; height: 44px; padding: 0; margin: 0; }
+  .site-nav__links a.site-nav__icon { margin-right: -8px; } /* the two icons read as a pair; their 44px targets just touch */
+}
+@media (max-width: 359px) {
+  /* the smallest phones (320): a little less air so the nav still fits on one row */
+  .site-nav { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .site-nav__links { gap: 0; }
+  .site-nav__links a, .site-nav__links .copy-email { padding: 0 5px; }
+  .site-nav__sig { width: 61px; height: 26px; }
+}
+@media (max-width: 767px) {
+
+  /* Home: the dotted line and its circles are for big screens */
+  .reading-path { display: none; }
+
+  /* Poky sits bottom-right, clear of the notch; the footer leaves room under it so it never covers a link */
+  .poky { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+  .site-footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .site-footer__contact a, .site-footer__base a, .site-footer__links a { display: inline-flex; align-items: center; justify-content: flex-start; min-width: 44px; min-height: 44px; } /* the target grows to the right, the text stays on the gutter */
+  .site-nav__name { min-height: 44px; }
+
+  /* case studies: one 20px gutter for the header and the story */
+  .ds-intro { padding-inline: 0; margin-bottom: var(--space-4); }
+  .ds-intro__meta { grid-template-columns: 1fr; gap: 0; }
+  .ds-intro__meta div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .ds-intro__meta dd { margin-top: 0; }
+  .ds-intro__meta .ds-intro__result { display: block; padding: 0 0 var(--space-2); border-top: 0; }
+  .ds-intro__meta .ds-intro__result dd { margin-top: 4px; font-size: var(--t-lead); line-height: var(--lh-lead); }
+  .ds-story .ds-section { padding: 40px 0; scroll-margin-top: 64px; }
+  .ds-story .ds-section:last-child { padding-bottom: 0; }
+  .ds-section__label { margin-bottom: 12px; }
+
+  /* Pulse context: each step a small card, with its Before and Now spelled out */
+  .detour__head { display: none; }
+  .detour li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; margin-bottom: 8px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--surface); }
+  .detour li > b { grid-column: 1 / -1; } /* the step on top, Before and Now side by side under it */
+  .detour li > span { display: block; color: var(--body); }
+  .detour li > span:nth-of-type(1) { color: var(--muted); }
+  .detour .detour__tag { position: static; display: block; width: auto; height: auto; margin: 0 0 2px; overflow: visible; clip: auto; white-space: normal; color: var(--muted); font-size: var(--t-label); line-height: var(--lh-label); font-weight: 500; }
+  .detour li > span:nth-of-type(2) .detour__tag { color: var(--signal-big); }
+
+  /* tabs: 44px to tap */
+  .pv-tabs button, .ds-case .pv-compare .pv-tabs button, .ds-hero-compare .pv-compare .pv-tabs button { min-width: 44px; min-height: 44px; line-height: 44px; padding-top: 0; padding-bottom: 0; }
+  .pv-proto .pv-tabs, .ds-hero-compare .pv-compare .pv-tabs, .echo-flow__tabs { display: flex; width: 100%; }
+  .pv-proto .pv-tabs button, .echo-flow__tabs button { flex: 1; padding: 0 8px; }
+  .echo-flow__tabs { margin-bottom: var(--space-2); }
+
+  /* no device frames: the bezel only costs width */
+  .pv-device, .laptop { width: 100%; margin: 0; padding: 0; }
+  .pv-device__lid { padding: 0; border-radius: 10px; background: none; box-shadow: none; }
+  .pv-device__cam, .pv-device__base { display: none; }
+  .laptop__screen, .pv-proto__screen { border-radius: 10px; }
+  .ds-hero-compare .pv-compare__stage { padding: 0; background: none; box-shadow: none; }
+
+  /* desktop screenshots: a readable crop around the part the caption is about; tap for the whole image */
+  .m-zoom { position: relative; overflow: hidden; aspect-ratio: 4 / 3; height: auto; cursor: zoom-in; border-radius: 10px; background: var(--surface); }
+  .m-zoom img[data-zoom] { position: absolute; inset: auto; width: 900px; max-width: none; height: auto; max-height: none; margin: 0; left: calc((100% - 900px) * var(--fx)); top: calc((100% - 900px * var(--r)) * var(--fy)); transform: none; object-fit: fill; border-radius: 0; box-shadow: none; }
+  .m-zoom::after { content: "Tap to expand"; position: absolute; right: 8px; bottom: 8px; z-index: 3; padding: 4px 10px; border-radius: 999px; background: rgba(10, 10, 10, 0.78); color: #f4f4f2; font: 500 12px/16px var(--font-sans); pointer-events: none; }
+  .echo-flow .pv-hot, .echo-flow__spot { display: none; }
+  .echo-tries { gap: var(--space-6); }
+
+  /* Pulse demos: AI summary and Messages run the full width of the screen, so they read at almost their real size */
+  .pv-stage--col { margin-inline: -20px; }
+  .pv-stage--col .pv-stage__inner { padding: 12px 8px; border-radius: 0; box-shadow: none; }
+  .pv-stage--col .pv-piece { width: 100% !important; }
+  .pv-stage--col figcaption { padding-inline: 20px; }
+
+  /* VIP signal steps: one row that scrolls, never wraps */
+  .pv-queue__steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .pv-queue__steps::-webkit-scrollbar { display: none; }
+  .pv-queue__steps li { flex: none; white-space: nowrap; }
+  /* shorter where a tall screenshot adds scroll but no meaning */
+  .pv-stage--vip .pv-stage__inner > .pv-piece { max-height: 220px; object-fit: cover; object-position: top; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); } /* the VIP panel: its top, with the crown */
+  .pv-compare--tall .pv-compare__stage img { max-height: 380px; }
+  /* tighter rhythm inside sections, scaled to the 40px between them */
+  .ds-branch { gap: 40px; }
+  .ds-story .ds-branch + .ds-branch { margin-top: 48px; }
+  .ds-finds { gap: 24px; margin-top: 24px; }
+  .ds-story .ds-dgrid article { padding: 24px 0; }
+  .ds-intro__meta .ds-intro__result { border-bottom: 0; }
+}
+
+/* the zoom view (ZoomView.tsx): phones only, full screen */
+.zoom-view { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); animation: rk-fade 200ms var(--ease-expo); }
+.zoom-view__scroll { display: flex; flex: 1; overflow: auto; touch-action: pan-x pan-y pinch-zoom; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.zoom-view__scroll img { display: block; flex: none; width: 900px; max-width: none; height: auto; margin: auto; } /* centred while it fits, scrolls where it does not */
+.zoom-view__close { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(10, 10, 10, 0.78); color: #f4f4f2; cursor: pointer; }
+.zoom-view__close svg { width: 16px; height: 16px; }
+.zoom-view__hint { margin: 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); color: var(--muted); font-size: var(--t-small); text-align: center; }

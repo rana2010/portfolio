@@ -21,6 +21,7 @@ export function linePlatforms(): Platform[] {
   const svg = document.querySelector<SVGSVGElement>(".reading-path, .case-thread");
   if (!svg) return [];
   const box = svg.getBoundingClientRect();
+  if (!box.width && !box.height) return []; // hidden (Home's line is off on phones): nothing to stand on
   const sel = ".reading-path__dot.is-on, .reading-path__station.is-on, .case-thread__dot.is-on";
   const dots = [...svg.querySelectorAll<SVGCircleElement>(sel)].map((el) => {
     const m = el.getCTM();

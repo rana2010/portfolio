@@ -4,6 +4,7 @@ import { Dots, Footer, Nav } from "../components/Chrome";
 import { CaseThread } from "../components/CaseThread";
 import { CaseSection as Section } from "../components/CaseSection";
 import { EchoFlow } from "../components/EchoFlow";
+import { zoomProps, type Zoom } from "../components/zoom";
 import { LAWS, UxLaw } from "../components/UxLaw";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
@@ -18,6 +19,7 @@ const tries = [
     law: LAWS.jakob,
     src: "/images/echo/echo-v1-rail.webp",
     alt: "Version 1: one long form with required-field chips and a scroll rail on the right.",
+    zoom: { fx: 0.95, fy: 0.15, r: 1357 / 1600 },
   },
   {
     id: "v2",
@@ -26,13 +28,14 @@ const tries = [
     why: "Fields change with the department, so the steps moved while agents were filling the form.",
     src: "/images/echo/echo-v2-stepper.webp",
     alt: "Version 2: a numbered stepper on the left of the ticket form.",
+    zoom: { fx: 0.13, fy: 0.44, r: 1024 / 1440 },
   },
 ];
 
-function Shot({ src, alt }: { src: string; alt: string }) {
+function Shot({ src, alt, zoom }: { src: string; alt: string; zoom?: Zoom }) {
   const [missing, setMissing] = useState(false);
   if (missing) return <div className="shot-pending">{src.split("/").pop()}</div>;
-  return <img src={asset(src)} alt={alt} loading="lazy" onError={() => setMissing(true)} />;
+  return <img src={asset(src)} alt={alt} loading="lazy" onError={() => setMissing(true)} {...zoomProps(zoom)} />;
 }
 
 export function Echo() {
@@ -103,8 +106,8 @@ export function Echo() {
               <div className="echo-tries">
                 {tries.map((t) => (
                   <article key={t.id} className="echo-try">
-                    <div className="frame">
-                      <Shot src={t.src} alt={t.alt} />
+                    <div className="frame m-zoom">
+                      <Shot src={t.src} alt={t.alt} zoom={t.zoom} />
                     </div>
                     <h3>{t.name}</h3>
                     <p>{t.what}</p>

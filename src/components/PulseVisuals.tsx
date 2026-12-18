@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { asset } from "../asset";
+import { usePhone } from "./usePhone";
+import { zoomProps, type Zoom } from "./zoom";
 
 const reduce = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Before / after (or v1 / v2) toggle ---------- */
-type CompareItem = { label: string; src: string; alt: string };
+type CompareItem = { label: string; src: string; alt: string; zoom?: Zoom };
 
 export function Compare({
   items,
@@ -33,7 +35,7 @@ export function Compare({
           </button>
         ))}
       </div>
-      <div className="pv-compare__stage">
+      <div className={items.some((i) => i.zoom) ? "pv-compare__stage m-zoom" : "pv-compare__stage"}>
         {items.map((item, i) => (
           <img
             key={item.src}
@@ -42,6 +44,7 @@ export function Compare({
             loading="lazy"
             className={active === i ? "is-on" : undefined}
             aria-hidden={active !== i}
+            {...zoomProps(item.zoom)}
           />
         ))}
       </div>
@@ -204,6 +207,9 @@ export function PulsePrototype() {
     }
   }
 
+  // phones: no hover hints or tiny hotspots; the tabs switch versions and v2 shows its dashboard
+  const phone = usePhone();
+  const shown: View = phone && live ? "tl" : view;
   const onDash = view !== "agent";
 
   return (
@@ -225,20 +231,21 @@ export function PulsePrototype() {
       <div className="pv-device">
         <div className="pv-device__lid">
           <span className="pv-device__cam" aria-hidden="true" />
-          <div className="pv-proto__screen">
+          <div className="pv-proto__screen m-zoom">
             <img
               className={ver === "before" ? "is-on pv-proto__still" : "pv-proto__still"}
               src={asset("/pulse/c/dash-before.webp")}
               alt="The MVP dashboard, refreshed by hand"
+              {...zoomProps({ fx: 0.87, fy: 0, r: 1645 / 2880 })}
             />
-            <img className={ver === "v1" ? "is-on" : undefined} src={asset("/pulse/c/dash-v1.webp")} alt="Dashboard v1: breach banner, live counts, chats and agents" />
-            <img className={live && view === "agent" ? "is-on" : undefined} src={asset("/pulse/c/home.webp")} alt="Agent inbox" />
-            <img className={live && view === "tl" ? "is-on" : undefined} src={asset("/pulse/c/dash-v2.webp")} alt="Team lead realtime dashboard, proposed v2" />
-            <div className={live && view === "loading" ? "pv-proto__loading is-on" : "pv-proto__loading"} aria-hidden={!live || view !== "loading"}>
+            <img className={ver === "v1" ? "is-on" : undefined} src={asset("/pulse/c/dash-v1.webp")} alt="Dashboard v1: breach banner, live counts, chats and agents" {...zoomProps({ fx: 0.07, fy: 0.11, r: 2048 / 2880 })} />
+            <img className={live && shown === "agent" ? "is-on" : undefined} src={asset("/pulse/c/home.webp")} alt="Agent inbox" />
+            <img className={live && shown === "tl" ? "is-on" : undefined} src={asset("/pulse/c/dash-v2.webp")} alt="Team lead realtime dashboard, proposed v2" {...zoomProps({ fx: 0.86, fy: 0.17, r: 2048 / 2880 })} />
+            <div className={live && shown === "loading" ? "pv-proto__loading is-on" : "pv-proto__loading"} aria-hidden={!live || shown !== "loading"}>
               <DashboardSkeleton />
             </div>
 
-            {live ? (
+            {live && !phone ? (
               <nav className="pv-rail" aria-label="Pulse navigation">
                 <img className="pv-rail__logo" src={asset("/pulse/c/rail-logo.webp")} alt="" />
                 <button type="button" className={!onDash ? "pv-rail__btn is-on" : "pv-rail__btn"} onClick={() => go("agent")} aria-label="Inbox" aria-current={!onDash}>
@@ -266,14 +273,14 @@ export function PulsePrototype() {
               </nav>
             ) : null}
 
-            {live && view === "tl" ? (
+            {live && !phone && view === "tl" ? (
               <button type="button" className="pv-hot pv-hot--agents" onClick={() => setDrawer(true)} aria-label="Click an agent in the Agents table">
                 {!drawer ? <span className="pv-pulse pv-pulse--box" aria-hidden="true" /> : null}
                 {!drawer ? <span className="pv-tip">Click an agent</span> : null}
               </button>
             ) : null}
 
-            {live ? (
+            {live && !phone ? (
               <div className={drawer ? "pv-proto__drawer is-on" : "pv-proto__drawer"} aria-hidden={!drawer}>
                 <img src={asset("/pulse/c/slider.webp")} alt="Agent actions: capacity, active chats, alerts and Message Agent" />
                 <button type="button" className="pv-hot pv-hot--close" onClick={() => setDrawer(false)} aria-label="Close" tabIndex={drawer ? 0 : -1} />
@@ -418,11 +425,11 @@ export function DetourMap() {
           <li key={s.stage}>
             <b>{s.stage}</b>
             <span>
-              <span className="sr-only">Before: </span>
+              <span className="detour__tag">Before</span>
               {s.before}
             </span>
             <span>
-              <span className="sr-only">Now: </span>
+              <span className="detour__tag">Now</span>
               {s.after}
             </span>
           </li>

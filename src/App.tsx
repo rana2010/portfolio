@@ -5,6 +5,7 @@ import { CaseStudy } from "./pages/CaseStudy";
 import { Echo } from "./pages/Echo";
 import { Analyst } from "./pages/Analyst";
 import { Handcrafted } from "./pages/Handcrafted";
+import { ZoomView } from "./components/ZoomView";
 import { ThemeProvider, useTapRing } from "./components/Chrome";
 
 type GoatCounter = { count: (vars?: { path?: string }) => void };
@@ -43,6 +44,7 @@ export function App() {
 
   return (
     <ThemeProvider>
+      <ZoomView />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />

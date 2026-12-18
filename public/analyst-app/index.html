@@ -13,6 +13,11 @@
     />
     <script type="module" crossorigin src="./assets/index-BHpMvBxj.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-Cy47hEhd.css">
+      <style id="narrow-fix">
+      /* phones (the demo is ~335px wide there): the welcome screen starts below the floating header, so the logo
+         never sits on "AI Analyst / Support analytics" */
+      @media (max-width: 480px) { .h-full.overflow-y-auto.pt-10 { padding-top: 64px; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>

@@ -92,8 +92,8 @@ export function CaseStudy() {
         <div className="ds-hero-compare">
           <Compare
             items={[
-              { label: "Before", src: "/pulse/c/home-before.webp", alt: "The MVP agent inbox, light and flat. Personal data hidden." },
-              { label: "After", src: "/pulse/workspace.webp", alt: "Pulse workspace with an AI summary, the chat, and conversation details" },
+              { label: "Before", src: "/pulse/c/home-before.webp", alt: "The MVP agent inbox, light and flat. Personal data hidden.", zoom: { fx: 0.62, fy: 0.05, r: 1718 / 3010 } },
+              { label: "After", src: "/pulse/workspace.webp", alt: "Pulse workspace with an AI summary, the chat, and conversation details", zoom: { fx: 0.42, fy: 0.07, r: 2048 / 2880 } },
             ]}
           />
           <p className="ds-note">
