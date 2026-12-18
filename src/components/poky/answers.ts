@@ -17,10 +17,11 @@ const MAIL: PokyLink = { label: `Email Rana`, to: `mailto:${EMAIL}`, external: t
 export const STARTERS = ["Who is Rana?", "How does she work?", "What's her process?"];
 
 // Poky's opening questions follow the page you're on (each routes to a topic below; tested):
-// Home = who she is, how she works, process, how she thinks. Case studies = that project.
+// Home = who she is, how she works, process, how she thinks. Handcrafted = why the page exists and how each piece
+// was made. Case studies = that project.
 export const PAGE_STARTERS = {
   home: ["Who is Rana?", "How does she work?", "What's her process?", "How does she think?"],
-  handcrafted: ["Why does she still work by hand?", "What is Handcrafted?", "Who is Poky?"],
+  handcrafted: ["Why is Handcrafted here?", "How did she make Queen Falling?", "How did she make the color wheel?", "How does Kemet work?"],
   pulse: ["Why did she cut canned replies?", "Why a crown instead of a VIP alert?", "What did research find?", "What changed after launch?"],
   analyst: ["Why Cursor, not Figma?", "When is AI the right tool?", "How does Rana use AI?", "Why does each step wait?"],
   echo: ["What is Echo?", "Why build its own CRM?", "How did she research Echo?", "Why did the ticket form fail twice?"],
@@ -29,11 +30,37 @@ export const PAGE_STARTERS = {
 export const TOPICS: Topic[] = [
   {
     id: "by-hand",
-    words: [/\bby hand\b/, /\bstill\b.*\bhand/, /\bhand ?made\b/, /\bai\b.*\b(creativ|concept|real life)/],
+    words: [/\bby hand\b/, /\bstill\b.*\bhand/, /\bhand ?made\b/, /\bai\b.*\b(creativ|concept|real life)/, /\bwhy\b.*\bhandcraft/],
     answer:
       "Now that AI can make a screen in seconds, she values the part it can't do for her: an idea that starts from a concept or from real life. Handcrafted is where she keeps a few of those, made on paper.",
     link: { label: "See the pieces", to: "/handcrafted" },
-    next: ["What is Handcrafted?", "How does Rana use AI?"],
+    next: ["How did she make Queen Falling?", "How does Kemet work?"],
+  },
+  // the pieces: only what the Handcrafted page says about each (idea, tools, year). Listed before "handcrafted"
+  // so a question naming a piece lands here
+  {
+    id: "piece-queen",
+    words: [/\bqueen\b/, /\bkingdom\b/, /\bcollage\b/],
+    answer:
+      "Queen Falling is an icon collage from 2019, inspired by a line from Kingdom Fall by Claire Wyndham: a queen in profile, filled with small drawn icons. Made with ink pen, paper and tracing paper.",
+    link: { label: "See the pieces", to: "/handcrafted" },
+    next: ["How did she make the color wheel?", "How does Kemet work?"],
+  },
+  {
+    id: "piece-wheel",
+    words: [/\bcolou?r wheel\b/, /\bwheel\b/, /\bdiamonds?\b/],
+    answer:
+      "The 3D Color Wheel is hand-painted paper diamonds, cut and layered from dark edges toward a bright center, so it reads as a starburst. Acrylic paint on Bristol paper, 2019.",
+    link: { label: "See the pieces", to: "/handcrafted" },
+    next: ["How does Kemet work?", "Why is Handcrafted here?"],
+  },
+  {
+    id: "piece-kemet",
+    words: [/\bkemet\b/, /\bfilm\b/, /\bmap of egypt\b/, /\bdecod/, /\bblack land\b/],
+    answer:
+      "Kemet, “the Black Land”, is an old name for Egypt. The piece is an encrypted map of Egypt: lay the polka-dot film sheet over it and the Nile appears. Ink pen on paper, 2019.",
+    link: { label: "See the pieces", to: "/handcrafted" },
+    next: ["How did she make Queen Falling?", "Why is Handcrafted here?"],
   },
   {
     id: "zoho",
@@ -245,7 +272,7 @@ export const TOPICS: Topic[] = [
     answer:
       "Before screens, she worked on paper: an ink collage, a hand-cut color wheel, and Kemet, a map of Egypt you decode with a film sheet. All three are from 2019.",
     link: { label: "See the pieces", to: "/handcrafted" },
-    next: ["Why does she still work by hand?", "What did Rana design at noon?"],
+    next: ["Why is Handcrafted here?", "How did she make Queen Falling?"],
   },
   {
     id: "education",

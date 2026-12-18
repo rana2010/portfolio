@@ -1236,7 +1236,7 @@ body { font-family: var(--font-sans); }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  height: 56px;
+  height: 64px;
   padding: 0 var(--page-pad);
   background: transparent; /* field and reading line show through at the top */
   transition: background 240ms var(--ease), backdrop-filter 240ms var(--ease);
@@ -1404,7 +1404,7 @@ body { font-family: var(--font-sans); }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: calc(100svh - 56px); /* a full screen: room above, the headline and the line sit at the bottom */
+  min-height: calc(100svh - 64px); /* a full screen: room above, the headline and the line sit at the bottom */
   padding-bottom: var(--section-pad);
 }
 .home-hero__title {
@@ -1577,7 +1577,7 @@ body { font-family: var(--font-sans); }
 }
 /* v0.3.4: name in Inter like his; case-study footer = Next + base row */
 .site-nav__name { display: inline-flex; align-items: center; }
-.site-nav__sig { display: block; width: 84px; height: 36px; background: currentColor; -webkit-mask: var(--sig) center / contain no-repeat; mask: var(--sig) center / contain no-repeat; }
+.site-nav__sig { display: block; width: 70px; height: 30px; background: currentColor; -webkit-mask: var(--sig) center / contain no-repeat; mask: var(--sig) center / contain no-repeat; }
 .site-footer--case .ds-next { padding: var(--space-3) 0 var(--space-3); border-top: 0; }
 .site-footer--case .ds-next__title {
   margin-top: 0;
@@ -3187,11 +3187,11 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .home-about__big { font-size: 20px; line-height: 1.28; }
   .home-hero__sub { font-size: 17px; }
   .site-nav {
-    height: 48px;
+    height: 56px;
     padding-left: max(var(--page-pad), env(safe-area-inset-left));
     padding-right: max(var(--page-pad), env(safe-area-inset-right));
   }
-  .site-nav__sig { width: 70px; height: 30px; }
+  .site-nav__sig { width: 61px; height: 26px; }
   .site-nav__links { gap: var(--space-2); }
   .home-hero { min-height: calc(100svh - 56px); }
   .home-hero__br { display: none; } /* 32px type already wraps as I make research-backed / design decisions */
