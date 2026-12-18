@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
+import { CraftThread } from "../components/CraftThread";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
@@ -82,6 +83,7 @@ export function Handcrafted() {
   return (
     <div className={open === null ? "page" : "page is-viewing"} id="top">
       <Dots />
+      <CraftThread />
       <Nav />
       <main className="craft">
         <header className="craft__head">
@@ -190,7 +192,7 @@ export function Handcrafted() {
         </div>
       ) : null}
       <Poky starters={PAGE_STARTERS.handcrafted} />
-      <Footer plain />
+      <Footer next={{ name: "See my product work", to: "/#work" }} />
     </div>
   );
 }

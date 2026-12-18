@@ -9,19 +9,19 @@ export const work = [
     name: "Pulse",
     to: "/work/pulse",
     context: "noon · Shipped",
-    description: "Customer support chat for agents, with AI built\u00a0in",
+    description: "Everything agents need in one workspace, and 20% lower handling\u00a0time",
   },
   {
     name: "CS Analytics Bot",
     to: "/work/analyst",
     context: "noon · Internal tool",
-    description: "Chat that answers questions about support data",
+    description: "Ask your support data a question. Try the live\u00a0demo",
   },
   {
     name: "Ticket Creation",
     to: "/work/echo",
     context: "noon · CRM",
-    description: "Ticket form for a new CRM, rebuilt after two failed versions",
+    description: "Three versions to get a form agents can fill\u00a0mid-call",
   },
 ];
 

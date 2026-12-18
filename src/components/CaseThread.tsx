@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DOT_PITCH } from "./grid";
 import { nearestLen, pluck } from "./linePluck";
+import { roundRoute } from "./roundRoute";
 import { pokyOut, summonPoky } from "./poky/summon";
 
 // The reading thread on a case study, in Home's style: small orange dots, a head dot at the tip, long runs joined by
@@ -13,14 +14,12 @@ import { pokyOut, summonPoky } from "./poky/summon";
 // Desktop only (the gap only exists in the two-column layout); with reduced motion it is simply drawn.
 
 type Pt = { x: number; y: number; len: number };
-type V = { x: number; y: number; r?: number }; // a corner; r caps its turn
 type Sec = { f: number; id: string; label: string };
 type Route = { d: string; pinnedTop: number; gapX: number; cardBottom: number; ringTop: number; closeY: number; sections: Sec[] };
 type Ring = Pt & { id: string; label: string };
 
 const P = DOT_PITCH;
 const DESKTOP = "(min-width: 1025px)";
-const K = 0.5523; // cubic handle length for a quarter circle
 
 // Sections are evenly spaced along the gap, whatever their length: reading progress (0-1) maps piecewise onto the
 // line so it reaches each section's ring just as you reach that section.
@@ -32,32 +31,6 @@ function progressOnLine(read: number, sections: Sec[]): number {
     if (read <= b) return pa + (pb - pa) * ((read - a) / Math.max(1e-6, b - a));
   }
   return 1;
-}
-
-// Home's corner rule: every corner becomes a quarter ellipse taking up to half of each side it shares with another
-// corner (all of an end side), capped by its r and never wider than 1.6× its height.
-function roundRoute(route: V[]): string {
-  const f = (n: number) => n.toFixed(1);
-  const isCorner = (i: number) => i > 0 && i < route.length - 1;
-  const side = (i: number, j: number) => Math.hypot(route[j].x - route[i].x, route[j].y - route[i].y) / (isCorner(i) && isCorner(j) ? 2 : 1);
-  const dir = (v: number) => (Math.abs(v) < 0.5 ? 0 : Math.sign(v));
-  let d = `M ${f(route[0].x)} ${f(route[0].y)}`;
-  for (let i = 1; i < route.length - 1; i++) {
-    const prev = route[i - 1], here = route[i], next = route[i + 1];
-    const inDir = { x: dir(here.x - prev.x), y: dir(here.y - prev.y) };
-    const outDir = { x: dir(next.x - here.x), y: dir(next.y - here.y) };
-    let rIn = side(i - 1, i), rOut = side(i, i + 1);
-    const v = inDir.y ? rIn : rOut;
-    const h = Math.min(inDir.x ? rIn : rOut, here.r ?? P * 10, Math.max(v * 1.6, P * 2));
-    const vv = Math.min(v, here.r ?? P * 14);
-    if (inDir.x) [rIn, rOut] = [h, vv];
-    else [rIn, rOut] = [vv, h];
-    const a = { x: here.x - inDir.x * rIn, y: here.y - inDir.y * rIn };
-    const b = { x: here.x + outDir.x * rOut, y: here.y + outDir.y * rOut };
-    d += ` L ${f(a.x)} ${f(a.y)} C ${f(a.x + inDir.x * rIn * K)} ${f(a.y + inDir.y * rIn * K)} ${f(b.x - outDir.x * rOut * K)} ${f(b.y - outDir.y * rOut * K)} ${f(b.x)} ${f(b.y)}`;
-  }
-  const last = route[route.length - 1];
-  return d + ` L ${f(last.x)} ${f(last.y)}`;
 }
 
 export function CaseThread() {
