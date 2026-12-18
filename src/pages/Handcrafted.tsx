@@ -85,7 +85,7 @@ export function Handcrafted() {
       <Nav />
       <main className="craft">
         <header className="craft__head">
-          <h1 className="craft__title">Before screens, I worked on paper.</h1>
+          <h1 className="craft__title">Before screens, I worked on paper…</h1>
         </header>
         <ul className="gallery">
           {pieces.map((p, i) => (
