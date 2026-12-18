@@ -28,7 +28,9 @@ export function SignatureIntro() {
     delete fired[INTRO_LINE];
     delete fired[INTRO_DONE];
     // decided once per mount (React's strict mode runs this effect twice in development)
-    plan.current ??= onWeb() && !reduced() && !introSeen() && window.scrollY < 8;
+    // "?intro" in the address replays it, to review it without clearing the browser
+    const replay = new URLSearchParams(window.location.search).has("intro");
+    plan.current ??= onWeb() && !reduced() && (replay || !introSeen()) && window.scrollY < 8;
     const play = plan.current;
     if (onWeb()) markIntroSeen(); // a phone visit does not use up the web intro
     if (!play) {
