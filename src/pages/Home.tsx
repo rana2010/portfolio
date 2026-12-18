@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
 import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
+import { SignatureIntro } from "../components/SignatureIntro";
+import { WEB } from "../components/heroIntro";
 
 const career = [
   { company: "noon", years: "Jan 2025 – Present" },
@@ -20,6 +22,8 @@ const flow = [
 ];
 
 export function Home() {
+  // web: Poky lives in the hero from the start and the intro can play; phones keep the end-of-page ball
+  const [web] = useState(() => window.matchMedia(WEB).matches);
   useEffect(() => {
     document.title = "Rana Ebrahim";
   }, []);
@@ -37,13 +41,16 @@ export function Home() {
     <div className="page" id="top">
       <Dots />
       <ReadingPath />
+      <SignatureIntro />
       <Nav />
       <main className="home-ds">
         <section className="home-hero">
           <p className="home-hero__label">Product designer in Cairo, Egypt</p>
           <h1 className="home-hero__title">
-            I make <em>research-backed</em>
-            <br className="home-hero__br" /> design decisions
+            <span className="home-hero__line">
+              I make <em>research-backed</em>
+            </span>
+            <br className="home-hero__br" /> <span className="home-hero__line">design decisions</span>
           </h1>
           <p className="home-hero__sub">and ship prototypes in code.</p>
         </section>
@@ -92,7 +99,7 @@ export function Home() {
         </section>
       </main>
       <Footer />
-      <Poky entrance="summoned" starters={PAGE_STARTERS.home} />
+      <Poky entrance={web ? "hero" : "summoned"} starters={PAGE_STARTERS.home} />
     </div>
   );
 }

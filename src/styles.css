@@ -3028,7 +3028,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky-mark > i, .poky-mark > b { transition: opacity 360ms var(--ease-expo); }
 .poky__ball:not(.is-talking) .poky-mark { --core: 0; } /* is-talking: hovered while still (set in Poky.tsx); at rest or in motion it is a plain ball */
 .poky__ball { position: relative; }
-.poky__ball .poky-mark { transform: rotate(var(--spin, 0deg)); } /* the ball turns as it rolls; the tip does not */
+.poky__ball .poky-mark { transform: rotate(var(--spin, 0deg)); translate: var(--lx, 0px) var(--ly, 0px); transition: translate 260ms var(--ease-expo); } /* the ball turns as it rolls; the tip does not. --lx/--ly: it leans toward the cursor (Home hero) */
 .poky__ball.is-in { opacity: 1; }
 .poky__ball.is-landed { transform: none; }
 .poky__ball:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -3635,3 +3635,22 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .zoom-view__close { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(10, 10, 10, 0.78); color: #f4f4f2; cursor: pointer; }
 .zoom-view__close svg { width: 16px; height: 16px; }
 .zoom-view__hint { margin: 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); color: var(--muted); font-size: var(--t-small); text-align: center; }
+
+/* ---------- Home intro (SignatureIntro.tsx, heroIntro.ts): web, first visit ---------- */
+.sig-intro { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; pointer-events: none; color: var(--ink); }
+.sig-intro__sig { width: min(56vw, 760px); transform-origin: 0 0; will-change: transform; }
+.sig-intro__sig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sig-intro__pen { fill: none; stroke: #fff; stroke-width: 64; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sig-write 1100ms cubic-bezier(0.45, 0, 0.2, 1) forwards; }
+@keyframes sig-write { to { stroke-dashoffset: 0; } }
+.sig-intro__rest { opacity: 0; animation: sig-rest 220ms ease-out forwards; }
+@keyframes sig-rest { to { opacity: 1; } }
+/* while it plays: the nav signature, the nav links and the headline wait their turn */
+.intro-run .site-nav__sig, .intro-run .site-nav__links, .intro-run .home-hero__label, .intro-run .home-hero__line, .intro-run .home-hero__sub { opacity: 0; }
+.intro-run.intro-sig-home .site-nav__sig { opacity: 1; }
+.intro-line .site-nav__links, .intro-line .home-hero__label, .intro-line .home-hero__line, .intro-line .home-hero__sub { animation: hero-line-in 520ms var(--ease-expo) both; }
+.intro-line .home-hero__line:nth-child(1) { animation-delay: 120ms; }
+.intro-line .home-hero__line:nth-of-type(2) { animation-delay: 260ms; }
+.intro-line .home-hero__sub { animation-delay: 400ms; }
+.intro-line .site-nav__links { animation-delay: 300ms; }
+@keyframes hero-line-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sig-intro { display: none; } }

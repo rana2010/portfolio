@@ -345,7 +345,7 @@ export function playBall(el: HTMLElement) {
     return bottom >= document.documentElement.scrollHeight - 8;
   };
   const onScroll = () => {
-    if (gone) return;
+    if (gone || document.documentElement.classList.contains("poky-hero")) return; // Home on the web: Poky is already out, from the hero
     const bottom = atBottom();
     if (bottom && !playing) {
       playing = true;

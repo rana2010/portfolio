@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { idleHop } from "./idleHop";
-import { playPlatforms, simulate } from "./physics";
+import { GRAVITY, playPlatforms, simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
-import { isAway, place, positionOf, reducedMotion, restOf } from "./stage";
+import { isAway, place, positionOf, reducedMotion, restOf, ripple } from "./stage";
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
+import { INTRO_DONE, onIntro } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -31,16 +32,18 @@ import { SUMMON, type SummonDetail } from "./summon";
 //   kick      dribbled in from the left after `delay` (Handcrafted)
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
 //   end       dribbled in when the footer comes into view, with questions about that project
+//   hero      Home on the web: it drops off the end of the reading line in the hero once the intro is done
+//             (SignatureIntro), says hello and stays there until you play with it
 //   thread    case studies on desktop: the reading thread's last dot swells into a white ball and Poky drops
 //             out of it (see CaseThread.tsx). Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana" };
+const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "hi, I’m Poky! help me get to the bottom? 👇" };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
 
-type Entrance = "kick" | "summoned" | "end" | "thread";
+type Entrance = "kick" | "summoned" | "end" | "thread" | "hero";
 
 export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: number; entrance?: Entrance; starters?: string[] }) {
   const ball = useRef<HTMLButtonElement>(null);
@@ -74,6 +77,38 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     if (entrance === "kick") {
       const wait = window.setTimeout(() => kick("ask"), delay);
       return () => (window.clearTimeout(wait), stop());
+    }
+    if (entrance === "hero") {
+      // the drop of ink at the end of the line: falls from the hero dot, squashes, bounces, says hello
+      root.classList.add("poky-hero");
+      const off = onIntro(INTRO_DONE, ({ instant }) => {
+        const el = ball.current;
+        if (!el || now.current !== "waiting") return;
+        const dot = document.querySelector(".reading-path__head")?.getBoundingClientRect();
+        const { r, y: floor } = restOf(el);
+        const cx = dot && dot.width ? dot.left + dot.width / 2 : window.innerWidth * 0.72;
+        const cy = dot && dot.width ? dot.top + dot.height / 2 : window.innerHeight * 0.3;
+        const x = Math.max(0, Math.min(window.innerWidth - 2 * r, cx - r));
+        el.classList.add("is-in");
+        if (instant || reducedMotion()) {
+          place(el, x, floor, 0);
+          return go("resting", "hello");
+        }
+        place(el, x, Math.min(floor, cy - r), 0);
+        go("moving");
+        // the first touch-down: a squash and a ripple through the dots
+        const fall = Math.max(0, floor - (cy - r));
+        const hit = window.setTimeout(() => {
+          ripple(x + r, floor + 2 * r, 1.1);
+          el.querySelector(".poky-mark")?.animate(
+            [{ scale: "1 1" }, { scale: "1.3 0.7", offset: 0.25 }, { scale: "0.92 1.1", offset: 0.6 }, { scale: "1 1" }],
+            { duration: 420, easing: "ease-out" },
+          );
+        }, Math.sqrt((2 * fall) / GRAVITY) * 1000);
+        const stopSim = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "hello"));
+        stop = () => (window.clearTimeout(hit), stopSim());
+      });
+      return () => (off(), stop(), root.classList.remove("poky-hero"));
     }
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "summoned" : "end") : entrance;
     if (mode === "end") {
@@ -110,9 +145,9 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     return () => document.documentElement.classList.remove("poky-out");
   }, [state === "waiting"]);
 
-  // a tip shows for a while, then hides
+  // a tip shows for a while, then hides (hello stays until you play)
   useEffect(() => {
-    if (!tip) return;
+    if (!tip || tip === "hello") return;
     const hide = window.setTimeout(() => setTip(null), TIP_MS);
     return () => window.clearTimeout(hide);
   }, [tip]);
@@ -226,6 +261,26 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, [landed]);
+
+  // hero: at rest, Poky leans a little toward the cursor, as if it is watching it
+  useEffect(() => {
+    const el = ball.current;
+    if (entrance !== "hero" || state !== "resting" || !el || reducedMotion()) return;
+    const lean = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const b = el.getBoundingClientRect();
+      const dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(1, 180 / d) * Math.min(1, d / 40);
+      el.style.setProperty("--lx", `${((dx / d) * 5 * k).toFixed(1)}px`);
+      el.style.setProperty("--ly", `${((dy / d) * 5 * k).toFixed(1)}px`);
+    };
+    window.addEventListener("pointermove", lean, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", lean);
+      el.style.removeProperty("--lx");
+      el.style.removeProperty("--ly");
+    };
+  }, [entrance, state]);
 
   const core = state === "resting" && (!!tip || hover);
   return (
