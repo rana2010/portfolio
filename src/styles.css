@@ -2780,7 +2780,8 @@ html.vt-theme .work-list__name, html.vt-theme .ds-hero__name, html.vt-theme .sit
       filter 0.6s cubic-bezier(0.215, 0.61, 0.355, 1),
       transform 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
   }
-  .work-list li:not(.is-reached) > a { pointer-events: none; }
+  :root:not(.arrive-work) .work-list li:not(.is-reached) > a { pointer-events: none; }
+  .arrive-work .work-list li > a,
   .work-list li.is-reached > a,
   .home-about__big.is-reached,
   .home-about__body > p.is-reached,

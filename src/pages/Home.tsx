@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
 import { ReadingPath } from "../components/ReadingPath";
@@ -22,6 +23,15 @@ export function Home() {
   useEffect(() => {
     document.title = "Rana Ebrahim";
   }, []);
+
+  // arriving at #work (Handcrafted's "See my product work", /projects): the projects are already shown, so you land on
+  // them instead of waiting for the reading line to reveal them
+  const { hash } = useLocation();
+  useLayoutEffect(() => {
+    if (hash !== "#work") return;
+    document.documentElement.classList.add("arrive-work");
+    return () => document.documentElement.classList.remove("arrive-work");
+  }, [hash]);
 
   return (
     <div className="page" id="top">
