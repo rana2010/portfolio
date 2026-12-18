@@ -6,14 +6,12 @@ import { roundRoute, type V } from "./roundRoute";
 // Handcrafted's line, in the case studies' style, threaded under the pieces: it comes out from under the middle of
 // Queen Falling's bottom edge, runs under its label and slips in under the Color Wheel, comes out below it and slips
 // under Kemet, comes out below that and goes down into "See my product work", circles it (the title turns white when
-// the circle closes) and runs flat along the footer. It grows as you scroll. Each piece has a ring just where the line
-// comes out from under it (filled once you reach it; click it to go there). Desktop only; with reduced motion it is
+// the circle closes) and runs flat along the footer. It grows as you scroll, with no rings on it.
+// Desktop only; with reduced motion it is
 // simply drawn. Same classes as the case thread, so Poky can stand on it.
 
 type Pt = { x: number; y: number; len: number };
-type Ring = Pt & { id: string };
-type Box = { top: number; bottom: number; left: number; right: number };
-type Route = { d: string; ringTop: number; closeY: number; labels: { x: number; y: number; id: string }[]; pieces: Box[] };
+type Route = { d: string; ringTop: number; closeY: number };
 
 const P = DOT_PITCH;
 const DESKTOP = "(min-width: 1025px)";
@@ -23,7 +21,7 @@ export function CraftThread() {
   const svg = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const [route, setRoute] = useState<Route | null>(null);
-  const [dots, setDots] = useState<{ all: Pt[]; total: number; top: number; at: number[]; ring: [number, number]; rings: Ring[] } | null>(null);
+  const [dots, setDots] = useState<{ all: Pt[]; total: number; top: number; at: number[]; ring: [number, number] } | null>(null);
   const lastKey = useRef("");
 
   // 1) route, in page coordinates, round the pieces as they hang
@@ -33,7 +31,6 @@ export function CraftThread() {
       raf = 0;
       const rows = Array.from(document.querySelectorAll<HTMLElement>(".craft-row"));
       const frames = rows.map((r) => r.querySelector<HTMLElement>(".craft-row__frame"));
-      const texts = rows.map((r) => r.querySelector<HTMLElement>(".craft-row__text"));
       const main = document.querySelector<HTMLElement>("main.craft");
       const title = document.querySelector<HTMLElement>(".ds-next__title");
       const base = document.querySelector<HTMLElement>(".site-footer--case .site-footer__base");
@@ -76,14 +73,9 @@ export function CraftThread() {
         { x: m.right, y: floorY }, // the footer line
       ];
       const d = roundRoute(pts);
-      const labels = texts.map((el, i) => {
-        const b = el ? box(el) : box(frames[i]!);
-        return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, id: rows[i].id };
-      });
-      const key = d + labels.map((l) => `${l.x.toFixed(0)},${l.y.toFixed(0)}`).join();
-      if (key === lastKey.current) return;
-      lastKey.current = key;
-      setRoute({ d, ringTop: tI, closeY: tI - GAP, labels, pieces: [q, w, k] });
+      if (d === lastKey.current) return;
+      lastKey.current = d;
+      setRoute({ d, ringTop: tI, closeY: tI - GAP });
     };
     const again = () => {
       if (!raf) raf = requestAnimationFrame(plan);
@@ -101,7 +93,7 @@ export function CraftThread() {
     };
   }, []);
 
-  // 2) dots every quarter grid step, from the first one under Queen Falling; a ring by each label.
+  // 2) dots every quarter grid step, from the first one under Queen Falling.
   // "at" is where on the page each dot is reached: going down counts in full, going across or back up counts less,
   // so the line keeps moving along a sideways run instead of jumping it.
   useEffect(() => {
@@ -121,17 +113,9 @@ export function CraftThread() {
       at.push(at[i - 1] + down + 0.4 * (P / 4 - down));
     });
     const top = 0; // it grows from its first dot, under Queen Falling
-    const hidden = (d: Pt) => route.pieces.some((b) => d.x > b.left && d.x < b.right && d.y > b.top && d.y < b.bottom);
-    const seen = all.filter((d) => !hidden(d)); // rings only where the line shows
-    // a ring just where the line comes out from under each piece
-    const marks = route.pieces.map((b, i) => ({ x: (b.left + b.right) / 2, y: b.bottom + P, id: route.labels[i].id }));
-    const rings = marks.map((l) => {
-      const hit = seen.reduce((best, d) => (Math.hypot(d.x - l.x, d.y - l.y) < Math.hypot(best.x - l.x, best.y - l.y) ? d : best), seen[0]);
-      return { ...hit, id: l.id };
-    });
-    const from = all.findIndex((d) => Math.abs(d.y - route.ringTop) < 1 && d.len > rings[rings.length - 1].len);
+    const from = all.findIndex((d) => Math.abs(d.y - route.ringTop) < 1 && d.len > total * 0.5);
     const to = all.findIndex((d, i) => i > from && Math.abs(d.y - route.closeY) < 1);
-    setDots({ all, total, top, at, ring: [from, to < 0 ? all.length - 1 : to], rings });
+    setDots({ all, total, top, at, ring: [from, to < 0 ? all.length - 1 : to] });
   }, [route]);
 
   // 3) grow with the reader; the group moves with the page so the line stays on the wall
@@ -141,11 +125,9 @@ export function CraftThread() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const g = el.querySelector<SVGGElement>(".case-thread__frame");
     const dotEls = Array.from(el.querySelectorAll<SVGCircleElement>(".case-thread__dot"));
-    const ringEls = Array.from(el.querySelectorAll<SVGCircleElement>(".case-thread__ring"));
     const head = el.querySelector<SVGCircleElement>(".case-thread__head");
     const title = document.querySelector<HTMLElement>(".ds-next__title");
     const closeLen = ds.all[ds.ring[1]]?.len ?? ds.total;
-    const lastRing = ds.rings[ds.rings.length - 1]?.len ?? ds.total;
     let shown = 0, drawn = ds.top;
     const paint = () => {
       let n = 0;
@@ -154,12 +136,6 @@ export function CraftThread() {
       else for (let i = n; i < shown; i++) dotEls[i]?.classList.remove("is-on");
       shown = n;
       title?.classList.toggle("is-reached", drawn >= closeLen);
-      let current = -1;
-      ds.rings.forEach((r, i) => drawn >= r.len - 1 && (current = i));
-      ds.rings.forEach((r, i) => {
-        ringEls[i]?.classList.toggle("is-on", drawn >= r.len - 1);
-        ringEls[i]?.classList.toggle("is-current", i === current && drawn < lastRing + P * 12);
-      });
       const tip = ds.all[n - 1];
       if (head && tip) {
         head.style.opacity = drawn > ds.top + 1 && drawn < ds.total - 1 ? "1" : "0";
@@ -186,8 +162,7 @@ export function CraftThread() {
       if (reduced) return;
       const { x, y, k } = (e as CustomEvent<{ x: number; y: number; k: number }>).detail;
       const hitLen = nearestLen(ds.all, x, y + window.scrollY);
-      const side = pluck(ds.all, dotEls, hitLen, k ?? 0.7);
-      if (side != null) pluck(ds.rings, ringEls, hitLen, k ?? 0.7, side);
+      pluck(ds.all, dotEls, hitLen, k ?? 0.7);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -206,16 +181,6 @@ export function CraftThread() {
         <path ref={pathRef} className="case-thread__guide" d={route.d} />
         {dots?.all.map((d, i) => (
           <circle key={i} className="case-thread__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />
-        ))}
-        {dots?.rings.map((r) => (
-          <circle
-            key={r.id}
-            className="case-thread__ring"
-            cx={r.x}
-            cy={r.y}
-            r={5}
-            onClick={() => document.getElementById(r.id)?.scrollIntoView({ behavior: "smooth", block: "center" })}
-          />
         ))}
         <circle className="case-thread__head" r={3} style={{ opacity: 0 }} />
       </g>
