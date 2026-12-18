@@ -117,8 +117,14 @@ export function DashboardSkeleton() {
   );
 }
 
-/* ---------- Clickable prototype: agent inbox -> loading -> team lead dashboard ---------- */
+/* ---------- Dashboard iterations: Before and v1 are screenshots; v2 is the playable prototype ---------- */
+type Version = "before" | "v1" | "v2";
 type View = "agent" | "loading" | "tl";
+const DASH_VERSIONS: { id: Version; label: string }[] = [
+  { id: "before", label: "Before" },
+  { id: "v1", label: "v1 shipped" },
+  { id: "v2", label: "v2 proposed" },
+];
 
 const ICONS: Record<string, ReactNode> = {
   inbox: (
@@ -170,13 +176,22 @@ function Icon({ name }: { name: string }) {
 }
 
 export function PulsePrototype() {
+  const [ver, setVer] = useState<Version>("v2");
   const [view, setView] = useState<View>("agent");
   const [drawer, setDrawer] = useState(false);
   const timer = useRef<number | null>(null);
+  const live = ver === "v2";
 
   useEffect(() => () => {
     if (timer.current) window.clearTimeout(timer.current);
   }, []);
+
+  function show(next: Version) {
+    if (timer.current) window.clearTimeout(timer.current);
+    setVer(next);
+    setView("agent");
+    setDrawer(false);
+  }
 
   function go(next: "agent" | "tl") {
     setDrawer(false);
@@ -192,75 +207,82 @@ export function PulsePrototype() {
   const onDash = view !== "agent";
 
   return (
-    <figure className="pv-proto">
-      <ol className="pv-steps" aria-live="polite">
-        {/* the steps are buttons too: on a phone the in-screen targets are small */}
-        <li className={view === "agent" ? "is-on" : "is-done"}>
-          <button type="button" onClick={() => go("tl")}>
-            <span>1</span>Open the dashboard from the sidebar
+    <figure className="pv-proto pv-compare">
+      <div className="pv-tabs" role="tablist" aria-label="Dashboard versions">
+        {DASH_VERSIONS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={ver === v.id}
+            className={ver === v.id ? "is-on" : undefined}
+            onClick={() => show(v.id)}
+          >
+            {v.label}
           </button>
-        </li>
-        <li className={view === "tl" && !drawer ? "is-on" : drawer ? "is-done" : undefined}>
-          <button type="button" onClick={() => (view === "tl" ? setDrawer(true) : go("tl"))}>
-            <span>2</span>Click an agent in the Agents table
-          </button>
-        </li>
-        <li className={drawer ? "is-on" : undefined}>
-          <button type="button" onClick={() => (view === "tl" ? setDrawer(true) : go("tl"))}>
-            <span>3</span>See their load and message them
-          </button>
-        </li>
-      </ol>
+        ))}
+      </div>
       <div className="pv-device">
         <div className="pv-device__lid">
           <span className="pv-device__cam" aria-hidden="true" />
           <div className="pv-proto__screen">
-            <img className={view === "agent" ? "is-on" : undefined} src={asset("/pulse/c/home.webp")} alt="Agent inbox" />
-            <img className={view === "tl" ? "is-on" : undefined} src={asset("/pulse/c/dash-v2.webp")} alt="Team lead realtime dashboard, proposed v2" />
-            <div className={view === "loading" ? "pv-proto__loading is-on" : "pv-proto__loading"} aria-hidden={view !== "loading"}>
+            <img
+              className={ver === "before" ? "is-on pv-proto__still" : "pv-proto__still"}
+              src={asset("/pulse/c/dash-before.webp")}
+              alt="The MVP dashboard, refreshed by hand"
+            />
+            <img className={ver === "v1" ? "is-on" : undefined} src={asset("/pulse/c/dash-v1.webp")} alt="Dashboard v1: breach banner, live counts, chats and agents" />
+            <img className={live && view === "agent" ? "is-on" : undefined} src={asset("/pulse/c/home.webp")} alt="Agent inbox" />
+            <img className={live && view === "tl" ? "is-on" : undefined} src={asset("/pulse/c/dash-v2.webp")} alt="Team lead realtime dashboard, proposed v2" />
+            <div className={live && view === "loading" ? "pv-proto__loading is-on" : "pv-proto__loading"} aria-hidden={!live || view !== "loading"}>
               <DashboardSkeleton />
             </div>
 
-            <nav className="pv-rail" aria-label="Pulse navigation">
-              <img className="pv-rail__logo" src={asset("/pulse/c/rail-logo.webp")} alt="" />
-              <button type="button" className={!onDash ? "pv-rail__btn is-on" : "pv-rail__btn"} onClick={() => go("agent")} aria-label="Inbox" aria-current={!onDash}>
-                <Icon name="inbox" />
-              </button>
-              <button type="button" className={onDash ? "pv-rail__btn is-on" : "pv-rail__btn"} onClick={() => go("tl")} aria-label="Realtime dashboard" aria-current={onDash}>
-                <Icon name="chart" />
-                {view === "agent" ? <span className="pv-pulse" aria-hidden="true" /> : null}
-              </button>
-              <span className="pv-rail__btn is-idle" aria-hidden="true">
-                <Icon name="team" />
-              </span>
-              <span className="pv-rail__btn is-idle" aria-hidden="true">
-                <Icon name="qa" />
-              </span>
-              <span className="pv-rail__gap" />
-              <span className="pv-rail__btn is-idle" aria-hidden="true">
-                <Icon name="search" />
-              </span>
-              <span className="pv-rail__btn is-idle" aria-hidden="true">
-                <Icon name="settings" />
-              </span>
-              <img className="pv-rail__avatar" src={asset("/pulse/c/rail-avatar.webp")} alt="" />
-            </nav>
+            {live ? (
+              <nav className="pv-rail" aria-label="Pulse navigation">
+                <img className="pv-rail__logo" src={asset("/pulse/c/rail-logo.webp")} alt="" />
+                <button type="button" className={!onDash ? "pv-rail__btn is-on" : "pv-rail__btn"} onClick={() => go("agent")} aria-label="Inbox" aria-current={!onDash}>
+                  <Icon name="inbox" />
+                </button>
+                <button type="button" className={onDash ? "pv-rail__btn is-on" : "pv-rail__btn"} onClick={() => go("tl")} aria-label="Open the dashboard from the sidebar" aria-current={onDash}>
+                  <Icon name="chart" />
+                  {view === "agent" ? <span className="pv-pulse" aria-hidden="true" /> : null}
+                  {view === "agent" ? <span className="pv-tip">Open the dashboard</span> : null}
+                </button>
+                <span className="pv-rail__btn is-idle" aria-hidden="true">
+                  <Icon name="team" />
+                </span>
+                <span className="pv-rail__btn is-idle" aria-hidden="true">
+                  <Icon name="qa" />
+                </span>
+                <span className="pv-rail__gap" />
+                <span className="pv-rail__btn is-idle" aria-hidden="true">
+                  <Icon name="search" />
+                </span>
+                <span className="pv-rail__btn is-idle" aria-hidden="true">
+                  <Icon name="settings" />
+                </span>
+                <img className="pv-rail__avatar" src={asset("/pulse/c/rail-avatar.webp")} alt="" />
+              </nav>
+            ) : null}
 
-            {view === "tl" ? (
-              <button type="button" className="pv-hot pv-hot--agents" onClick={() => setDrawer(true)} aria-label="Open an agent’s actions">
+            {live && view === "tl" ? (
+              <button type="button" className="pv-hot pv-hot--agents" onClick={() => setDrawer(true)} aria-label="Click an agent in the Agents table">
                 {!drawer ? <span className="pv-pulse pv-pulse--box" aria-hidden="true" /> : null}
+                {!drawer ? <span className="pv-tip">Click an agent</span> : null}
               </button>
             ) : null}
 
-            <div className={drawer ? "pv-proto__drawer is-on" : "pv-proto__drawer"} aria-hidden={!drawer}>
-              <img src={asset("/pulse/c/slider.webp")} alt="Agent actions: capacity, active chats, alerts and Message Agent" />
-              <button type="button" className="pv-hot pv-hot--close" onClick={() => setDrawer(false)} aria-label="Close" tabIndex={drawer ? 0 : -1} />
-            </div>
+            {live ? (
+              <div className={drawer ? "pv-proto__drawer is-on" : "pv-proto__drawer"} aria-hidden={!drawer}>
+                <img src={asset("/pulse/c/slider.webp")} alt="Agent actions: capacity, active chats, alerts and Message Agent" />
+                <button type="button" className="pv-hot pv-hot--close" onClick={() => setDrawer(false)} aria-label="Close" tabIndex={drawer ? 0 : -1} />
+              </div>
+            ) : null}
           </div>
         </div>
         <div className="pv-device__base" aria-hidden="true" />
       </div>
-      <figcaption>Prototype of the proposed v2, built in code from the Figma screens.</figcaption>
     </figure>
   );
 }
@@ -381,92 +403,31 @@ const STAGES = [
   { stage: "Open", before: "No context", after: "A summary opens the chat" },
   { stage: "Find", before: "Leaves the chat for Zoho, the order tool and notes", after: "History is in the side panel", detour: true },
   { stage: "Write", before: "Leaves again for a notebook and a paraphrase tool", after: "An AI draft, then a quick edit", detour: true },
-  { stage: "Send", before: "Sends", after: "Sends from the chat" },
 ];
 
 export function DetourMap() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState({ w: 0, dip: 88 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const cells = Array.from(el.querySelectorAll<HTMLElement>(".detour__cell--out"));
-      const deepest = Math.max(0, ...cells.map((c) => c.offsetHeight));
-      setBox({ w: el.clientWidth, dip: deepest + 40 }); // the swoop clears the words inside it
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    measure();
-    return () => ro.disconnect();
-  }, []);
-
-  const R = 5; // dot radius
-  const Y = R + 1; // where each line runs
-  const step = box.w / STAGES.length; // every stage gets the same column; its dot sits at the column's left edge
-  const x = (i: number) => R + i * step;
-  // a detour: one smooth swoop down under the stage's words and back up to the next stage's dot
-  const swoop = (i: number) => {
-    const a = x(i), b = x(i + 1), y = Y + box.dip, k = Math.min(48, step * 0.22);
-    return `M ${a} ${Y} C ${a} ${y - 8}, ${a + k * 0.25} ${y}, ${a + k} ${y} H ${b - k} C ${b - k * 0.25} ${y}, ${b} ${y - 8}, ${b} ${Y}`;
-  };
-  const last = STAGES.length - 1;
-
   return (
-    <figure className="detour">
-      <div ref={ref} className="detour__map" aria-hidden="true" style={{ ["--dip" as string]: `${box.dip}px` }}>
-        <div className="detour__stages">
-          {STAGES.map((s) => (
-            <span key={s.stage}>{s.stage}</span>
-          ))}
-        </div>
-
-        <div className="detour__row detour__row--before">
-          <p className="detour__row-name">Before Pulse</p>
-          {box.w > 0 ? (
-            <svg className="detour__lines" width={box.w} height={Y + box.dip + 3}>
-              {STAGES.slice(0, last).map((s, i) =>
-                s.detour ? <path key={i} className="detour__out" d={swoop(i)} /> : <path key={i} d={`M ${x(i)} ${Y} H ${x(i + 1)}`} />,
-              )}
-              {STAGES.map((s, i) => (
-                <circle key={s.stage} cx={x(i)} cy={Y} r={R} className={s.detour ? "is-out" : undefined} />
-              ))}
-            </svg>
-          ) : null}
-          {STAGES.map((s) => (
-            <p key={s.stage} className={s.detour ? "detour__cell detour__cell--out" : "detour__cell"}>
-              {s.before}
-            </p>
-          ))}
-        </div>
-
-        <div className="detour__row detour__row--after">
-          <p className="detour__row-name">With Pulse</p>
-          {box.w > 0 ? (
-            <svg className="detour__lines" width={box.w} height={Y + R + 2}>
-              <path d={`M ${x(0)} ${Y} H ${x(last)}`} />
-              {STAGES.map((s, i) => (
-                <circle key={s.stage} cx={x(i)} cy={Y} r={R} />
-              ))}
-            </svg>
-          ) : null}
-          {STAGES.map((s) => (
-            <p key={s.stage} className="detour__cell">
-              {s.after}
-            </p>
-          ))}
-        </div>
+    <div className="detour">
+      <div className="detour__head" aria-hidden="true">
+        <span />
+        <span>Before</span>
+        <span>Now</span>
       </div>
-
-      <ol className="detour__list">
+      <ol>
         {STAGES.map((s) => (
           <li key={s.stage}>
-            <strong>{s.stage}</strong>
-            <span className={s.detour ? "is-out" : undefined}>Before: {s.before}.</span>
-            <span>With Pulse: {s.after}.</span>
+            <b>{s.stage}</b>
+            <span>
+              <span className="sr-only">Before: </span>
+              {s.before}
+            </span>
+            <span>
+              <span className="sr-only">Now: </span>
+              {s.after}
+            </span>
           </li>
         ))}
       </ol>
-    </figure>
+    </div>
   );
 }

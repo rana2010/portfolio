@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DOT_PITCH } from "./grid";
 import { pokyOut } from "./poky/summon";
+import { nearestLen, pluck } from "./linePluck";
 
 /* Home page reading thread (route from Rana's sketch). A quiet dotted line, drawn by your scroll, that runs
    underneath the content as one clean meander: level runs across the page joined by round turns at the edges.
@@ -531,64 +532,14 @@ export function ReadingPath() {
       const i = (e as CustomEvent<number | null>).detail;
       groups.rings.forEach((ring, k) => ring.classList.toggle("is-hot", k === i));
     };
-    // a plucked string: the wave travels along the path, dots move on the local normal (so curves sag, not just Y)
+    // a ball landing on the line plucks it like a string (linePluck.ts)
     const onLineHit = (e: Event) => {
       if (reduced) return;
       const { x, y, k } = (e as CustomEvent<{ x: number; y?: number; k: number }>).detail;
       const box = svg.getBoundingClientRect();
-      const hitX = x - box.left;
-      const hitY = y != null ? y - box.top : route.floorY;
-      const dots = marks.dots;
-      let hitLen = 0;
-      let best = Infinity;
-      for (const d of dots) {
-        const dist = Math.hypot(d.x - hitX, d.y - hitY);
-        if (dist < best) {
-          best = dist;
-          hitLen = d.len;
-        }
-      }
-      const spread = 220;
-      const strength = k ?? 0.7;
-      const pulse = (list: { x: number; y: number; len: number }[], els: SVGCircleElement[]) => {
-        list.forEach((d, i) => {
-          const along = Math.abs(d.len - hitLen);
-          if (along > spread * 2.6) return;
-          const el = els[i];
-          if (!el?.classList.contains("is-on")) return;
-          const amp = 22 * strength * Math.exp(-(along * along) / (2 * spread * spread));
-          if (amp < 0.4) return;
-          const a = list[Math.max(0, i - 2)];
-          const b = list[Math.min(list.length - 1, i + 2)];
-          const tx = b.x - a.x;
-          const ty = b.y - a.y;
-          const m = Math.hypot(tx, ty) || 1;
-          let nx = -ty / m;
-          let ny = tx / m;
-          if (ny < 0) (nx = -nx), (ny = -ny); // sag downward
-          const x1 = (nx * amp).toFixed(1);
-          const y1 = (ny * amp).toFixed(1);
-          const x2 = (-nx * amp * 0.28).toFixed(1);
-          const y2 = (-ny * amp * 0.28).toFixed(1);
-          const x3 = (nx * amp * 0.1).toFixed(1);
-          const y3 = (ny * amp * 0.1).toFixed(1);
-          // hops stack instead of cancelling, so a run of landings reads as one string, not a restart
-          const running = el.getAnimations().filter((anim) => anim.playState === "running");
-          if (running.length > 2) running[0].cancel();
-          el.animate(
-            [
-              { transform: "translate(0px, 0px)", offset: 0 },
-              { transform: `translate(${x1}px, ${y1}px)`, offset: 0.18 },
-              { transform: `translate(${x2}px, ${y2}px)`, offset: 0.42 },
-              { transform: `translate(${x3}px, ${y3}px)`, offset: 0.7 },
-              { transform: "translate(0px, 0px)", offset: 1 },
-            ],
-            { duration: 1080, delay: along * 0.4, easing: "linear", composite: "add" },
-          );
-        });
-      };
-      pulse(dots, groups.dots);
-      pulse(marks.stations, groups.stations);
+      const hitLen = nearestLen(marks.dots, x - box.left, y != null ? y - box.top : route.floorY);
+      const side = pluck(marks.dots, groups.dots, hitLen, k ?? 0.7);
+      if (side != null) pluck(marks.stations, groups.stations, hitLen, k ?? 0.7, side);
     };
     window.addEventListener("project-hover", onProject);
     window.addEventListener("line-hit", onLineHit);

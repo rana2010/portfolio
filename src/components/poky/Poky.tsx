@@ -7,7 +7,6 @@ import { PokyMark } from "./PokyMark";
 import { isAway, place, positionOf, reducedMotion, restOf } from "./stage";
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
-import { watchCraftPlay } from "./craftPlay";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -31,33 +30,19 @@ import { watchCraftPlay } from "./craftPlay";
 // How it comes in (entrance):
 //   kick      dribbled in from the left after `delay` (Handcrafted)
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
-//   end       dribbled in when the footer comes into view, with questions about that project (case studies)
+//   end       dribbled in when the footer comes into view, with questions about that project
+//   thread    case studies on desktop: the reading thread's last dot swells into a white ball and Poky drops
+//             out of it (see CaseThread.tsx). Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = {
-  ask: "Ask Poky!",
-  drag: "Drag Poky!",
-  about: "Ask me about Rana",
-  land: "Land on a piece",
-  three: "That's all three.",
-};
+const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana" };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
 
-type Entrance = "kick" | "summoned" | "end";
+type Entrance = "kick" | "summoned" | "end" | "thread";
 
-export function Poky({
-  delay = 2500,
-  entrance = "kick",
-  play,
-  starters,
-}: {
-  delay?: number;
-  entrance?: Entrance;
-  play?: "craft";
-  starters?: string[];
-}) {
+export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: number; entrance?: Entrance; starters?: string[] }) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
   const [tip, setTip] = useState<Tip | null>(null);
@@ -87,10 +72,11 @@ export function Poky({
       stop = kickIn(ball.current, () => go("resting", tip), reducedMotion());
     };
     if (entrance === "kick") {
-      const wait = window.setTimeout(() => kick(play === "craft" ? "land" : "ask"), delay);
+      const wait = window.setTimeout(() => kick("ask"), delay);
       return () => (window.clearTimeout(wait), stop());
     }
-    if (entrance === "end") {
+    const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "summoned" : "end") : entrance;
+    if (mode === "end") {
       const footer = document.querySelector(".site-footer");
       if (!footer) return;
       const seen = new IntersectionObserver((entries) => {
@@ -115,7 +101,7 @@ export function Poky({
     };
     window.addEventListener(SUMMON, arrive);
     return () => (window.removeEventListener(SUMMON, arrive), root.classList.remove("poky-waiting"), stop());
-  }, [delay, entrance, play]);
+  }, [delay, entrance]);
 
   // once Poky is on screen, other balls (Pac-Man) stay away
   useEffect(() => {
@@ -175,14 +161,6 @@ export function Poky({
     window.addEventListener("resize", refit);
     return () => (window.removeEventListener("resize", refit), stop());
   }, []);
-
-  useEffect(() => {
-    if (play !== "craft") return;
-    return watchCraftPlay(() => {
-      if (now.current === "chatting") return;
-      go("resting", "three");
-    });
-  }, [play]);
 
   const landed = state !== "waiting" && state !== "entering";
 

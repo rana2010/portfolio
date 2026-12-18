@@ -4,27 +4,29 @@ import { place, positionOf, restOf, ripple } from "./stage";
 // pieces on screen (so a ball can land on them). It runs until Poky comes to rest on the floor
 // or on a piece, and Poky stays where it stopped.
 
-export type Platform = { left: number; right: number; top: number; kind?: "line" | "piece"; el?: HTMLElement };
+export type Platform = { left: number; right: number; top: number; kind?: "line" | "piece" };
 
 export function piecePlatforms(): Platform[] {
   return [...document.querySelectorAll<HTMLElement>(".gallery__frame")]
-    .map((el) => {
-      const b = el.getBoundingClientRect();
-      return { el, left: b.left, right: b.right, top: b.top, kind: "piece" as const };
-    })
-    .filter((p) => p.top > 60 && p.top < window.innerHeight - 120 && p.right > 0 && p.left < window.innerWidth);
+    .map((f) => f.getBoundingClientRect())
+    .filter((b) => b.top > 60 && b.top < window.innerHeight - 120 && b.right > 0 && b.left < window.innerWidth)
+    .map((b) => ({ left: b.left, right: b.right, top: b.top, kind: "piece" as const }));
 }
 
-// the visible thread as steps, including the curves. Steep drops stay open so it can fall
+// the visible line as steps, including the curves. Steep drops stay open so it can fall
 // down a vertical run; anything you can stand on (a rail, a turn) is solid.
+// Home's reading path or a case study's thread (the thread sits in a moving group, so its dots go through the
+// group's transform).
 export function linePlatforms(): Platform[] {
-  const svg = document.querySelector<SVGElement>(".reading-path");
+  const svg = document.querySelector<SVGSVGElement>(".reading-path, .case-thread");
   if (!svg) return [];
   const box = svg.getBoundingClientRect();
-  const dots = [...svg.querySelectorAll<SVGCircleElement>(".reading-path__dot.is-on, .reading-path__station.is-on")].map((el) => ({
-    x: box.left + Number(el.getAttribute("cx")),
-    y: box.top + Number(el.getAttribute("cy")),
-  }));
+  const sel = ".reading-path__dot.is-on, .reading-path__station.is-on, .case-thread__dot.is-on";
+  const dots = [...svg.querySelectorAll<SVGCircleElement>(sel)].map((el) => {
+    const m = el.getCTM();
+    const cx = Number(el.getAttribute("cx")), cy = Number(el.getAttribute("cy"));
+    return m ? { x: box.left + m.a * cx + m.c * cy + m.e, y: box.top + m.b * cx + m.d * cy + m.f } : { x: box.left + cx, y: box.top + cy };
+  });
   const pads: Platform[] = [];
   for (let i = 0; i < dots.length; i++) {
     const d = dots[i];
@@ -110,11 +112,7 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
     if (still) {
       restSince ||= now;
       if (now - restSince > REST_PAUSE) {
-        const landed = surface?.platform;
         done();
-        if (landed?.kind === "piece" && landed.el) {
-          window.dispatchEvent(new CustomEvent("poky-land", { detail: { el: landed.el } }));
-        }
         return;
       }
     } else restSince = 0;

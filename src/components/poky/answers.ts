@@ -10,7 +10,7 @@ export type PokyLink = { label: string; to: string; external?: boolean };
 export type Topic = { id: string; words: RegExp[]; answer: string; link?: PokyLink; next?: string[] };
 
 const PULSE: PokyLink = { label: "Read the Pulse case study", to: "/work/pulse" };
-const ANALYST: PokyLink = { label: "See the AI Analyst", to: "/work/analyst" };
+const ANALYST: PokyLink = { label: "See the CS Analytics Bot", to: "/work/analyst" };
 const ECHO: PokyLink = { label: "Read the Echo case study", to: "/work/echo" };
 const MAIL: PokyLink = { label: `Email Rana`, to: `mailto:${EMAIL}`, external: true };
 
@@ -21,12 +21,68 @@ export const STARTERS = ["Who is Rana?", "How does she work?", "What's her proce
 export const PAGE_STARTERS = {
   home: ["Who is Rana?", "How does she work?", "What's her process?", "How does she think?"],
   handcrafted: ["What is Handcrafted?", "Who is Poky?", "What's her design process?"],
-  pulse: ["What was a key design decision?", "How did Rana research Pulse?", "What changed after launch?"],
-  analyst: ["How does the AI Analyst work?", "How was it built?", "How does Rana use AI?"],
+  pulse: ["Why did she cut canned replies?", "Why a crown instead of a VIP alert?", "What did research find?", "What changed after launch?"],
+  analyst: ["Why Cursor, not Figma?", "When is AI the right tool?", "How does Rana use AI?", "Why does each step wait?"],
   echo: ["Why did Echo fail twice?", "How does Rana design for SaaS?", "What makes a good product?"],
 };
 
 export const TOPICS: Topic[] = [
+  {
+    id: "cursor-figma",
+    words: [/\bcursor\b.*\bfigma\b/, /\bfigma\b.*\bcursor\b/, /\bwhy cursor\b/, /\b(not|instead of|skip(ped)?) figma\b/],
+    answer:
+      "The CS Analytics Bot was a small, one-week tool built on a chat pattern people already know, so there wasn't much to explore screen by screen. She went straight to code with Cursor: for a small project with few details, that gets a working version in people's hands fastest.",
+    link: ANALYST,
+    next: ["When is AI the right tool?", "How does Rana use AI?"],
+  },
+  {
+    id: "ai-tradeoff",
+    words: [/\bwhen\b.*\bai\b/, /\bright tool\b/, /\bmaint(ain|enance)/, /\bupkeep\b/, /\bai\b.*\b(downside|trade-?off|cost)s?\b/, /\b(downside|trade-?off|cost)s?\b.*\bai\b/, /\bworth it\b/],
+    answer:
+      "When the project is small and the details are few. Building with AI gives a fast first version, but it costs more later: maintenance is harder, and small edits can take a lot of time. Fast to start, with upkeep to pay for.",
+    link: ANALYST,
+    next: ["Why Cursor, not Figma?", "How does Rana use AI?"],
+  },
+  {
+    id: "checkpoints",
+    words: [/\bwaits?\b/, /\bcheckpoints?\b/, /\bapprov/, /\bcancel/, /\beach step\b/],
+    answer:
+      "So a bad plan never turns into a report. In the CS Analytics Bot you see the plan before any data is pulled, and you can approve it or cancel it at every step. It's slower than a one-shot answer, in exchange for control over what you get.",
+    link: ANALYST,
+    next: ["How was it built?", "What is the CS Analytics Bot?"],
+  },
+  {
+    id: "canned",
+    words: [/\bcanned\b/, /\bsaved repl/, /\bnotebooks?\b/, /\bcut (the )?(a )?must\b/, /\bcut canned\b/],
+    answer:
+      "Two reasons. The team first made the chat readable enough that agents stopped needing other tools, because history and context were already there. And the goal was AI adoption: canned replies would let agents fall back on old habits instead of learning the AI drafts.",
+    link: PULSE,
+    next: ["Why a crown instead of a VIP alert?", "What did research find?"],
+  },
+  {
+    id: "vip",
+    words: [/\bvip\b/, /\bcrown\b/, /\balert\b/, /\bbuzz/],
+    answer:
+      "A stakeholder suggested a buzzing alert for VIP customers. Rana chose a crown on the chat instead: agents juggle several chats, and a buzz would interrupt the reply they're writing and add stress. A VIP chat that drifts close to breaching its SLA moves back to the top of the list.",
+    link: PULSE,
+    next: ["Why did she cut canned replies?", "What changed for team leads?"],
+  },
+  {
+    id: "dashboard",
+    words: [/\bdashboard\b/, /\bteam leads?\b/, /\bbreach/, /\bv2\b/, /\bsla\b/, /\breal[- ]time\b/],
+    answer:
+      "Team leads couldn't see where breaches came from in real time. v1 shipped live counts, a breach banner, and chats and agents tables. CSAT, closed chats and concurrency were cut, because none helped act on that screen. v2 adds View, Assign and Message Agent on the alert; it's proposed and not built, held back by engineering constraints.",
+    link: { label: "Try the proposed v2", to: "/work/pulse" },
+    next: ["What did research find?", "What changed after launch?"],
+  },
+  {
+    id: "gamification",
+    words: [/\bgamif/, /\bleaderboards?\b/, /\bbadges?\b/],
+    answer:
+      "On Pulse, gamification was a Won't (for now): it was an early MVP, and the PM agreed it could come onto the roadmap later. It's a real interest of hers: she has a Gamification certificate from the University of Pennsylvania, through Coursera, 2024.",
+    link: PULSE,
+    next: ["What is behavioral design?", "Why did she cut canned replies?"],
+  },
   {
     id: "who-poky",
     words: [/\bwho('?s| is| are)? (poky|you)\b/, /\bwhat('?s| is| are) (poky|you)\b/, /\bare you (an? )?(ai|bot|real|human|rana)\b/],
@@ -38,13 +94,13 @@ export const TOPICS: Topic[] = [
     words: [/\bresults?\b/, /\bimpact\b/, /\bmetrics?\b/, /\baht\b/, /\bhandling time\b/, /\boutcome\b/, /\bnumbers?\b/, /\bchanged after\b/, /\bsuccess\b/, /\breduc/, /\bcosts?\b/, /\bsav(e|ed|ings)\b/],
     answer:
       
-      "On Pulse, handling time dropped 20% in the first six months after agents onboarded, with no other workflow changes (per PM). Echo is still in development. The Analyst is a prototype. Those don't get a number yet.",
+      "On Pulse, average handling time dropped 20% in the first six months after agents onboarded, with no other workflow changes. The CS Analytics Bot is in use by leadership and the CS team, but it has no measured number, and Echo is still in development.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "How does she do research?"],
   },
   {
     id: "decisions",
-    words: [/\bdecisions?\b/, /\btrade-?offs?\b/, /\bcanned repl/, /\bvip\b/, /\bwhy did she\b/, /\bchoices?\b/],
+    words: [/\bdecisions?\b/, /\btrade-?offs?\b/, /\bwhy did she\b/, /\bchoices?\b/],
     answer:
       
       "On Pulse she cut canned replies so agents would use the AI drafts, and used a crown for VIP instead of an alert that would interrupt the reply they were writing.",
@@ -61,19 +117,19 @@ export const TOPICS: Topic[] = [
   },
   {
     id: "pulse",
-    words: [/\bpulse\b/, /\bsupport platform\b/, /\bagent (chat|workspace|inbox)\b/, /\bproud(est)?\b/, /\bbest (project|work)\b/, /\bdashboard\b/],
+    words: [/\bpulse\b/, /\bsupport platform\b/, /\bagent (chat|workspace|inbox)\b/, /\bproud(est)?\b/, /\bbest (project|work)\b/],
     answer:
       
-      "Pulse is noon's support platform: agent chat, a live dashboard, a QA Center. She was the only designer, with a PM. Agents were leaving the chat for other tools. Handling time dropped 20% in the first six months (per PM).",
+      "Pulse is noon's internal support platform: the agent workspace and a live dashboard for team leads. She was the solo product designer, with a PM and engineering. Agents kept leaving the chat for other tools; now context, history and AI replies sit in the chat. Average handling time dropped 20% in the first six months.",
     link: PULSE,
     next: ["What changed after Pulse launched?", "What decisions did she make on Pulse?"],
   },
   {
     id: "analyst",
-    words: [/\bai analyst\b/, /\banalyst\b/, /\banalytics\b/, /\bfour agents\b/, /\bapprov/, /\bcs bot\b/, /\bchat ?bots?\b/, /\bconversational\b/],
+    words: [/\bai analyst\b/, /\banalyst\b/, /\banalytics\b/, /\bcs analytics bot\b/, /\bfour (agents|steps)\b/, /\bcs bot\b/, /\bchat ?bots?\b/, /\bconversational\b/, /\bhow does it work\b/, /\bwho uses\b/],
     answer:
       
-      "The Analyst is a chat. Four steps: plan, query, themes, report. Each one waits for a yes. Slower than one answer, because you can cancel a bad plan before it writes a report.",
+      "The CS Analytics Bot is a chat that leadership and the CS team use to investigate problems in customer support. They ask in plain language, and four steps run in order: plan, query, themes, report. Each one waits for them to approve it or cancel it, so a bad plan never turns into a report. Reports are saved to history, and the chat stays open for follow-up questions.",
     link: ANALYST,
     next: ["How was it built?", "How does she use AI?"],
   },
@@ -82,7 +138,7 @@ export const TOPICS: Topic[] = [
     words: [/\bhow (was it|did she) (build|built|make|made|code)/, /\bvibe/, /\bbuilt\b/, /\bcode\b/, /\bcoding\b/, /\bprototyp/, /\bdevelop(er)?\b/],
     answer:
       
-      "She prototypes in code. Pulse click-throughs were Cursor and Claude. The Analyst went from idea to a working chat in about a week.",
+      "She benchmarked AI chat tools like Notion and Claude, so it would feel familiar, then designed and built the CS Analytics Bot in code with Cursor. One week, from idea to a tool the CS team uses.",
     link: ANALYST,
     next: ["How does she use AI?", "What tools does she use?"],
   },
@@ -117,9 +173,9 @@ export const TOPICS: Topic[] = [
     id: "ai",
     words: [/\bai\b/, /\bllms?\b/, /\bclaude\b/, /\bgpt\b/, /\bartificial intelligence\b/, /\bmachine learning\b/, /\bcursor\b/, /\bfuture of\b/, /\bchang(e|es|ing) (product )?design\b/],
     answer:
-      "She designs AI into the product (Pulse replies, the Analyst) and she uses Claude and Cursor to build. Prototypes in code, in days.",
+      "She designs AI into the product (AI replies in Pulse, the CS Analytics Bot) and she prototypes in code with Claude and Cursor, in days.",
     link: ANALYST,
-    next: ["How does the AI Analyst work?", "What did Rana design at noon?"],
+    next: ["When is AI the right tool?", "Why Cursor, not Figma?"],
   },
   {
     id: "good-product",
@@ -137,10 +193,10 @@ export const TOPICS: Topic[] = [
   },
   {
     id: "research",
-    words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/],
+    words: [/\bresearch\b/, /\binterviews?\b/, /\busers?\b/, /\bfocus groups?\b/, /\bdovetail\b/, /\bdiscovery\b/, /\bfind(ings?)?\b/, /\bfound\b/, /\bhow did (she|rana) research\b/],
     answer:
       
-      "Pulse: 6 interviews, 2 focus groups in Arabic and English, a team-lead session. Notes in Dovetail. Agents were looking in other tools for details that were already in the chat.",
+      "Pulse research ran in rounds with agents and team leads: interviews, 2 focus groups in Arabic and English and a team-lead workflow session, synthesised in Dovetail. In one round of 6 agent interviews, 4 had no order or complaint history in the chat, and all 6 kept canned replies in their own notebooks. Agents also opened other tools for details that were already on the screen.",
     link: PULSE,
     next: ["What decisions did she make on Pulse?", "What tools does she use?"],
   },
@@ -194,9 +250,9 @@ export const TOPICS: Topic[] = [
     words: [/\bwhy (should|would) (we|i|you)\b/, /\bwhy rana\b/, /\bstrengths?\b/, /\bdifferent\b/, /\bstand out\b/, /\bunique\b/],
     answer:
       
-      "She can design it and build it. Pulse shipped; handling time dropped 20% (per PM). The Analyst went from idea to working code in about a week.",
+      "She can design it and build it. Pulse shipped and average handling time dropped 20% in the first six months. The CS Analytics Bot went from idea to a shipped tool in one week.",
     link: PULSE,
-    next: ["What changed after Pulse launched?", "How does the AI Analyst work?"],
+    next: ["What changed after Pulse launched?", "How does the CS Analytics Bot work?"],
   },
   {
     id: "hire",
@@ -218,16 +274,16 @@ export const TOPICS: Topic[] = [
     words: [/\bcontact\b/, /\bemail\b/, /\breach\b/, /\blinkedin\b/, /\btalk to\b/, /\bcall\b/, /\bmeet\b/, /\bphone\b/],
     answer: `Email is best: ${EMAIL}. She's on LinkedIn too — a real conversation beats anything I can tell you.`,
     link: MAIL,
-    next: ["What did Rana design at noon?", "How does the AI Analyst work?"],
+    next: ["What did Rana design at noon?", "How does the CS Analytics Bot work?"],
   },
   {
     id: "noon",
     words: [/\bnoon\b/, /\bdesign(ed)? at\b/, /\bcurrent (job|role|work)\b/, /\bwhat does she do\b/, /\bprojects?\b/, /\bportfolio\b/, /\bwork(ed)? on\b/],
     answer:
       
-      "At noon she's the only designer on the customer-support tech squad. Pulse is the agent platform. There's an analytics chat, and Echo, a new CRM.",
+      "At noon she's the only designer on the customer-support tech squad. Pulse is the agent platform. There's the CS Analytics Bot, a chat for investigating support problems, and Echo, a new CRM.",
     link: PULSE,
-    next: ["What changed after Pulse launched?", "How does the AI Analyst work?"],
+    next: ["What changed after Pulse launched?", "How does the CS Analytics Bot work?"],
   },
   {
     id: "about",
@@ -239,8 +295,8 @@ export const TOPICS: Topic[] = [
   {
     id: "offtopic",
     words: [/\bweather\b/, /\bjoke\b/, /\bsing\b/, /\bpoem\b/, /\brecipe\b/, /\bfootball\b|\bsoccer\b/, /\bmovie\b/, /\bmeaning of life\b/, /\bfavou?rite (food|color|colour)\b/],
-    answer: "That's outside what I know. Try me on Rana's work — Pulse, the AI Analyst, or how she researches.",
-    next: ["What did Rana design at noon?", "How does the AI Analyst work?"],
+    answer: "That's outside what I know. Try me on Rana's work: Pulse, the CS Analytics Bot, or how she researches.",
+    next: ["What did Rana design at noon?", "How does the CS Analytics Bot work?"],
   },
   {
     id: "hello",

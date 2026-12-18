@@ -4,21 +4,11 @@ import { Dots, Footer, Nav } from "../components/Chrome";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
-type Piece = {
-  title: string;
-  play: "queen" | "wheel" | "kemet";
-  year?: string;
-  image: string;
-  alt: string;
-  verse?: string;
-  idea: string;
-  tools: string[];
-};
+type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[] };
 
 const pieces: Piece[] = [
   {
     title: "Queen Falling",
-    play: "queen",
     year: "2019",
     image: "/images/hand/queen-falling.webp",
     alt: "An ink collage of a queen in profile, filled with small drawn icons",
@@ -28,7 +18,6 @@ const pieces: Piece[] = [
   },
   {
     title: "3D Color Wheel",
-    play: "wheel",
     year: "2019",
     image: "/images/hand/color-wheel.webp",
     alt: "A hand-cut paper color wheel arranged as a starburst",
@@ -37,7 +26,6 @@ const pieces: Piece[] = [
   },
   {
     title: "Kemet",
-    play: "kemet",
     year: "2019",
     image: "/images/hand/halftone.webp",
     alt: "A film sheet of a halftone portrait laid over a map",
@@ -98,7 +86,7 @@ export function Handcrafted() {
           {pieces.map((p, i) => (
             <li key={p.title}>
               <button type="button" className="gallery__item" onClick={() => show(i)}>
-                <span className="gallery__frame" data-piece={p.play}>
+                <span className="gallery__frame">
                   <img src={asset(p.image)} alt={p.alt} loading="lazy" />
                 </span>
                 <span className="gallery__title">{p.title}</span>
@@ -181,7 +169,7 @@ export function Handcrafted() {
           </div>
         </div>
       ) : null}
-      <Poky play="craft" starters={PAGE_STARTERS.handcrafted} />
+      <Poky starters={PAGE_STARTERS.handcrafted} />
       <Footer plain />
     </div>
   );

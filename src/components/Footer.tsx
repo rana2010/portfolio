@@ -61,7 +61,7 @@ export function Footer({
     return (
       <footer className="site-footer site-footer--case">
         <Link className="ds-next" to={next.to} viewTransition>
-          <span className="ds-next__label">Next</span>
+          <span className="sr-only">Next project: </span>
           <span className="ds-next__title">{next.name}</span>
         </Link>
         {base(true)}

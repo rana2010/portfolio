@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Dots, Footer, Nav } from "../components/Chrome";
+import { CaseThread } from "../components/CaseThread";
+import { CaseSection as Section } from "../components/CaseSection";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 import { Laptop } from "../components/Laptop";
@@ -29,8 +31,8 @@ const SNIPPET = `export default function Step1Discovery({ prompt, onPromptChange
 const STEPS = [
   { name: "Plan", line: "Turns the question into an analysis plan." },
   { name: "Query", line: "Pulls the support data the plan needs." },
-  { name: "Themes", line: "Groups the reasons and shows the charts first." },
-  { name: "Report", line: "Writes an editable brief, saved to history." },
+  { name: "Themes", line: "Groups the reasons and shows them as charts." },
+  { name: "Report", line: "Writes the report and saves it to history. The chat stays open for follow-up questions." },
 ];
 
 type Token = { kind: string; text: string };
@@ -72,7 +74,7 @@ function fitPrototype(e: React.SyntheticEvent<HTMLIFrameElement>) {
   tryCollapse();
 }
 
-// The prototype was designed for a laptop screen. On wide pages it is rendered at a real laptop
+// The prototype was designed for a laptop screen. In the story column (and wider) it is rendered at a real laptop
 // size and scaled down to fit, so it keeps its proportions instead of being squeezed; on narrow
 // screens it fills the frame at its own size (with the sidebar collapsed, see fitPrototype).
 const SCREEN = { w: 1280, h: 800 };
@@ -82,7 +84,7 @@ function useScreenScale() {
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => setScale(el.clientWidth >= 720 ? el.clientWidth / SCREEN.w : null);
+    const fit = () => setScale(el.clientWidth >= 480 ? el.clientWidth / SCREEN.w : null); // the story column is ~700px
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -100,132 +102,152 @@ export function Analyst() {
   }, []);
 
   return (
-    <div className="page case analyst">
+    <div className="page case ds-case analyst">
       <Dots />
+      <CaseThread />
       <Nav />
       <main>
-        <header className="case-hero">
-          <p className="case-kicker">noon · internal tool</p>
-          <h1 className="case-title">CS Analytics Bot</h1>
-          <p className="case-summary">A chat that answers questions about support data.</p>
-          <ul className="tags">
-            <li>AI agents</li>
-            <li>Chat UI</li>
-            <li>Coded prototype</li>
-          </ul>
-          <dl className="glance">
-            <div><dt>Role</dt><dd>Designer and builder</dd></div>
-            <div><dt>Built with</dt><dd>Cursor, Claude</dd></div>
-            <div><dt>Time</dt><dd>One week</dd></div>
-            <div><dt>Used by</dt><dd>Leadership, CS team</dd></div>
-          </dl>
-        </header>
-        <section className="case-block">
-          <h2>The question</h2>
-          <p className="statement">Why do customers contact support again after they have already filed a complaint?</p>
-          <p className="support">
-            I designed and coded a chat that answers questions like this about support data. One week.
-          </p>
-        </section>
-        <section className="case-block">
-          <h2>How it works</h2>
-          <p className="support">
-            You ask in a chat. Four steps run in order. Each one waits for you to approve or cancel.
-          </p>
-          <ol className="analyst-steps">
-            {STEPS.map((step, i) => (
-              <li key={step.name}>
-                <span className="analyst-steps__n">{i + 1}</span>
-                <h3>{step.name}</h3>
-                <p>{step.line}</p>
-                <span className="analyst-steps__gate">Approve or cancel</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className="case-block">
-          <h2>The decision</h2>
-          <p className="statement">Each step waits. You can stop a bad plan.</p>
-          <p className="support">
-            Slower than one answer. You see each step, and you can cancel before it writes a report.
-          </p>
-        </section>
-        <section className="case-block">
-          <h2>How I built it</h2>
-          <p className="support">
-            Claude for the research and the UI. Cursor for the code. A week.
-          </p>
-        </section>
-        <section className="case-block">
-          <h2>Try it, or read the code</h2>
-        <Laptop label="CS Analytics Bot, interactive">
-        <section className="stage" aria-label="CS Analytics Bot prototype">
-          <div className="stage-bar">
-            <div className="seg" role="tablist" aria-label="View">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "preview"}
-                className={mode === "preview" ? "is-on" : undefined}
-                onClick={() => setMode("preview")}
-              >
-                Preview
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "code"}
-                className={mode === "code" ? "is-on" : undefined}
-                onClick={() => setMode("code")}
-              >
-                Code
-              </button>
+        <div className="ds-split">
+          <aside className="ds-intro">
+            <div className="ds-intro__head">
+              <p className="ds-intro__eyebrow">
+                <span>CS Analytics Bot</span>
+                <span> · noon</span>
+              </p>
+              <h1 className="ds-intro__title">Why do customers come back after they complain?</h1>
+              <p className="ds-intro__lede">
+                noon’s internal customer support team needed a way to investigate questions like this in their own support
+                data. I designed and coded a chat that does it.
+              </p>
             </div>
-          </div>
-
-          {mode === "preview" ? (
-            <div
-              ref={box}
-              className={scale ? "stage-preview stage-preview--live is-scaled" : "stage-preview stage-preview--live"}
-              style={scale ? ({ "--s": scale } as React.CSSProperties) : undefined}
-              role="tabpanel"
-            >
-              <iframe
-                title="CS AI Analyst prototype"
-                src={ANALYST_PREVIEW_SRC}
-                loading="lazy"
-                onLoad={fitPrototype}
-              />
-            </div>
-          ) : (
-            <div className="stage-code" role="tabpanel">
-              <div className="code-file">
-                <span>JS</span>
-                {SNIPPET_PATH}
+            <dl className="ds-intro__meta">
+              <div className="ds-intro__result">
+                <dt>Used by</dt>
+                <dd>Leadership and CS team</dd>
               </div>
-              <pre>
-                {SNIPPET.split("\n").map((line, index) => (
-                  <div key={index}>
-                    <span className="ln">{index + 1}</span>
-                    <code>
-                      {tokenize(line).map((token, tokenIndex) => (
-                        <span key={tokenIndex} className={token.kind}>
-                          {token.text}
-                        </span>
-                      ))}
-                    </code>
-                  </div>
-                ))}
-              </pre>
+              <div>
+                <dt>Role</dt>
+                <dd>Designer and builder</dd>
+              </div>
+              <div>
+                <dt>Timeline</dt>
+                <dd>One week</dd>
+              </div>
+              <div>
+                <dt>Platform</dt>
+                <dd>Web</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>Shipped</dd>
+              </div>
+              <div>
+                <dt>Built with</dt>
+                <dd>Cursor</dd>
+              </div>
+            </dl>
+          </aside>
+
+          <div className="ds-story">
+            <div className="ds-hero-compare">
+              <div className="pv-compare">
+              <div className="pv-tabs" role="tablist" aria-label="View">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "preview"}
+                  className={mode === "preview" ? "is-on" : undefined}
+                  onClick={() => setMode("preview")}
+                >
+                  Preview
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === "code"}
+                  className={mode === "code" ? "is-on" : undefined}
+                  onClick={() => setMode("code")}
+                >
+                  Code
+                </button>
+              </div>
+              <Laptop label="CS Analytics Bot, interactive">
+                <section className="stage" aria-label="CS Analytics Bot prototype">
+
+                  {mode === "preview" ? (
+                    <div
+                      ref={box}
+                      className={scale ? "stage-preview stage-preview--live is-scaled" : "stage-preview stage-preview--live"}
+                      style={scale ? ({ "--s": scale } as React.CSSProperties) : undefined}
+                      role="tabpanel"
+                    >
+                      <iframe title="CS AI Analyst prototype" src={ANALYST_PREVIEW_SRC} loading="lazy" onLoad={fitPrototype} />
+                    </div>
+                  ) : (
+                    <div className="stage-code" role="tabpanel">
+                      <div className="code-file">
+                        <span>JS</span>
+                        {SNIPPET_PATH}
+                      </div>
+                      <pre>
+                        {SNIPPET.split("\n").map((line, index) => (
+                          <div key={index}>
+                            <span className="ln">{index + 1}</span>
+                            <code>
+                              {tokenize(line).map((token, tokenIndex) => (
+                                <span key={tokenIndex} className={token.kind}>
+                                  {token.text}
+                                </span>
+                              ))}
+                            </code>
+                          </div>
+                        ))}
+                      </pre>
+                    </div>
+                  )}
+                </section>
+              </Laptop>
+              </div>
+              <p className="ds-note">
+                <span className="ds-note__lead">Try it: sample data, made up for this demo</span>
+                <span className="ds-note__credit">No real noon numbers</span>
+              </p>
             </div>
-          )}
-        </section>
-        </Laptop>
-          <p className="analyst-note">Sample data, made up for this demo. No real noon numbers.</p>
-        </section>
+
+            <Section label="What it’s for">
+              <p>
+                Leadership and the CS team ask about a problem in plain language, like the one in the title, and get an
+                answer from the support data, with charts.
+              </p>
+            </Section>
+
+            <Section label="How it works">
+              <p>
+                You ask in a chat. Four steps run in order, and each one waits for you to approve it or cancel it, so a bad
+                plan never turns into a report.
+              </p>
+              <ol className="analyst-steps">
+                {STEPS.map((step, i) => (
+                  <li key={step.name}>
+                    <span className="analyst-steps__n">{i + 1}</span>
+                    <h3>{step.name}</h3>
+                    <p>{step.line}</p>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+
+            <Section label="How I built it">
+              <p>
+                I benchmarked AI chat tools like Notion and Claude, so it would feel familiar from the first question, then
+                designed and built it in code with Cursor. One week, from idea to the version above.
+              </p>
+            </Section>
+          </div>
+        </div>
       </main>
       <Footer next={{ name: "Ticket Creation", to: "/work/echo" }} />
-      <Poky entrance="end" starters={PAGE_STARTERS.analyst} />
+      <Poky entrance="thread" starters={PAGE_STARTERS.analyst} />
     </div>
   );
 }
