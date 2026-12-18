@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { DOT_PITCH } from "./grid";
 import { pokyOut } from "./poky/summon";
 import { nearestLen, pluck } from "./linePluck";
-import { fired, INTRO_LINE, onIntro } from "./heroIntro";
 
 /* Home page reading thread (route from Rana's sketch). A quiet dotted line, drawn by your scroll, that runs
    underneath the content as one clean meander: level runs across the page joined by round turns at the edges.
@@ -257,21 +256,8 @@ export function ReadingPath() {
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
-      // on the web the line is the signature's ink carrying on: it leaves the nav signature's last stroke, drops just
-      // below the nav and runs right (clear of the nav links) before turning down to the hero. Phones: from the top.
-      const sig = phone ? null : document.querySelector(".site-nav__sig")?.getBoundingClientRect();
-      const navB = (document.querySelector(".site-nav")?.getBoundingClientRect().bottom ?? 64) + sy;
-      const tail = sig && sig.width ? { x: sig.left + sig.width * (1135 / 1142), y: sig.top + sy + sig.height * (330 / 489) } : null;
-      const start: V[] = tail
-        ? [
-            { x: tail.x, y: tail.y },
-            { x: gx(tail.x + P * 2), y: tail.y, r: P },
-            { x: gx(tail.x + P * 2), y: gy(navB + P * 0.6), r: P },
-            { x: gx(L + Wm * 0.85), y: gy(navB + P * 0.6) },
-          ]
-        : [{ x: gx(L + Wm * 0.85), y: -P * 2 }]; // from the very top of the page
       const route: V[] = [
-        ...start,
+        { x: gx(L + Wm * 0.85), y: -P * 2 }, // from the very top of the page
         { x: gx(L + Wm * 0.85), y: heroRunY }, // turning left above the hero text, clear of the label
         { x: edgeL, y: heroRunY }, // hugging the headline round its left
         { x: edgeL, y: gy(sub.b + P * (phone ? 2.4 : slim ? 1.6 : 1.2)) },
@@ -462,11 +448,8 @@ export function ReadingPath() {
     // and it stays snapped through relayouts (fonts, images) until the reader scrolls themselves
     const arriving = () => document.documentElement.classList.contains("arrive-work") && !readerMoved.current;
     const skipIntro = reduced || viewY() > 50 || arriving();
-    // the Home intro (SignatureIntro): the line waits for the signature, then draws from it more slowly, easing out
-    const fromSignature = document.documentElement.classList.contains("intro-run") || fired[INTRO_LINE]?.instant === false;
-    const introMs = fromSignature ? 750 : INTRO_MS;
     if (skipIntro) introClock.current ??= 0;
-    else if (!fromSignature) introClock.current ??= performance.now();
+    else introClock.current ??= performance.now();
     let introing = !skipIntro;
     const from = marks.introFrom;
     drawnSoFar = reduced || arriving() ? (reduced ? marks.total : drawnNow()) : skipIntro ? (drawnRef.current ?? drawnNow()) : (drawnRef.current ?? from);
@@ -478,8 +461,8 @@ export function ReadingPath() {
       lastTime = now;
       const target = drawnNow();
       if (introing && viewY() <= 8) {
-        const t = introClock.current == null ? 0 : Math.min(1, (now - introClock.current) / introMs);
-        drawnSoFar = from + (marks.introLen - from) * (fromSignature ? 1 - (1 - t) * (1 - t) : t);
+        const t = Math.min(1, (now - (introClock.current ?? now)) / INTRO_MS);
+        drawnSoFar = from + (marks.introLen - from) * t;
         if (t >= 1) introing = false;
       } else if (arriving()) {
         introing = false;
@@ -550,13 +533,6 @@ export function ReadingPath() {
       if (introing && y > 8) introing = false;
       if (!raf) raf = requestAnimationFrame(frame);
     };
-    const offIntro = fromSignature
-      ? onIntro(INTRO_LINE, ({ instant }) => {
-          if (instant) introing = false;
-          else introClock.current ??= performance.now();
-          if (!raf) raf = requestAnimationFrame(frame);
-        })
-      : () => {};
     frame();
     // a hovered project lights its ring on the line
     const onProject = (e: Event) => {
@@ -591,7 +567,6 @@ export function ReadingPath() {
       window.visualViewport?.removeEventListener("scroll", onScroll);
       window.visualViewport?.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
-      offIntro();
       reveal.forEach((b) => {
         b.el.classList.remove("is-reached");
       });
@@ -599,7 +574,7 @@ export function ReadingPath() {
   }, [marks, route]);
 
   return (
-    <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY} data-lane-y={route?.laneY}>
+    <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY} data-lane-y={route?.laneY} data-intro-x={route?.intro.x} data-intro-y={route?.intro.y}>
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
       {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}

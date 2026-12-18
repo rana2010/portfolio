@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { idleHop } from "./idleHop";
-import { GRAVITY, playPlatforms, simulate } from "./physics";
+import { playPlatforms, simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
-import { isAway, place, positionOf, reducedMotion, restOf, ripple } from "./stage";
+import { arcTo, isAway, place, positionOf, reducedMotion, restOf, ripple, settle, squash } from "./stage";
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
-import { INTRO_DONE, onIntro } from "../heroIntro";
+import { entranceWanted, markEntranceSeen } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -32,8 +32,8 @@ import { INTRO_DONE, onIntro } from "../heroIntro";
 //   kick      dribbled in from the left after `delay` (Handcrafted)
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
 //   end       dribbled in when the footer comes into view, with questions about that project
-//   hero      Home on the web: it drops off the end of the reading line in the hero once the intro is done
-//             (SignatureIntro), says hello and stays there until you play with it
+//   hero      Home on the web: drops off the end of the reading line, lands on "research-backed", hops down and
+//             says hello; at the bottom of the page it jumps onto "Say hi!" and docks in its corner
 //   thread    case studies on desktop: the reading thread's last dot swells into a white ball and Poky drops
 //             out of it (see CaseThread.tsx). Without the thread (phones, tablets): "end".
 
@@ -79,36 +79,83 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       return () => (window.clearTimeout(wait), stop());
     }
     if (entrance === "hero") {
-      // the drop of ink at the end of the line: falls from the hero dot, squashes, bounces, says hello
+      // Home on the web: Poky drops off the end of the reading line, lands on "research-backed" (the word dips under
+      // it), hops down and says hello. Skip (click, scroll, key), a return visit or reduced motion: it is just there.
       root.classList.add("poky-hero");
-      const off = onIntro(INTRO_DONE, ({ instant }) => {
-        const el = ball.current;
-        if (!el || now.current !== "waiting") return;
-        const dot = document.querySelector(".reading-path__head")?.getBoundingClientRect();
+      const el = ball.current;
+      if (!el) return () => root.classList.remove("poky-hero");
+      const play = entranceWanted();
+      markEntranceSeen();
+      const timers: number[] = [];
+      const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+      // the hero dot: where the line parks at the top of the page
+      const dot = () => {
+        const svg = document.querySelector<SVGSVGElement>(".reading-path");
+        const x = Number(svg?.dataset.introX), y = Number(svg?.dataset.introY);
+        if (!svg || !x || !y) return { x: window.innerWidth * 0.72, y: window.innerHeight * 0.3 };
+        const b = svg.getBoundingClientRect(); // the line's own coordinates, where it parks at the top of the page
+        return { x: b.left + x, y: b.top + y };
+      };
+      const spot = () => {
         const { r, y: floor } = restOf(el);
-        const cx = dot && dot.width ? dot.left + dot.width / 2 : window.innerWidth * 0.72;
-        const cy = dot && dot.width ? dot.top + dot.height / 2 : window.innerHeight * 0.3;
-        const x = Math.max(0, Math.min(window.innerWidth - 2 * r, cx - r));
+        return { x: Math.max(0, Math.min(window.innerWidth - 2 * r, dot().x - r)), y: floor };
+      };
+      const settleThere = () => {
+        stop();
+        timers.forEach(window.clearTimeout);
+        const at = spot();
         el.classList.add("is-in");
-        if (instant || reducedMotion()) {
-          place(el, x, floor, 0);
-          return go("resting", "hello");
-        }
-        place(el, x, Math.min(floor, cy - r), 0);
+        place(el, at.x, at.y, 0);
+        go("resting", "hello");
+      };
+      const enter = () => {
+        const word = document.querySelector<HTMLElement>(".home-hero__title em");
+        const w = word?.getBoundingClientRect();
+        const { r, size } = restOf(el);
+        const d = dot();
+        el.classList.add("is-in");
+        place(el, d.x - r, d.y - r, 0);
         go("moving");
-        // the first touch-down: a squash and a ripple through the dots
-        const fall = Math.max(0, floor - (cy - r));
-        const hit = window.setTimeout(() => {
-          ripple(x + r, floor + 2 * r, 1.1);
-          el.querySelector(".poky-mark")?.animate(
-            [{ scale: "1 1" }, { scale: "1.3 0.7", offset: 0.25 }, { scale: "0.92 1.1", offset: 0.6 }, { scale: "1 1" }],
-            { duration: 420, easing: "ease-out" },
-          );
-        }, Math.sqrt((2 * fall) / GRAVITY) * 1000);
-        const stopSim = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "hello"));
-        stop = () => (window.clearTimeout(hit), stopSim());
-      });
-      return () => (off(), stop(), root.classList.remove("poky-hero"));
+        if (!word || !w) return (stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "hello")));
+        // 1) off the dot and onto the word
+        const top = w.top + w.height * 0.16; // the top of the letters, not of the line box
+        // aim near the word's right end, close to the dot: a short, high hop, so it does not roll off the word
+        const aimX = w.left + w.width * 0.72;
+        const land = arcTo(el, aimX - r, top - size, 110);
+        later(land.t * 1000, () => {
+          squash(el);
+          ripple(aimX, top, 0.8);
+          word.animate([{ translate: "0 0" }, { translate: "0 7px", offset: 0.3 }, { translate: "0 -2px", offset: 0.7 }, { translate: "0 0" }], {
+            duration: 520,
+            easing: "ease-out",
+          });
+        });
+        stop = simulate(el, land, [{ left: w.left, right: w.right, top, kind: "piece" }], () => {
+          // 2) a beat on the word, then a hop down to its spot under the line, and hello
+          later(450, () => {
+            // a small hop off the word toward the dot's side; gentle sideways, so the bounces and the roll do not carry
+            // it across the screen
+            const at = spot();
+            const down = arcTo(el, at.x, at.y, 60);
+            const vx = Math.sign(down.vx) * Math.min(170, Math.abs(down.vx) * 0.5);
+            later(down.t * 1000, () => (squash(el), ripple(positionOf(el).x + r, at.y + size, 1)));
+            stop = simulate(el, { vx, vy: down.vy }, [], () => go("resting", "hello"));
+          });
+        });
+      };
+      const skip = () => now.current === "moving" && !document.querySelector(".poky__ball.is-held") && settleThere();
+      const skipOn = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
+      if (play) {
+        later(650, enter); // once the line has zipped in to the dot
+        skipOn.forEach((e) => window.addEventListener(e, skip, { capture: true, passive: true }));
+        later(6000, () => skipOn.forEach((e) => window.removeEventListener(e, skip, true)));
+      } else later(250, settleThere); // after the line has its dot
+      return () => {
+        stop();
+        timers.forEach(window.clearTimeout);
+        skipOn.forEach((e) => window.removeEventListener(e, skip, true));
+        root.classList.remove("poky-hero");
+      };
     }
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "summoned" : "end") : entrance;
     if (mode === "end") {
@@ -261,6 +308,47 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
       events.forEach((e) => window.removeEventListener(e, arm));
     };
   }, [landed]);
+
+  // hero: at the bottom of the page Poky jumps onto "Say hi!", stays a beat, then hops home to its corner and docks
+  useEffect(() => {
+    if (entrance !== "hero") return;
+    let done = false;
+    let stop = () => {};
+    const timers: number[] = [];
+    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const check = () => {
+      const el = ball.current;
+      if (done || !el || now.current !== "resting" || reducedMotion()) return;
+      if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 8) return;
+      const hi = document.querySelector<HTMLElement>(".hi__big")?.getBoundingClientRect();
+      if (!hi || hi.top < 60 || hi.bottom > window.innerHeight) return;
+      done = true;
+      const { r, size, x: homeX, y: homeY } = restOf(el);
+      const top = hi.top + hi.height * 0.12;
+      const tx = Math.max(hi.left, Math.min(hi.right - size, hi.left + hi.width * 0.55 - r));
+      const up = arcTo(el, tx, top - size, 90);
+      go("moving");
+      later(up.t * 1000, () => (squash(el), ripple(tx + r, top, 1)));
+      stop = simulate(el, up, [{ left: hi.left, right: hi.right, top, kind: "piece" }], () => {
+        later(900, () => {
+          const home = arcTo(el, homeX, homeY, 70);
+          later(home.t * 1000, () => squash(el));
+          stop = simulate(el, home, [], () => {
+            settle(el); // docked in its corner, as before
+            go("resting", "about");
+          });
+        });
+      });
+    };
+    const tick = window.setInterval(check, 400);
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.clearInterval(tick);
+      window.removeEventListener("scroll", check);
+      timers.forEach(window.clearTimeout);
+      stop();
+    };
+  }, [entrance]);
 
   // hero: at rest, Poky leans a little toward the cursor, as if it is watching it
   useEffect(() => {
