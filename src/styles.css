@@ -1885,6 +1885,7 @@ body { font-family: var(--font-sans); }
   position: relative;
   display: block;
   border-radius: 10px; /* softened, like a mounted print, not an app card */
+  box-shadow: 0 0 0 1px var(--line); /* a hairline edge, so white paper doesn't melt into the light theme */
   overflow: hidden; /* the piece itself, no mat: its own shape (aspect-ratio set from the image) on the dotted wall */
   transition: background 400ms var(--ease-expo);
 }

@@ -5,7 +5,7 @@ import { CraftThread } from "../components/CraftThread";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
-type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[]; medium: string; ratio: number }; // medium: the wall label's one line; ratio: the image's width / height
+type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; medium: string; ratio: number }; // medium: the wall label's one line; ratio: the image's width / height
 
 const pieces: Piece[] = [
   {
@@ -15,7 +15,6 @@ const pieces: Piece[] = [
     alt: "An ink collage of a queen in profile, filled with small drawn icons",
     verse: "I'd rather watch my kingdom fall, I want it all or not at all",
     idea: "An icon collage inspired by a line from Kingdom Fall by Claire Wyndham.",
-    tools: ["Paper", "Ink pen", "Tracing paper"],
     medium: "Ink pen and tracing paper",
     ratio: 613 / 708,
   },
@@ -25,7 +24,6 @@ const pieces: Piece[] = [
     image: "/images/hand/color-wheel.webp",
     alt: "A hand-cut paper color wheel arranged as a starburst",
     idea: "Every shade painted and cut by hand, from dark edges to a bright center.",
-    tools: ["Bristol paper", "Acrylic paint"],
     medium: "Acrylic on Bristol paper",
     ratio: 1205 / 1305,
   },
@@ -35,17 +33,10 @@ const pieces: Piece[] = [
     image: "/images/hand/halftone.webp",
     alt: "A film sheet of a halftone portrait laid over a map",
     idea: "An encrypted map of Egypt, “the Black Land”; a film sheet decodes its Nile.",
-    tools: ["Paper", "Ink pen", "Polka-dot film sheet"],
     medium: "Ink pen and a polka-dot film sheet",
     ratio: 1024 / 1005,
   },
 ];
-
-// "Paper, ink pen and tracing paper"
-const listOf = (items: string[]) =>
-  items.length < 2
-    ? items.join("")
-    : `${items.slice(0, -1).map((t, i) => (i ? t.toLowerCase() : t)).join(", ")} and ${items[items.length - 1].toLowerCase()}`;
 
 function slotOf(index: number, active: number, count: number) {
   let d = index - active;
@@ -62,6 +53,13 @@ export function Handcrafted() {
   const drag = useRef({ x: 0, swiped: false });
   const count = pieces.length;
   const show = (i: number | null) => setOpen(i);
+  // closing the viewer puts keyboard focus back on the piece you were looking at
+  const arts = useRef<(HTMLButtonElement | null)[]>([]);
+  const wasOpen = useRef<number | null>(null);
+  useEffect(() => {
+    if (open === null && wasOpen.current !== null) arts.current[wasOpen.current]?.focus({ preventScroll: true });
+    wasOpen.current = open;
+  }, [open]);
   const go = (step: number) => setOpen((i) => (i === null ? i : (i + step + count) % count));
   const jump = (to: number) => setOpen(to);
   const piece = open === null ? null : pieces[open];
@@ -104,7 +102,7 @@ export function Handcrafted() {
         <ol className="craft-rows">
           {pieces.map((p, i) => (
             <li key={p.title} className="craft-row" id={`piece-${i}`}>
-              <button type="button" className="craft-row__art" onClick={() => show(i)} aria-label={`Open ${p.title} full screen`}>
+              <button type="button" className="craft-row__art" ref={(el) => { arts.current[i] = el; }} onClick={() => show(i)} aria-label={`Open ${p.title} full screen`}>
                 <span className={loaded[i] ? "craft-row__frame is-loaded" : "craft-row__frame"} style={{ aspectRatio: p.ratio }}>
                   {!loaded[i] && (
                     <span className="stage-loader" aria-hidden="true">
@@ -192,7 +190,7 @@ export function Handcrafted() {
             </strong>
             {piece.verse ? <em>“{piece.verse}”</em> : null}
             <p>{piece.idea}</p>
-            <small>{listOf(piece.tools)}</small>
+            <small>{piece.medium}</small>
           </div>
           <div className="gallery-view__dots" onClick={(e) => e.stopPropagation()}>
             {pieces.map((p, i) => (
