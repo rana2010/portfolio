@@ -56,7 +56,7 @@ export function Poky({
   delay?: number;
   entrance?: Entrance;
   starters?: string[];
-  notes?: string[]; // case studies: Poky's comments, one halfway through the story, the last once it is home
+  notes?: string[]; // case studies: Poky's comments; the last is its sign-off once it is home, any before it come halfway
 }) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
@@ -255,7 +255,7 @@ export function Poky({
       let rolling = false;
       const rollOff = () => {
         rolling = true;
-        let v = 40;
+        let v = 160;
         let lastT = performance.now();
         const step = (t: number) => {
           raf = 0;
@@ -265,7 +265,7 @@ export function Poky({
           const dt = Math.min(0.032, (t - lastT) / 1000);
           lastT = t;
           const d = dirAt(L);
-          v += (180 + 2400 * Math.max(0, d.y)) * dt; // a nudge, then gravity along the slope
+          v += (650 + 2400 * Math.max(0, d.y)) * dt; // a push, then gravity along the slope
           L += v * dt;
           const at = spotAt(L);
           place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
@@ -283,7 +283,7 @@ export function Poky({
         if (!R) return void (raf = requestAnimationFrame(ride)); // the line is being re-laid (a resize): wait for it
         put(); // stays put on the line (the line itself does not move while the card is pinned)
         const f = (R.drawn() - R.top) / R.down; // how far through the story
-        if (f > 0.4) sayNote(0);
+        if (f > 0.4 && notes && notes.length > 1) sayNote(0); // with more than one comment, the first is halfway; the last is the sign-off
         if (f > 0.9 || R.dy() < -1) rollOff();
       };
       const wake = () => {
@@ -501,10 +501,10 @@ export function Poky({
     };
   }, [entrance]);
 
-  // hero: at rest, Poky leans a little toward the cursor, as if it is watching it, and braces when it is close
+  // at rest (every page), Poky leans a little toward the cursor, as if it is watching it, and braces when it is close
   useEffect(() => {
     const el = ball.current;
-    if (entrance !== "hero" || state !== "resting" || !el || reducedMotion()) return;
+    if (state !== "resting" || !el || reducedMotion()) return;
     const lean = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const b = el.getBoundingClientRect();
