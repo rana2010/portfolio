@@ -3,11 +3,11 @@ import { asset } from "../asset";
 import { Laptop } from "./Laptop";
 
 /* Click-through prototype of the final Create Ticket flow, built from Rana's own screens. Each step has one
-   hotspot on the real button (positions in % of the screen): Next, then Submit with a field missing. */
+   hotspot fitted to the real button (positions in % of the screen, measured from the images): Next, then Submit with a field missing. */
 const STEPS = [
-  { src: "/images/echo/echo-final-step1.webp", alt: "Step 1: department and layout", hint: "Choose the department and layout, then press Next", spot: { left: 93.6, top: 88.6, w: 5, h: 6.8 } },
-  { src: "/images/echo/echo-final-step2.webp", alt: "Step 2: the fields for this ticket", hint: "Only this ticket's fields appear. Press Submit", spot: { left: 92.6, top: 92.6, w: 5.9, h: 4.6 } },
-  { src: "/images/echo/echo-final-required.webp", alt: "A missed required field, flagged", hint: "A missed field is flagged. Press Submit to start again", spot: { left: 92.6, top: 86.2, w: 5.9, h: 4.6 } },
+  { src: "/images/echo/echo-final-step1.webp", alt: "Step 1: department and layout", hint: "Choose the department and layout, then press Next", spot: { left: 93.85, top: 88.7, w: 4.65, h: 4.25 } },
+  { src: "/images/echo/echo-final-step2.webp", alt: "Step 2: the fields for this ticket", hint: "Only this ticket's fields appear. Press Submit", spot: { left: 92.65, top: 92.75, w: 5.85, h: 4.3 } },
+  { src: "/images/echo/echo-final-required.webp", alt: "A missed required field, flagged", hint: "A missed field is flagged. Press Submit to start again", spot: { left: 92.65, top: 86.35, w: 5.85, h: 4.3 } },
 ];
 
 export function EchoFlow() {
