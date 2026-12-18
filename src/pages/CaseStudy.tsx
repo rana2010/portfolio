@@ -55,23 +55,49 @@ export function CaseStudy() {
             <dl className="ds-intro__meta">
               <div className="ds-intro__result">
                 <dt>Result</dt>
-                <dd>Average handling time down 20% in 6 months</dd>
+                <dd>
+                  20% lower average handling time
+                  <span className="ds-intro__sub">First 6 months, no other workflow changes</span>
+                </dd>
               </div>
               <div>
                 <dt>Role</dt>
-                <dd>Solo designer, with PM and engineering</dd>
+                <dd>Solo product designer</dd>
+              </div>
+              <div className="m-hide">
+                <dt>With</dt>
+                <dd className="ds-intro__list">
+                  <span>PM</span>
+                  <span>Engineering</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Timeline</dt>
+                <dd>12 months</dd>
+              </div>
+              <div className="m-hide">
+                <dt>Platform</dt>
+                <dd>Web</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>Shipped</dd>
+              </div>
+              <div>
+                <dt>Research</dt>
+                <dd className="ds-intro__list">
+                  <span>6 agent interviews</span>
+                  <span>2 bilingual focus groups</span>
+                  <span>1 team-lead workflow session</span>
+                </dd>
               </div>
               <div>
                 <dt>Designed</dt>
-                <dd>Agent workspace, team-lead dashboard, visual system</dd>
-              </div>
-              <div className="m-hide">
-                <dt>Research</dt>
-                <dd>6 agent interviews, 2 focus groups, 1 team-lead session</dd>
-              </div>
-              <div>
-                <dt>Shipped</dt>
-                <dd>Web, over 12 months</dd>
+                <dd className="ds-intro__list">
+                  <span>Agent workspace</span>
+                  <span>Team-lead dashboard</span>
+                  <span>Visual system</span>
+                </dd>
               </div>
             </dl>
           </aside>
