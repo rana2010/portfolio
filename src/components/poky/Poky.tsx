@@ -102,6 +102,7 @@ export function Poky({
       const play = entranceWanted();
       const timers: number[] = [];
       const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+      let gone = false; // unmounted (or React's second mount in development) before the fonts were in
       // the hero dot: where the line parks at the top of the page
       const dot = () => {
         const svg = document.querySelector<SVGSVGElement>(".reading-path");
@@ -137,7 +138,9 @@ export function Poky({
         const top = w.top + w.height * 0.16; // the top of the letters, not of the line box
         const aimX = w.left + w.width * 0.72;
         place(el, aimX - r, -size, 0);
-        later(Math.sqrt((2 * top) / 2400) * 1000, () => {
+        const V0 = 700; // already falling as it comes into view, so there is no slow, floaty start
+        const drop = top - r; // from just above the screen to the word
+        later(((-V0 + Math.sqrt(V0 * V0 + 2 * 2400 * drop)) / 2400) * 1000, () => {
           squash(el);
           ripple(aimX, top, 0.9);
           word.animate([{ translate: "0 0" }, { translate: "0 8px", offset: 0.3 }, { translate: "0 -2px", offset: 0.7 }, { translate: "0 0" }], {
@@ -158,7 +161,7 @@ export function Poky({
           later(jump.t * 1000, () => (squash(el), dip(), ripple(tx + r, top, 0.6)));
           stop = simulate(el, { vx: jump.vx, vy: jump.vy }, onWord, () => later(120, then));
         };
-        stop = simulate(el, { vx: 0, vy: 0 }, onWord, () => {
+        stop = simulate(el, { vx: 0, vy: V0 }, onWord, () => {
           // 2) a couple of hops along the word, then a hop down off it to the bottom of the screen, and hello
           later(200, () => hop(0.45, 50, () => hop(0.2, 36, hopDown)));
         });
@@ -175,11 +178,14 @@ export function Poky({
       const skip = () => now.current === "moving" && !document.querySelector(".poky__ball.is-held") && settleThere();
       const skipOn = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
       if (play) {
-        later(500, enter); // a beat after the page is up
+        // as soon as the page has painted and its fonts are in (the headline's size is final): no fixed wait
+        const ready = document.fonts?.ready ?? Promise.resolve();
+        ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => !gone && later(80, enter))));
         skipOn.forEach((e) => window.addEventListener(e, skip, { capture: true, passive: true }));
         later(6000, () => skipOn.forEach((e) => window.removeEventListener(e, skip, true)));
       } else later(250, settleThere); // after the line has its dot
       return () => {
+        gone = true;
         stop();
         timers.forEach(window.clearTimeout);
         skipOn.forEach((e) => window.removeEventListener(e, skip, true));

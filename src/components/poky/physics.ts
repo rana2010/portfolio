@@ -65,7 +65,7 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
   };
 
   const frame = (now: number) => {
-    const dt = Math.min(0.032, (now - last) / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000); // a slow frame moves it on in real time (no slow motion); landings are found by crossing, so a long step cannot pass through
     last = now;
     vy += GRAVITY * dt;
     const prevBottom = y + size;
