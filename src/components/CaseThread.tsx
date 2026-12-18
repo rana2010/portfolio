@@ -3,6 +3,7 @@ import { DOT_PITCH } from "./grid";
 import { nearestLen, pluck } from "./linePluck";
 import { roundRoute } from "./roundRoute";
 import { pokyOut, summonPoky } from "./poky/summon";
+import { threadRide } from "./threadRide";
 
 // The reading thread on a case study, in Home's style: small orange dots, a head dot at the tip, long runs joined by
 // big round turns. It is pinned to the intro card: the run in from the edge of the screen above the card is already
@@ -267,9 +268,11 @@ export function CaseThread() {
       if (side != null) pluck(ds.rings, ringEls, hitLen, k ?? 0.7, side);
     };
     onScroll();
+    threadRide.current = { svg: el, pts: ds.all, top: ds.top, down: ds.down, drawn: () => drawn, dy: () => dyNow };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("line-hit", onLineHit);
     return () => {
+      threadRide.current = null;
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("line-hit", onLineHit);
       window.clearTimeout(waitTimer);

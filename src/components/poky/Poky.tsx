@@ -8,6 +8,7 @@ import { arcTo, isAway, place, positionOf, reducedMotion, restOf, ripple, settle
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
 import { playBall } from "../ball/playBall";
+import { threadRide } from "../threadRide";
 import { entranceWanted, markEntranceSeen } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
@@ -35,22 +36,33 @@ import { entranceWanted, markEntranceSeen } from "../heroIntro";
 //   end       dribbled in when the footer comes into view, with questions about that project
 //   hero      Home on the web: drops off the end of the reading line, lands on "research-backed", hops down and
 //             says hello; at the bottom of the page it jumps onto "Say hi!" and docks in its corner
-//   thread    case studies on desktop: drops onto the thread's first run, rolls along it as you scroll, rolls over
-//             the corner and falls to the bottom of the screen. Without the thread (phones, tablets): "end".
+//   thread    case studies on desktop: rolls in along the thread's first run and rides the line as you read, then
+//             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "hi, I’m Poky! help me get to the bottom? 👇" };
+const TIPS = { note: "", ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "hi, I’m Poky! help me get to the bottom? 👇" };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
 
 type Entrance = "kick" | "summoned" | "end" | "thread" | "hero";
 
-export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: number; entrance?: Entrance; starters?: string[] }) {
+export function Poky({
+  delay = 2500,
+  entrance = "kick",
+  starters,
+  notes,
+}: {
+  delay?: number;
+  entrance?: Entrance;
+  starters?: string[];
+  notes?: string[]; // case studies: what Poky says as it rides the line (start, about a third, near the end)
+}) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
   const [tip, setTip] = useState<Tip | null>(null);
   const [hover, setHover] = useState(false);
+  const [note, setNote] = useState("");
   const now = useRef<State>("waiting");
   now.current = state;
   const mustLeave = useRef(false); // after a move, the mouse has to leave Poky once before hover counts
@@ -160,77 +172,106 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
     }
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "rail" : "end") : entrance;
     if (mode === "rail") {
-      // Case studies on desktop: Poky drops onto the thread's first run (the line along the top, above the card) and
-      // sits on it. As you scroll it rolls along the line to the corner, rolls over it, falls to the bottom of the
-      // screen and hops into its corner. Scroll back up while it is still on the line and it rolls back. Drag it off and it is just Poky.
+      // Case studies on desktop: Poky rolls in from the left edge of the screen along the thread's first run (the line
+      // above the card) and stops on it. Then it rides the line with the reader: as you scroll it rolls to the corner,
+      // round it and down the gap, staying with the line's head (the reading stepper), with a few comments on the way.
+      // When the line reaches the bottom of the card, it falls off the end and hops into its corner.
+      // Scroll back up and it rolls back. Drag it off and it is just Poky.
       // Reduced motion, or a page opened part-way down: it is simply in its corner.
       const el = ball.current;
       if (!el) return;
       const timers: number[] = [];
-      let onRail = false;
-      let run: SVGCircleElement[] = [];
-      const ROLL = () => window.innerHeight * 0.6; // the scroll it takes to roll the length of the line
-      // the first run of the thread, on screen: its dots in path order while they stay level
-      const findRun = () => {
-        const dots = Array.from(document.querySelectorAll<SVGCircleElement>(".case-thread__dot.is-on"));
-        if (dots.length < 10) return false;
-        const y0 = dots[0].getBoundingClientRect().top;
-        const k = dots.findIndex((d) => Math.abs(d.getBoundingClientRect().top - y0) > 1.5);
-        run = dots.slice(0, k < 0 ? dots.length : k);
-        return run.length > 10;
-      };
-      const rail = () => {
-        const a = run[0].getBoundingClientRect(), b = run[run.length - 1].getBoundingClientRect();
-        const intro = document.querySelector<HTMLElement>(".ds-intro")?.getBoundingClientRect();
-        const end = b.left + b.width / 2;
-        const from = Math.min(end - 160, intro ? intro.left + intro.width * 0.3 : end * 0.4);
-        return { y: a.top + a.height / 2, from, end };
-      };
+      let raf = 0;
+      let L = 0; // where Poky is along the line (path length)
+      let said = 0; // comments made so far
       const home = () => {
         el.classList.add("is-in");
         settle(el);
         go("resting", "ask");
       };
-      const roll = () => {
-        if (!onRail) return;
-        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return (onRail = false); // picked up
-        const { r, size } = restOf(el);
-        const { y, from, end } = rail();
-        const p = Math.max(0, Math.min(1, window.scrollY / ROLL()));
-        const x = from + (end - from) * p;
-        if (p < 1) return place(el, x - r, y - size - 1, ((x - from) / r) * 57.3);
-        // over the corner: it rolls off the line and falls to the bottom of the screen
-        place(el, end - r, y - size - 1, ((end - from) / r) * 57.3); // a fast scroll: from the corner, not mid-line
-        onRail = false;
+      // a point on the line, on screen, and Poky's top-left when it rides there (on the outside of the line)
+      const spotAt = (len: number) => {
+        const R = threadRide.current!;
+        const { r } = restOf(el);
+        const step = R.pts[1].len - R.pts[0].len;
+        const i = Math.max(0, Math.min(R.pts.length - 2, Math.floor(len / step)));
+        const a = R.pts[i], b = R.pts[i + 1];
+        const dl = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const tx = (b.x - a.x) / dl, ty = (b.y - a.y) / dl;
+        const k = len < 0 ? len : len - a.len; // before the line starts: off the left edge, on its level
+        const box = R.svg.getBoundingClientRect();
+        const x = box.left + a.x + tx * k + ty * (r + 1.5);
+        const y = box.top + R.dy() + a.y + ty * k - tx * (r + 1.5);
+        return { x: x - r, y: y - r };
+      };
+      const put = () => {
+        const at = spotAt(L);
+        place(el, at.x, at.y, (L / restOf(el).r) * 57.3);
+      };
+      const fallOff = () => {
         go("moving");
-        stop = simulate(el, { vx: 240, vy: 0 }, [], () => {
+        stop = simulate(el, { vx: 90, vy: 0 }, [], () => {
           // then a small hop into its corner, so it does not sit on the text
           const rest = restOf(el);
           const hop = arcTo(el, rest.x, rest.y, 40);
           stop = simulate(el, { vx: hop.vx, vy: hop.vy }, [], () => (settle(el), go("resting", "about")));
         });
       };
-      const drop = () => {
-        if (!findRun()) return timers.length < 20 ? timers.push(window.setTimeout(drop, 150)) : home(); // the line is not drawn yet
-        if (reducedMotion() || window.scrollY > 40) return home();
-        const { r, size } = restOf(el);
-        const { y, from } = rail();
-        el.classList.add("is-in");
-        place(el, from - r, -size, 0);
-        go("moving");
-        // simulate plucks the line where it lands (kind "line")
-        stop = simulate(el, { vx: 0, vy: 0 }, [{ left: from - 40, right: from + 40, top: y - 1, kind: "line" }], () => {
-          go("resting");
-          onRail = true;
-          roll(); // in case they scrolled while it fell
-        });
+      const sayNote = (i: number) => {
+        if (said > i || !notes?.[i]) return;
+        said = i + 1;
+        setNote(notes[i]);
+        go("resting", "note");
       };
-      timers.push(window.setTimeout(drop, 600));
-      window.addEventListener("scroll", roll, { passive: true });
+      const ride = () => {
+        raf = 0;
+        const R = threadRide.current;
+        if (!R || now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return; // picked up or chatting: free
+        const restL = R.top * 0.3;
+        const p = Math.max(0, Math.min(1, window.scrollY / (window.innerHeight * 0.45)));
+        const target = p < 1 ? restL + (R.top - restL) * p : Math.max(R.top, R.drawn());
+        L += (target - L) * 0.22;
+        const end = R.top + R.down;
+        if (L >= end - 2 && R.drawn() >= end - 1) {
+          L = end;
+          put();
+          return fallOff(); // the end of the stepper: it falls off the line
+        }
+        put();
+        const f = (L - R.top) / R.down;
+        if (f > 0.35) sayNote(1);
+        if (f > 0.75) sayNote(2);
+        raf = requestAnimationFrame(ride);
+      };
+      const wake = () => {
+        if (!raf && now.current === "resting" && L > 0) raf = requestAnimationFrame(ride);
+      };
+      const rollIn = () => {
+        const R = threadRide.current;
+        if (!R || R.pts.length < 10) return timers.length < 20 ? timers.push(window.setTimeout(rollIn, 150)) : home(); // no line yet
+        if (reducedMotion() || window.scrollY > 40) return home();
+        const restL = R.top * 0.3, from = -3 * restOf(el).size, t0 = performance.now(), T = 1300;
+        el.classList.add("is-in");
+        go("moving");
+        const roll = (t: number) => {
+          const k = Math.min(1, (t - t0) / T);
+          L = from + (restL - from) * (1 - Math.pow(1 - k, 3)); // rolls in, slowing down
+          put();
+          if (k < 1) return (raf = requestAnimationFrame(roll));
+          raf = 0;
+          go("resting");
+          sayNote(0);
+          wake();
+        };
+        raf = requestAnimationFrame(roll);
+      };
+      timers.push(window.setTimeout(rollIn, 600));
+      window.addEventListener("scroll", wake, { passive: true });
       return () => {
         stop();
+        cancelAnimationFrame(raf);
         timers.forEach(window.clearTimeout);
-        window.removeEventListener("scroll", roll);
+        window.removeEventListener("scroll", wake);
       };
     }
     if (mode === "end") {
@@ -455,7 +496,7 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
         <PokyMark />
         {tip && state === "resting" ? (
           <span className="poky__tip" role="status">
-            {TIPS[tip]}
+            {tip === "note" ? note : TIPS[tip]}
           </span>
         ) : null}
       </button>

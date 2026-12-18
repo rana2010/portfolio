@@ -3361,16 +3361,16 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   grid-template-columns: minmax(240px, 0.82fr) minmax(0, 1.4fr);
   column-gap: clamp(32px, 5vw, 88px);
   align-items: start;
-  padding-top: 16px;
+  padding-top: 40px;
 }
 .ds-intro {
   display: flex;
   flex-direction: column;
   position: sticky;
-  top: 80px;
+  top: 104px; /* the thread runs just above the card: room under the nav for it and Poky riding it */
   align-self: start;
-  height: calc(100svh - 96px);
-  max-height: calc(100svh - 96px);
+  height: calc(100svh - 120px);
+  max-height: calc(100svh - 120px);
   overflow: auto;
   padding: 32px;
   border-radius: 20px;
