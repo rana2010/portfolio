@@ -1876,27 +1876,23 @@ body { font-family: var(--font-sans); }
 .craft-row__art { grid-row: 1; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .craft-row__text { grid-row: 1; max-width: 30ch; }
 .craft-row:nth-child(1) .craft-row__art { grid-column: 1 / 7; }
-.craft-row:nth-child(1) .craft-row__frame { aspect-ratio: 4 / 5; }
 .craft-row:nth-child(1) .craft-row__text { grid-column: 7 / 11; padding-left: var(--space-4); }
-.craft-row:nth-child(2) .craft-row__art { grid-column: 8 / 12; }
-.craft-row:nth-child(2) .craft-row__frame { aspect-ratio: 1; }
-.craft-row:nth-child(2) .craft-row__text { grid-column: 4 / 8; align-self: start; justify-self: end; padding: var(--space-3) var(--space-2) 0 0; text-align: right; } /* at the top: the line runs just above it */
+.craft-row:nth-child(2) .craft-row__art { grid-column: 7 / 12; }
+.craft-row:nth-child(2) .craft-row__text { grid-column: 3 / 7; justify-self: end; padding-right: var(--space-2); text-align: right; }
 .craft-row:nth-child(3) .craft-row__art { grid-column: 4 / 11; }
-.craft-row:nth-child(3) .craft-row__frame { aspect-ratio: 4 / 3; padding: var(--space-6); }
 .craft-row:nth-child(3) .craft-row__text { grid-column: 1 / 4; justify-self: end; padding-right: var(--space-4); text-align: right; }
 .craft-row__frame {
   position: relative;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* one cell, the frame's inner box, so the piece fits inside it */
-  aspect-ratio: 4 / 5;
-  padding: var(--space-3);
-  background: var(--surface);
-  overflow: hidden;
+  display: block;
+  overflow: hidden; /* the piece itself, no mat: its own shape (aspect-ratio set from the image) on the dotted wall */
+  transition: background 400ms var(--ease-expo);
 }
+.craft-row__frame:not(.is-loaded) { background: var(--surface); } /* holds the piece's shape while it loads */
 .craft-row__frame img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   opacity: 0; /* fades in once loaded; the three dots hold the frame until then */
   transition: transform 450ms var(--ease-expo), opacity 400ms var(--ease-expo);
 }
@@ -1912,7 +1908,6 @@ body { font-family: var(--font-sans); }
   .craft-rows { gap: var(--space-8); }
   .craft-row { grid-template-columns: 1fr; gap: var(--space-3); }
   .craft-row:nth-child(n) .craft-row__art { grid-column: 1; grid-row: 1; width: 100%; }
-  .craft-row:nth-child(n) .craft-row__frame { padding: var(--space-3); }
   .craft-row:nth-child(n) .craft-row__text { grid-column: 1; grid-row: 2; justify-self: start; padding: 0; text-align: left; }
 }
 .gallery-view {

@@ -5,7 +5,7 @@ import { CraftThread } from "../components/CraftThread";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 
-type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[]; medium: string }; // medium: the wall label's one line
+type Piece = { title: string; year?: string; image: string; alt: string; verse?: string; idea: string; tools: string[]; medium: string; ratio: number }; // medium: the wall label's one line; ratio: the image's width / height
 
 const pieces: Piece[] = [
   {
@@ -17,6 +17,7 @@ const pieces: Piece[] = [
     idea: "An icon collage inspired by a line from Kingdom Fall by Claire Wyndham.",
     tools: ["Paper", "Ink pen", "Tracing paper"],
     medium: "Ink pen and tracing paper, 2019",
+    ratio: 613 / 708,
   },
   {
     title: "3D Color Wheel",
@@ -26,6 +27,7 @@ const pieces: Piece[] = [
     idea: "Hand-painted paper diamonds, cut and layered from dark edges toward a bright center.",
     tools: ["Bristol paper", "Acrylic paint"],
     medium: "Acrylic on Bristol paper, 2019",
+    ratio: 1205 / 1305,
   },
   {
     title: "Kemet",
@@ -35,6 +37,7 @@ const pieces: Piece[] = [
     idea: "An encrypted map of Egypt, “the Black Land”; a film sheet decodes its Nile.",
     tools: ["Paper", "Ink pen", "Polka-dot film sheet"],
     medium: "Ink pen and a polka-dot film sheet, 2019",
+    ratio: 1024 / 1005,
   },
 ];
 
@@ -102,7 +105,7 @@ export function Handcrafted() {
           {pieces.map((p, i) => (
             <li key={p.title} className="craft-row" id={`piece-${i}`}>
               <button type="button" className="craft-row__art" onClick={() => show(i)} aria-label={`Open ${p.title} full screen`}>
-                <span className={loaded[i] ? "craft-row__frame is-loaded" : "craft-row__frame"}>
+                <span className={loaded[i] ? "craft-row__frame is-loaded" : "craft-row__frame"} style={{ aspectRatio: p.ratio }}>
                   {!loaded[i] && (
                     <span className="stage-loader" aria-hidden="true">
                       <span />
