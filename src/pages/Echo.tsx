@@ -1,46 +1,33 @@
 import { useEffect, useState } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
+import { CaseThread } from "../components/CaseThread";
+import { CaseSection as Section } from "../components/CaseSection";
+import { EchoFlow } from "../components/EchoFlow";
+import { LAWS, UxLaw } from "../components/UxLaw";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
-import { EchoFlow } from "../components/EchoFlow";
-import { Editable } from "../components/EditContext";
 
-const glance = [
-  ["role", "Role", "Product Designer"],
-  ["scope", "Scope", "CRM ticket form"],
-  ["focus", "Focus", "Mid-call"],
-  ["status", "Status", "In development"],
-] as const;
-
-const tags = [
-  ["tag-research", "User research"],
-  ["tag-shadowing", "Shadowing"],
-  ["tag-ui", "UI"],
-  ["tag-disclosure", "Ticket form"],
-] as const;
-
-// the two tries that did not work: what it was, why it failed, the principle behind dropping it
+// the two versions that did not work: what it was and why it failed
 const tries = [
   {
     id: "v1",
-    name: "A scroll rail",
+    name: "Version 1: a scroll rail",
     what: "One long form, with a rail that jumps to the required fields.",
-    why: "In testing, agents got lost. New pattern, mid-call.",
-    principle: "New pattern mid-call",
+    why: "In testing, agents got lost: a new pattern, learned mid-call.",
+    law: LAWS.jakob,
     src: "/images/echo/echo-v1-rail.webp",
     alt: "Version 1: one long form with required-field chips and a scroll rail on the right.",
   },
   {
     id: "v2",
-    name: "A numbered stepper",
+    name: "Version 2: a numbered stepper",
     what: "A numbered stepper down the side.",
-    why: "Fields change with the department, so the steps moved while they were filling the form.",
-    principle: "Steps kept moving",
+    why: "Fields change with the department, so the steps moved while agents were filling the form.",
     src: "/images/echo/echo-v2-stepper.webp",
     alt: "Version 2: a numbered stepper on the left of the ticket form.",
   },
-] as const;
+];
 
 function Shot({ src, alt }: { src: string; alt: string }) {
   const [missing, setMissing] = useState(false);
@@ -54,109 +41,108 @@ export function Echo() {
   }, []);
 
   return (
-    <div className="page case echo">
+    <div className="page case ds-case echo">
       <Dots />
+      <CaseThread />
       <Nav />
       <main>
-        <header className="case-hero">
-          <Editable id="kicker" className="case-kicker" text="Echo · noon's internal CRM" />
-          <Editable id="title" as="h1" className="case-title" text="Ticket Creation" />
-          <Editable
-            id="summary"
-            className="case-summary"
-            text="Ticket form for noon's new CRM, while the customer is still on the line."
-          />
-          <ul className="tags">
-            {tags.map(([id, label]) => (
-              <Editable key={id} id={id} as="li" text={label} />
-            ))}
-          </ul>
-          <dl className="glance">
-            {glance.map(([id, label, value]) => (
-              <div key={id}>
-                <Editable id={`${id}-label`} as="dt" text={label} />
-                <Editable id={`${id}-value`} as="dd" text={value} />
+        <div className="ds-split">
+          <aside className="ds-intro">
+            <div className="ds-intro__head">
+              <p className="ds-intro__eyebrow">
+                <span>Ticket Creation</span>
+                <span> · noon</span>
+              </p>
+              <h1 className="ds-intro__title">A ticket form agents fill mid-call</h1>
+              <p className="ds-intro__lede">
+                noon is replacing Zoho with Echo, its own CRM. Agents start a ticket while the customer is still talking, so
+                the form has to work mid-call. It took three versions.
+              </p>
+            </div>
+            <dl className="ds-intro__meta">
+              <div className="ds-intro__result">
+                <dt>Status</dt>
+                <dd>In development, usability testing next</dd>
               </div>
-            ))}
-          </dl>
-        </header>
+              <div>
+                <dt>Role</dt>
+                <dd>Product designer</dd>
+              </div>
+              <div>
+                <dt>Scope</dt>
+                <dd>CRM ticket form</dd>
+              </div>
+              <div>
+                <dt>Research</dt>
+                <dd>Shadowing agents in Zoho</dd>
+              </div>
+              <div>
+                <dt>Platform</dt>
+                <dd>Web</dd>
+              </div>
+            </dl>
+          </aside>
 
-        <section className="case-block">
-          <Editable id="why-heading" as="h2" text="Why Echo" />
-          <Editable
-            id="why-1"
-            className="support"
-            text="noon is replacing Zoho. Agents already know Zoho. A form they have to learn mid-call is a bad first day."
-          />
-        </section>
+          <div className="ds-story">
+            <div className="ds-hero-compare">
+              <EchoFlow />
+            </div>
 
-        <section className="case-block">
-          <Editable id="research-heading" as="h2" text="Watching agents work" />
-          <Editable
-            id="research-1"
-            className="support"
-            text="I shadowed agents in Zoho. One thing stuck:"
-          />
-          <Editable
-            id="research-insight"
-            className="statement"
-            text="agents start filling in the ticket while the customer is still talking."
-          />
-          <Editable
-            id="research-2"
-            className="support"
-            text="They listen, filter and type at the same time. That's the flow they use most, so that's the one I spent time on."
-          />
-        </section>
+            <Section label="Context">
+              <p>
+                Agents already know Zoho, so a form they have to learn mid-call is a bad first day.
+              </p>
+            </Section>
 
-        <section className="case-block">
-          <Editable id="versions-heading" as="h2" text="What didn't work" />
-          <div className="echo-tries">
-            {tries.map((t, i) => (
-              <article key={t.id} className="echo-try">
-                <div className="frame">
-                  <Shot src={t.src} alt={t.alt} />
-                </div>
-                <Editable id={`${t.id}-name`} as="h3" text={`${i + 1}. ${t.name}`} />
-                <Editable id={`${t.id}-what`} className="support" text={t.what} />
-                <Editable id={`${t.id}-why`} className="echo-try__why" text={t.why} />
-                <span className="echo-chip">{t.principle}</span>
-              </article>
-            ))}
+            <Section label="Research">
+              <p>I shadowed agents in Zoho. They listen, filter and type at the same time.</p>
+              <p className="ds-trade">
+                <b>Agents start the ticket while the customer is still talking.</b> That’s the flow they use most, so that’s
+                the one I spent the time on.
+              </p>
+            </Section>
+
+            <Section label="What didn’t work">
+              <div className="echo-tries">
+                {tries.map((t) => (
+                  <article key={t.id} className="echo-try">
+                    <div className="frame">
+                      <Shot src={t.src} alt={t.alt} />
+                    </div>
+                    <h3>{t.name}</h3>
+                    <p>{t.what}</p>
+                    <p className="echo-try__why">{t.why}</p>
+                    {t.law ? <UxLaw law={t.law} /> : null}
+                  </article>
+                ))}
+              </div>
+            </Section>
+
+            <Section label="What worked">
+              <ul className="ds-finds ds-finds--three">
+                <li>
+                  <b>Two questions first</b>
+                  <span>Department and layout.</span>
+                </li>
+                <li>
+                  <b>Then the rest</b>
+                  <span>Only that ticket’s fields, grouped.</span>
+                </li>
+                <li>
+                  <b>A missed field</b>
+                  <span>An outline, and what to do.</span>
+                </li>
+              </ul>
+              <p className="ds-trade">
+                <b>Trade-off:</b> one extra click, for a form that fits the ticket.
+              </p>
+              <UxLaw law={LAWS.disclosure} />
+            </Section>
           </div>
-        </section>
-
-        <section className="case-block">
-          <Editable id="final-heading" as="h2" text="What worked" />
-          <ul className="echo-principles">
-            <li>
-              <span className="echo-chip">Two questions first</span>
-              <Editable id="p1" as="span" text="Department and layout." />
-            </li>
-            <li>
-              <span className="echo-chip">Then the rest</span>
-              <Editable id="p2" as="span" text="Only that ticket's fields, grouped." />
-            </li>
-            <li>
-              <span className="echo-chip">Missed field</span>
-              <Editable id="p3" as="span" text="Outline plus what to do." />
-            </li>
-          </ul>
-          <Editable id="tradeoff" className="statement" text="One extra click, for a form that fits the ticket." />
-        </section>
-
-        <section className="case-block">
-          <Editable id="try-heading" as="h2" text="Try the final flow" />
-          <EchoFlow />
-        </section>
-
-        <section className="case-block">
-          <Editable id="outcome-heading" as="h2" text="Next" />
-          <Editable id="outcome-1" className="support" text="Echo is in development. No usage data yet. Next: test this flow with agents." />
-        </section>
+        </div>
       </main>
       <Footer next={{ name: "Pulse", to: "/work/pulse" }} />
-      <Poky entrance="end" starters={PAGE_STARTERS.echo} />
+      <Poky entrance="thread" starters={PAGE_STARTERS.echo} />
     </div>
   );
 }
