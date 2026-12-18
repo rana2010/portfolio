@@ -3410,10 +3410,14 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .ds-intro__meta dt { color: var(--muted); font-size: var(--t-label); line-height: var(--lh-label); }
 .ds-intro__meta dd { margin: 0; color: var(--ink); font-size: var(--t-small); line-height: var(--lh-small); }
 .ds-intro__meta .ds-intro__result { grid-column: 1 / -1; padding-bottom: var(--space-2); margin-bottom: var(--space-1); border-bottom: 1px solid var(--line); }
+/* short laptop screens: the pinned card tightens so it never needs its own scroll */
+@media (min-width: 1025px) and (max-height: 760px) {
+  .ds-intro { padding-top: 16px; padding-bottom: 16px; }
+  .ds-intro__lede { line-height: 1.45; }
+  .ds-intro__meta { gap: 6px; margin-top: var(--space-4); }
+  .ds-intro__meta .ds-intro__result { padding-bottom: var(--space-1); }
+}
 .ds-intro__meta .ds-intro__result dd { font-size: var(--t-body); line-height: var(--lh-body); font-weight: 500; }
-.ds-intro__sub { display: block; margin-top: 2px; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); font-weight: 400; } /* the result's context, under it */
-.ds-intro__list span { display: block; } /* one item per line instead of a comma list */
-.ds-intro__list span + span { margin-top: 2px; }
 .ds-story { min-width: 0; padding-bottom: var(--space-8); }
 @media (min-width: 1025px) { .ds-story { padding-inline: var(--space-4); } }
 .ds-story .ds-hero-compare {

@@ -55,10 +55,7 @@ export function CaseStudy() {
             <dl className="ds-intro__meta">
               <div className="ds-intro__result">
                 <dt>Result</dt>
-                <dd>
-                  20% lower average handling time
-                  <span className="ds-intro__sub">First 6 months, no other workflow changes</span>
-                </dd>
+                <dd>20% lower average handling time</dd>
               </div>
               <div>
                 <dt>Role</dt>
@@ -66,10 +63,7 @@ export function CaseStudy() {
               </div>
               <div className="m-hide">
                 <dt>With</dt>
-                <dd className="ds-intro__list">
-                  <span>PM</span>
-                  <span>Engineering</span>
-                </dd>
+                <dd>PM and engineering</dd>
               </div>
               <div>
                 <dt>Timeline</dt>
@@ -85,19 +79,11 @@ export function CaseStudy() {
               </div>
               <div>
                 <dt>Research</dt>
-                <dd className="ds-intro__list">
-                  <span>6 agent interviews</span>
-                  <span>2 bilingual focus groups</span>
-                  <span>1 team-lead workflow session</span>
-                </dd>
+                <dd>User interviews</dd>
               </div>
               <div>
                 <dt>Designed</dt>
-                <dd className="ds-intro__list">
-                  <span>Agent workspace</span>
-                  <span>Team-lead dashboard</span>
-                  <span>Visual system</span>
-                </dd>
+                <dd>Full product</dd>
               </div>
             </dl>
           </aside>
