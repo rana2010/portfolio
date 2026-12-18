@@ -1236,7 +1236,7 @@ body { font-family: var(--font-sans); }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  height: 64px;
+  height: 56px;
   padding: 0 var(--page-pad);
   background: transparent; /* field and reading line show through at the top */
   transition: background 240ms var(--ease), backdrop-filter 240ms var(--ease);
@@ -1267,7 +1267,9 @@ body { font-family: var(--font-sans); }
   flex-shrink: 0;
   color: var(--ink);
   text-decoration: none;
+  transition: color 240ms var(--ease);
 }
+.site-nav__name:active { color: var(--signal); }
 .site-nav__links { display: flex; align-items: center; gap: var(--space-4); }
 .site-nav__links a,
 .site-nav__theme {
@@ -1292,6 +1294,7 @@ body { font-family: var(--font-sans); }
 .site-nav__links a:active, .site-nav__theme:active { color: var(--signal); }
 @media (hover: hover) and (pointer: fine) {
   .site-nav__links a:hover, .site-nav__theme:hover { color: var(--ink); }
+  .site-nav__name:hover { color: var(--signal); }
 }
 /* ---------- Footer ---------- */
 .site-footer {
@@ -1401,7 +1404,7 @@ body { font-family: var(--font-sans); }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: calc(100svh - 64px); /* a full screen: room above, the headline and the line sit at the bottom */
+  min-height: calc(100svh - 56px); /* a full screen: room above, the headline and the line sit at the bottom */
   padding-bottom: var(--section-pad);
 }
 .home-hero__title {
@@ -2885,7 +2888,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 /* v1.2.0 · "Say hi!" on one line; Email copies */
 .hi__big { display: block; white-space: nowrap; font-size: var(--t-sign-off); line-height: var(--lh-sign-off); }
 .hi__big em { display: inline; }
-.copy-email.is-copied { color: var(--signal); }
+.u-link.copy-email.is-copied { color: var(--signal); } /* footer only: the nav Contact stays its colour, the tooltip says it was copied */
 /* nav: the address that was copied, in the site's tooltip, under "Contact" */
 .site-nav__links .copy-email { position: relative; }
 .copy-email__tip { position: absolute; top: calc(100% + 2px); right: 0; z-index: 10; width: max-content; text-transform: none; letter-spacing: -0.01em; pointer-events: none; animation: poky-pop 240ms var(--ease-expo); }
@@ -3184,7 +3187,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .home-about__big { font-size: 20px; line-height: 1.28; }
   .home-hero__sub { font-size: 17px; }
   .site-nav {
-    height: 56px;
+    height: 48px;
     padding-left: max(var(--page-pad), env(safe-area-inset-left));
     padding-right: max(var(--page-pad), env(safe-area-inset-right));
   }
