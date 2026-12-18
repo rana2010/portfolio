@@ -3,7 +3,7 @@ import { DOT_PITCH } from "./grid";
 import { nearestLen, pluck } from "./linePluck";
 import { roundRoute } from "./roundRoute";
 
-// Handcrafted's line, in the case studies' style: in from the edge of the screen above the title, then a tall, steep
+// Handcrafted's line, in the case studies' style: it grows out of the "…" the title trails off with, then a tall, steep
 // turn down the middle of the page, between each piece and its story. Each piece has a ring on the line (filled once
 // you reach it; click it to go there). Past the last piece it swings down into "See my product work", circles it (the
 // title turns white when the circle closes) and runs flat along the footer.
@@ -39,21 +39,31 @@ export function CraftThread() {
         return setRoute(null);
       }
       const sy = window.scrollY;
-      const h = head.getBoundingClientRect(), m = main.getBoundingClientRect(), t = title.getBoundingClientRect();
+      const m = main.getBoundingClientRect(), t = title.getBoundingClientRect();
       const last = rows[rows.length - 1].getBoundingClientRect();
       const tTop = t.top + sy, tBottom = t.bottom + sy;
       const floorY = base.getBoundingClientRect().top + sy;
 
-      const yT = h.top + sy - P * 1.2; // above the title
-      const xS = (m.left + m.right) / 2; // the spine: the middle column between each piece and its story
+      // it starts where the title trails off: its last character, the ellipsis, carries on as the line
+      const text = head.lastChild;
+      const end = document.createRange();
+      if (text?.nodeType === Node.TEXT_NODE && text.textContent) end.setStart(text, text.textContent.length - 1), end.setEnd(text, text.textContent.length);
+      else end.selectNodeContents(head);
+      const e = end.getBoundingClientRect();
+      const xT = e.right + P * 0.35, yT = e.bottom + sy - e.height * 0.27; // level with the ellipsis dots
+      const xS0 = (m.left + m.right) / 2;
+      const xK = Math.max(xT + P * 2, xS0 + P * 4), yA = yT + P * 3; // the S that carries it from the title to the middle
+      const xS = xS0; // the spine: the middle column between each piece and its story
       const yE = last.bottom + sy + P * 1.5; // just past the last piece
       const GAP = P * 0.8; // how far the spiral steps out, as on Home
       const tI = tTop - P * 0.9, bI = tBottom + P * 0.6; // the circle: top and bottom, with air round the title
       const lI = Math.max(GAP + 10, t.left - P * 1.3), rI = t.right + P * 2; // the circle: left and right
       const xD = Math.min(xS - P * 6, rI + P * 3); // where it comes down into the circle
       const d = roundRoute([
-        { x: -4, y: yT }, // in from the edge of the screen
-        { x: xS, y: yT, r: P * 3, rv: P * 7 }, // a tall, steep turn down into the middle
+        { x: xT, y: yT }, // out of the title's "…"
+        { x: xK, y: yT, r: P * 2, rv: P * 1.5 }, // on past the middle, a soft drop...
+        { x: xK, y: yA, r: P * 2, rv: P * 1.5 },
+        { x: xS, y: yA, r: P * 2, rv: P * 5 }, // ...and a steep swing back into the middle: an S, like a pen carrying on
         { x: xS, y: yE, r: P * 3, rv: P * 5 }, // down past every piece, then a steep swing back...
         { x: xD, y: yE, r: P * 3, rv: P * 5 }, // ...and down into the top of the circle
         { x: xD, y: tI, r: P * 2 },

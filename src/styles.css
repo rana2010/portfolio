@@ -1870,9 +1870,9 @@ body { font-family: var(--font-sans); }
 .craft__title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h2); line-height: var(--lh-h2); font-weight: 400; letter-spacing: -0.01em; } /* lighter: a line that trails off, not a headline */
 /* the pieces as alternating rows: art on one side, its story on the other, the line running down the middle */
 .craft-rows { display: flex; flex-direction: column; gap: var(--block-gap); margin: 0 0 var(--space-12); padding: 0; list-style: none; }
-.craft-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--space-16) minmax(0, 1fr); align-items: center; }
-.craft-row__art { grid-column: 1; grid-row: 1; justify-self: end; width: min(100%, 440px); padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
-.craft-row__text { grid-column: 3; grid-row: 1; justify-self: start; max-width: 40ch; }
+.craft-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--space-12) minmax(0, 1fr); align-items: end; } /* a gallery wall: the piece large, a small label low beside it */
+.craft-row__art { grid-column: 1; grid-row: 1; justify-self: end; width: min(100%, calc(80svh * 0.8)); padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.craft-row__text { grid-column: 3; grid-row: 1; justify-self: start; max-width: 30ch; padding-bottom: var(--space-2); }
 .craft-row:nth-child(even) .craft-row__art { grid-column: 3; justify-self: start; }
 .craft-row:nth-child(even) .craft-row__text { grid-column: 1; justify-self: end; }
 .craft-row__frame {
@@ -1896,15 +1896,14 @@ body { font-family: var(--font-sans); }
 @media (hover: hover) and (pointer: fine) {
   .craft-row__art:hover .craft-row__frame img { transform: scale(1.03); }
 }
-.craft-row__title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.01em; }
-.craft-row__year { margin: 4px 0 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
-.craft-row__verse { margin: var(--space-3) 0 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-lead); line-height: var(--lh-lead); font-style: italic; }
-.craft-row__idea { margin: var(--space-2) 0 0; color: var(--ink-2); font-size: var(--t-body); line-height: var(--lh-body); }
-.craft-row__tools { margin: var(--space-2) 0 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
-.craft-row__year + .craft-row__idea { margin-top: var(--space-3); }
+.craft-row__title { margin: 0; color: var(--ink); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); font-weight: 500; }
+.craft-row__year { margin: 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
+.craft-row__verse { margin: var(--space-2) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); font-style: italic; }
+.craft-row__idea { margin: var(--space-2) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); }
+.craft-row__tools { margin: var(--space-1) 0 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
 @media (max-width: 1024px) {
   .craft-row, .craft-row:nth-child(even) { grid-template-columns: 1fr; gap: var(--space-3); }
-  .craft-row .craft-row__art, .craft-row:nth-child(even) .craft-row__art { grid-column: 1; grid-row: 1; justify-self: start; }
+  .craft-row .craft-row__art, .craft-row:nth-child(even) .craft-row__art { grid-column: 1; grid-row: 1; justify-self: start; width: 100%; }
   .craft-row .craft-row__text, .craft-row:nth-child(even) .craft-row__text { grid-column: 1; grid-row: 2; justify-self: start; }
 }
 .gallery-view {
