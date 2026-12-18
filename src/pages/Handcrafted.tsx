@@ -124,6 +124,7 @@ export function Handcrafted() {
               <div className="craft-row__text">
                 <h2 className="craft-row__title">{p.title}</h2>
                 <p className="craft-row__medium">{p.medium}</p>
+                <p className="craft-row__idea">{p.idea}</p>
               </div>
             </li>
           ))}

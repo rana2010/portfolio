@@ -1869,24 +1869,33 @@ body { font-family: var(--font-sans); }
 .craft__head { max-width: 640px; margin: 0 0 var(--block-gap); }
 .craft__title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: var(--t-h2); line-height: var(--lh-h2); font-weight: 400; letter-spacing: -0.01em; } /* lighter: a line that trails off, not a headline */
 /* the pieces as alternating rows: art on one side, its story on the other, the line running down the middle */
-.craft-rows { display: flex; flex-direction: column; gap: var(--block-gap); margin: 0 0 var(--space-12); padding: 0; list-style: none; }
-.craft-row { display: grid; grid-template-columns: minmax(0, 1fr) var(--space-8) minmax(0, 1fr); align-items: end; } /* a gallery wall: the piece large, a small label low beside it */
-.craft-row__art { grid-column: 1; grid-row: 1; justify-self: end; width: min(100%, calc((100svh - 120px) * 0.8)); /* as big as the screen allows */ padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
-.craft-row__text { grid-column: 3; grid-row: 1; justify-self: start; max-width: 28ch; padding-bottom: var(--space-2); }
-.craft-row:nth-child(even) .craft-row__art { grid-column: 3; justify-self: start; }
-.craft-row:nth-child(even) .craft-row__text { grid-column: 1; justify-self: end; }
+/* a gallery wall, not a grid: each piece at its own size and shape, hung at a different place on a 12-column wall,
+   with a small label beside it. The line runs round them (CraftThread) */
+.craft-rows { display: flex; flex-direction: column; gap: var(--space-16); margin: 0 0 var(--space-12); padding: 0; list-style: none; }
+.craft-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+.craft-row__art { grid-row: 1; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.craft-row__text { grid-row: 1; max-width: 30ch; }
+.craft-row:nth-child(1) .craft-row__art { grid-column: 1 / 7; }
+.craft-row:nth-child(1) .craft-row__frame { aspect-ratio: 4 / 5; }
+.craft-row:nth-child(1) .craft-row__text { grid-column: 7 / 11; padding-left: var(--space-4); }
+.craft-row:nth-child(2) .craft-row__art { grid-column: 8 / 12; }
+.craft-row:nth-child(2) .craft-row__frame { aspect-ratio: 1; }
+.craft-row:nth-child(2) .craft-row__text { grid-column: 4 / 8; align-self: start; justify-self: end; padding: var(--space-3) var(--space-2) 0 0; text-align: right; } /* at the top: the line runs just above it */
+.craft-row:nth-child(3) .craft-row__art { grid-column: 4 / 11; }
+.craft-row:nth-child(3) .craft-row__frame { aspect-ratio: 4 / 3; padding: var(--space-6); }
+.craft-row:nth-child(3) .craft-row__text { grid-column: 1 / 4; justify-self: end; padding-right: var(--space-4); text-align: right; }
 .craft-row__frame {
   position: relative;
   display: grid;
-  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr); /* one cell, the frame's inner box, so the piece fits inside it */
   aspect-ratio: 4 / 5;
   padding: var(--space-3);
   background: var(--surface);
   overflow: hidden;
 }
 .craft-row__frame img {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   opacity: 0; /* fades in once loaded; the three dots hold the frame until then */
   transition: transform 450ms var(--ease-expo), opacity 400ms var(--ease-expo);
@@ -1897,11 +1906,14 @@ body { font-family: var(--font-sans); }
   .craft-row__art:hover .craft-row__frame img { transform: scale(1.03); }
 }
 .craft-row__medium { margin: 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
+.craft-row__idea { margin: var(--space-2) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); }
 .craft-row__title { margin: 0; color: var(--ink); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); font-weight: 500; }
 @media (max-width: 1024px) {
-  .craft-row, .craft-row:nth-child(even) { grid-template-columns: 1fr; gap: var(--space-3); }
-  .craft-row .craft-row__art, .craft-row:nth-child(even) .craft-row__art { grid-column: 1; grid-row: 1; justify-self: start; width: 100%; }
-  .craft-row .craft-row__text, .craft-row:nth-child(even) .craft-row__text { grid-column: 1; grid-row: 2; justify-self: start; }
+  .craft-rows { gap: var(--space-8); }
+  .craft-row { grid-template-columns: 1fr; gap: var(--space-3); }
+  .craft-row:nth-child(n) .craft-row__art { grid-column: 1; grid-row: 1; width: 100%; }
+  .craft-row:nth-child(n) .craft-row__frame { padding: var(--space-3); }
+  .craft-row:nth-child(n) .craft-row__text { grid-column: 1; grid-row: 2; justify-self: start; padding: 0; text-align: left; }
 }
 .gallery-view {
   position: fixed;
@@ -3521,6 +3533,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .ds-case main, .ds-split { pointer-events: none; } /* empty space lets the mouse through to the thread's rings */
   .ds-case main > *, .ds-split > * { pointer-events: auto; }
   .ds-case main > .ds-split { pointer-events: none; }
-  main.craft, .craft-rows, .craft-row { pointer-events: none; } /* Handcrafted: the same, for the rings down the middle */
+  main.craft, .craft-rows, .craft-row { pointer-events: none; } /* Handcrafted: the same, for the rings on its line */
   .craft__head, .craft-row > * { pointer-events: auto; }
 }
