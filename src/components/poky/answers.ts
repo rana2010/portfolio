@@ -23,10 +23,34 @@ export const PAGE_STARTERS = {
   handcrafted: ["What is Handcrafted?", "Who is Poky?", "What's her design process?"],
   pulse: ["Why did she cut canned replies?", "Why a crown instead of a VIP alert?", "What did research find?", "What changed after launch?"],
   analyst: ["Why Cursor, not Figma?", "When is AI the right tool?", "How does Rana use AI?", "Why does each step wait?"],
-  echo: ["Why did Echo fail twice?", "How does Rana design for SaaS?", "What makes a good product?"],
+  echo: ["What is Echo?", "How did she research Echo?", "Why did the ticket form fail twice?", "What's next for Echo?"],
 };
 
 export const TOPICS: Topic[] = [
+  {
+    id: "echo-next",
+    words: [/\bnext\b.*\becho\b/, /\becho\b.*\b(status|next|launch(ed)?|live|testing)\b/, /\busability test/],
+    answer:
+      "Echo is in development, so there's no usage data yet. Next is usability testing of the ticket flow with agents.",
+    link: ECHO,
+    next: ["Why did the ticket form fail twice?", "What is Echo?"],
+  },
+  {
+    id: "echo-research",
+    words: [/\bresearch(ed)?\b.*\becho\b/, /\bhow did (she|rana) research echo\b/, /\bshadow/, /\bwatch(ed|ing)? agents\b/],
+    answer:
+      "She shadowed agents in Zoho. They listen, filter and type at the same time, and they start the ticket while the customer is still talking. That's the flow they use most, so that's where the design time went.",
+    link: ECHO,
+    next: ["Why did the ticket form fail twice?", "What's next for Echo?"],
+  },
+  {
+    id: "echo-about",
+    words: [/\bwhat('?s| is) echo\b/, /\babout echo\b/, /\bnew crm\b/],
+    answer:
+      "Echo is noon's own CRM, replacing Zoho, and Rana designed it from scratch. This page is about its ticket form, which agents fill in while the customer is still on the line. It's in development.",
+    link: ECHO,
+    next: ["How did she research Echo?", "Why did the ticket form fail twice?"],
+  },
   {
     id: "cursor-figma",
     words: [/\bcursor\b.*\bfigma\b/, /\bfigma\b.*\bcursor\b/, /\bwhy cursor\b/, /\b(not|instead of|skip(ped)?) figma\b/],
@@ -144,12 +168,11 @@ export const TOPICS: Topic[] = [
   },
   {
     id: "echo",
-    words: [/\becho\b/, /\bcrm\b/, /\bzoho\b/, /\bticket/, /\bprogressive disclosure\b/],
+    words: [/\becho\b/, /\bcrm\b/, /\bzoho\b/, /\bticket/, /\bprogressive disclosure\b/, /\bfail(ed)? twice\b/, /\bstepper\b/, /\bscroll rail\b/],
     answer:
-      
-      "Echo's ticket form failed twice: a scroll rail, then a stepper that moved. What worked: department and layout first, then only that ticket's fields. Agents start the form while the customer is still talking.",
+      "The ticket form failed twice. A long form with a scroll rail lost agents in testing, and a numbered stepper broke because the fields change with the department, so the steps moved. What worked: department and layout first, then only that ticket's fields. The cost is one extra click.",
     link: ECHO,
-    next: ["How does she do research?", "What did Rana design at noon?"],
+    next: ["What's next for Echo?", "How did she research Echo?"],
   },
   {
     id: "accessibility",

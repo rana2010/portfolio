@@ -651,38 +651,6 @@ figcaption {
   max-width: 62ch;
   font-size: var(--t-small);
 }
-.edit-toggle {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 100;
-  height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--t-small);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(18, 18, 17, 0.15);
-}
-.edit-toggle.is-on {
-  background: var(--ink);
-  color: var(--bg);
-  box-shadow:
-    inset 0 0 0 1px var(--ink),
-    0 4px 12px rgba(18, 18, 17, 0.25);
-}
-.edit-toggle:hover {
-  border-color: var(--ink);
-}
-.edit-toggle:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
 :is(.echo, .analyst) .is-editing {
   outline: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
   outline-offset: 6px;
@@ -1497,6 +1465,11 @@ body { font-family: var(--font-sans); }
 }
 /* v0.3.2: Rana's own tabs and content in Bouayaben's layout */
 .site-nav__theme svg { width: 16px; height: 16px; }
+/* the resume as an icon, beside the theme switch: same colour and hover, no underline */
+.site-nav__links a.site-nav__icon { margin-right: calc(var(--space-2) - var(--space-4)); } /* the two icons sit closer, as a pair */
+@media (max-width: 640px) { .site-nav__links a.site-nav__icon { margin-right: -8px; } } /* the nav gap is 16px here, so 8px between the icons */
+.site-nav__links a.site-nav__icon::after { display: none; }
+.site-nav__icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 .work-list a { grid-template-columns: 48px minmax(0, auto) minmax(0, 1fr) 32px; }
 .work-list__meta { max-width: 420px; justify-self: end; text-align: right; text-transform: none; letter-spacing: 0; }
 

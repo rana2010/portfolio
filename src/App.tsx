@@ -6,7 +6,6 @@ import { Echo } from "./pages/Echo";
 import { Analyst } from "./pages/Analyst";
 import { Handcrafted } from "./pages/Handcrafted";
 import { ThemeProvider, useTapRing } from "./components/Chrome";
-import { EditProvider } from "./components/EditContext";
 
 type GoatCounter = { count: (vars?: { path?: string }) => void };
 
@@ -43,19 +42,17 @@ export function App() {
   }, [pathname, search]);
 
   return (
-    <EditProvider>
-      <ThemeProvider>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/chat" element={<Navigate to="/" replace />} /> {/* chatbot parked for now (pages/Chat.tsx) */}
-          <Route path="/projects" element={<Navigate to={{ pathname: "/", hash: "work" }} replace />} />
-          <Route path="/handcrafted" element={<Handcrafted />} />
-          <Route path="/work/pulse" element={<CaseStudy />} />
-          <Route path="/work/echo" element={<Echo />} />
-          <Route path="/work/analyst" element={<Analyst />} />
-        </Routes>
-      </ThemeProvider>
-    </EditProvider>
+    <ThemeProvider>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/chat" element={<Navigate to="/" replace />} /> {/* chatbot parked for now (pages/Chat.tsx) */}
+        <Route path="/projects" element={<Navigate to={{ pathname: "/", hash: "work" }} replace />} />
+        <Route path="/handcrafted" element={<Handcrafted />} />
+        <Route path="/work/pulse" element={<CaseStudy />} />
+        <Route path="/work/echo" element={<Echo />} />
+        <Route path="/work/analyst" element={<Analyst />} />
+      </Routes>
+    </ThemeProvider>
   );
 }

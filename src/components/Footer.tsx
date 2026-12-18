@@ -1,35 +1,5 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
-const EMAIL = "ranaebrahim@aucegypt.edu";
-
-/* "Email" copies the address; falls back to opening the mail app. */
-function CopyEmail() {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const t = window.setTimeout(() => setCopied(false), 2200);
-    return () => window.clearTimeout(t);
-  }, [copied]);
-  return (
-    <a
-      className={`u-link copy-email${copied ? " is-copied" : ""}`}
-      href={`mailto:${EMAIL}`}
-      onClick={(e) => {
-        if (!navigator.clipboard) return;
-        e.preventDefault();
-        navigator.clipboard.writeText(EMAIL).then(
-          () => setCopied(true),
-          () => (window.location.href = `mailto:${EMAIL}`),
-        );
-      }}
-      title={EMAIL}
-      aria-label={`Copy my email, ${EMAIL}`}
-    >
-      {copied ? "Email copied ✓" : "Email"}
-    </a>
-  );
-}
+import { CopyEmail } from "./CopyEmail";
 
 export function Footer({
   next,
@@ -46,7 +16,7 @@ export function Footer({
       <p>© 2026 Rana Ebrahim</p>
       {withLinks ? (
         <p className="site-footer__contact">
-          <CopyEmail />
+          <CopyEmail className="u-link" label="Email" copiedLabel="Email copied ✓" />
           <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
             LinkedIn
           </a>
@@ -72,7 +42,7 @@ export function Footer({
   return (
     <footer className="site-footer site-footer--hi" id="contact">
       <div className="site-footer__links">
-        <CopyEmail />
+        <CopyEmail className="u-link" label="Email" copiedLabel="Email copied ✓" />
         <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
           LinkedIn
         </a>

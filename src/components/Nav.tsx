@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { MoonIcon, SunIcon, useTheme } from "./theme";
 import { playBall } from "./ball/playBall";
 import { asset } from "../asset";
+import { CopyEmail } from "./CopyEmail";
 
 const RESUME = "/Rana_Ebrahim_resume.pdf"; // the current resume (Rana, 17 Dec, 12:17)
 
@@ -38,8 +39,13 @@ export function Nav() {
           <NavLink to="/handcrafted" viewTransition>
             Handcrafted
           </NavLink>
-          <a href={asset(RESUME)} target="_blank" rel="noreferrer">
-            Resume
+          <CopyEmail label="Contact" copiedLabel="Copied" />
+          {/* Resume as an icon, next to the theme switch, so the nav stays two words */}
+          <a className="site-nav__icon" href={asset(RESUME)} target="_blank" rel="noreferrer" title="Resume (PDF)" aria-label="Resume, PDF, opens in a new tab">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 1.75h5.5L12.5 4.75v9.5H4z" />
+              <path d="M9.5 1.75v3h3M6 8h4.5M6 10.5h4.5" />
+            </svg>
           </a>
           <button
             className="site-nav__theme"
