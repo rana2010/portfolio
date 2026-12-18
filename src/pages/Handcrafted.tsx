@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { asset } from "../asset";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { CraftThread } from "../components/CraftThread";
@@ -103,7 +103,7 @@ export function Handcrafted() {
           {pieces.map((p, i) => (
             <li key={p.title} className="craft-row" id={`piece-${i}`}>
               <button type="button" className="craft-row__art" ref={(el) => { arts.current[i] = el; }} onClick={() => show(i)} aria-label={`Open ${p.title} full screen`}>
-                <span className={loaded[i] ? "craft-row__frame is-loaded" : "craft-row__frame"} style={{ aspectRatio: p.ratio }}>
+                <span className={loaded[i] ? "craft-row__frame is-loaded" : "craft-row__frame"} style={{ aspectRatio: p.ratio, "--ratio": p.ratio } as CSSProperties}>
                   {!loaded[i] && (
                     <span className="stage-loader" aria-hidden="true">
                       <span />

@@ -1876,6 +1876,7 @@ body { font-family: var(--font-sans); }
 .craft-row__art { grid-row: 1; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
 .craft-row__text { grid-row: 1; max-width: 28ch; } /* a museum label: the gutter is its gap to the piece */
 .craft-row:nth-child(1) .craft-row__art { grid-column: 1 / 7; }
+.craft-row:nth-child(1) .craft-row__frame, .craft-row:nth-child(3) .craft-row__frame { margin-left: auto; } /* a narrowed piece stays next to its label */
 .craft-row:nth-child(1) .craft-row__text { grid-column: 7 / 11; }
 .craft-row:nth-child(2) .craft-row__art { grid-column: 7 / 12; }
 .craft-row:nth-child(2) .craft-row__text { grid-column: 3 / 7; justify-self: end; text-align: right; }
@@ -1884,6 +1885,7 @@ body { font-family: var(--font-sans); }
 .craft-row__frame {
   position: relative;
   display: block;
+  width: min(100%, calc((100svh - 128px) * var(--ratio, 1))); /* the whole piece fits on screen under the nav: height capped, width follows its shape */
   border-radius: 10px; /* softened, like a mounted print, not an app card */
   box-shadow: 0 0 0 1px var(--line); /* a hairline edge, so white paper doesn't melt into the light theme */
   overflow: hidden; /* the piece itself, no mat: its own shape (aspect-ratio set from the image) on the dotted wall */

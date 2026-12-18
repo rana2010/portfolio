@@ -5,7 +5,7 @@ import { asset } from "../asset";
 import { DotField } from "../components/DotField";
 
 const LINKEDIN = "https://www.linkedin.com/in/rana-ebrahimm/";
-const EMAIL = "mailto:ranaebrahim@aucegypt.edu";
+const EMAIL = "mailto:ranaebrahim012@gmail.com";
 const STORAGE = "chat-answers";
 const canEdit = false;
 

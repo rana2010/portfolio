@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const EMAIL = "ranaebrahim@aucegypt.edu";
+export const EMAIL = "ranaebrahim012@gmail.com";
 
 /* Copies the address and says so for a moment; without clipboard access it opens the mail app. The footer swaps
    its word ("Email copied ✓"); the nav keeps "Contact" and shows a small "Email copied" tooltip,

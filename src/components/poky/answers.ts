@@ -3,7 +3,7 @@
 // never "actively interviewing". Home answers stay short. Each topic has words that point to it,
 // an optional link into the site and two follow-up questions.
 
-export const EMAIL = "ranaebrahim@aucegypt.edu";
+export const EMAIL = "ranaebrahim012@gmail.com";
 export const LINKEDIN = "https://www.linkedin.com/in/rana-ebrahimm/";
 
 export type PokyLink = { label: string; to: string; external?: boolean };
