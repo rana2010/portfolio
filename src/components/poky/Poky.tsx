@@ -360,14 +360,14 @@ export function Poky({
 
   // after settle: "Ask me about Rana", then at least 5s before "Drag Poky"
   useEffect(() => {
-    if (state !== "resting" || tip !== "about") return;
+    if (state !== "resting" || tip !== "about" || entrance === "hero") return; // Home: no "Drag Poky"
     const t = window.setTimeout(() => {
       if (now.current !== "resting") return;
       introDone.current = true;
       go("resting", "drag");
     }, 5000);
     return () => window.clearTimeout(t);
-  }, [state, tip]);
+  }, [state, tip, entrance]);
 
   // hover comes from where the mouse really is (the browser keeps a stale :hover when Poky
   // moves or hides under a still cursor). Only a resting Poky can be hovered.
@@ -442,7 +442,7 @@ export function Poky({
 
   // idle
   useEffect(() => {
-    if (!landed) return;
+    if (!landed || entrance === "hero") return; // Home: no idle hop and no "Drag Poky" (the hello stays up instead)
     let timer = 0;
     let stop = () => {};
     let armed = true;
@@ -466,7 +466,7 @@ export function Poky({
       stop();
       events.forEach((e) => window.removeEventListener(e, arm));
     };
-  }, [landed]);
+  }, [landed, entrance]);
 
   // hero: at the bottom of the page Poky plays the end-of-page round itself, from wherever it is: along the footer
   // line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana"
