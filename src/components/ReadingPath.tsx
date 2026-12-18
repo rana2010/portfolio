@@ -128,6 +128,7 @@ export function ReadingPath() {
   const svgRef = useRef<SVGSVGElement>(null);
   const drawnRef = useRef<number | null>(null); // how much of the line is drawn, kept across relayouts
   const introClock = useRef<number | null>(null); // first intro start; survives route rebuilds so the zip never restarts
+  const readerMoved = useRef(false); // arriving at #work, the line is drawn to where you land until you scroll yourself
   const [marks, setMarks] = useState<Marks | null>(null);
 
   // 1) design the route from where things sit on the page
@@ -443,12 +444,15 @@ export function ReadingPath() {
       if (upTo < floorLen - 4) return upTo;
       return floorLen + route.straight * Math.min(1, Math.max(0, (near - 0.5) / 0.45));
     };
-    const skipIntro = reduced || viewY() > 50;
+    // arriving at #work (Handcrafted's "See my product work"): the line is already drawn to where you land, with no catch-up,
+    // and it stays snapped through relayouts (fonts, images) until the reader scrolls themselves
+    const arriving = () => document.documentElement.classList.contains("arrive-work") && !readerMoved.current;
+    const skipIntro = reduced || viewY() > 50 || arriving();
     if (skipIntro) introClock.current ??= 0;
     else introClock.current ??= performance.now();
     let introing = !skipIntro;
     const from = marks.introFrom;
-    drawnSoFar = reduced ? marks.total : skipIntro ? (drawnRef.current ?? drawnNow()) : (drawnRef.current ?? from);
+    drawnSoFar = reduced || arriving() ? (reduced ? marks.total : drawnNow()) : skipIntro ? (drawnRef.current ?? drawnNow()) : (drawnRef.current ?? from);
     let raf = 0;
     const frame = () => {
       raf = 0;
@@ -460,6 +464,9 @@ export function ReadingPath() {
         const t = Math.min(1, (now - (introClock.current ?? now)) / INTRO_MS);
         drawnSoFar = from + (marks.introLen - from) * t;
         if (t >= 1) introing = false;
+      } else if (arriving()) {
+        introing = false;
+        drawnSoFar = target;
       } else {
         introing = false;
         scrollVel *= Math.exp(-dt * 5);
@@ -541,12 +548,19 @@ export function ReadingPath() {
       const side = pluck(marks.dots, groups.dots, hitLen, k ?? 0.7);
       if (side != null) pluck(marks.stations, groups.stations, hitLen, k ?? 0.7, side);
     };
+    const moved = () => (readerMoved.current = true);
+    window.addEventListener("wheel", moved, { passive: true });
+    window.addEventListener("touchmove", moved, { passive: true });
+    window.addEventListener("keydown", moved);
     window.addEventListener("project-hover", onProject);
     window.addEventListener("line-hit", onLineHit);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      window.removeEventListener("wheel", moved);
+      window.removeEventListener("touchmove", moved);
+      window.removeEventListener("keydown", moved);
       window.removeEventListener("project-hover", onProject);
       window.removeEventListener("line-hit", onLineHit);
       window.removeEventListener("scroll", onScroll);
