@@ -3,21 +3,21 @@ import { DOT_PITCH } from "./grid";
 import { nearestLen, pluck } from "./linePluck";
 import { roundRoute, type V } from "./roundRoute";
 
-// Handcrafted's line, in the case studies' style. It stems from under the first piece and grows as you scroll, running
-// under each piece in turn (and under its label), with steep drops between them: under Queen Falling, down past the
-// Color Wheel and back under it, down past Kemet's side and along under it; then down into "See my product work",
-// circles it (the title turns white when the circle closes) and runs flat along the footer. Each piece has a ring
-// where the line passes its label (filled once you reach it; click it to go there). Desktop only; with reduced motion
-// it is simply drawn. Same classes as the case thread, so Poky can stand on it.
+// Handcrafted's line, in the case studies' style, threaded under the pieces: it comes out from under the middle of
+// Queen Falling's bottom edge, runs under its label and slips in under the Color Wheel, comes out below it and slips
+// under Kemet, comes out below that and goes down into "See my product work", circles it (the title turns white when
+// the circle closes) and runs flat along the footer. It grows as you scroll. Each piece has a ring just where the line
+// comes out from under it (filled once you reach it; click it to go there). Desktop only; with reduced motion it is
+// simply drawn. Same classes as the case thread, so Poky can stand on it.
 
 type Pt = { x: number; y: number; len: number };
 type Ring = Pt & { id: string };
-type Route = { d: string; ringTop: number; closeY: number; labels: { x: number; y: number; id: string }[] };
+type Box = { top: number; bottom: number; left: number; right: number };
+type Route = { d: string; ringTop: number; closeY: number; labels: { x: number; y: number; id: string }[]; pieces: Box[] };
 
 const P = DOT_PITCH;
 const DESKTOP = "(min-width: 1025px)";
 const READ = 0.6; // the line's tip sits this far down the screen while you read
-const HUG = P * 0.8; // how far the line keeps from a piece's edge
 
 export function CraftThread() {
   const svg = useRef<SVGSVGElement>(null);
@@ -53,14 +53,19 @@ export function CraftThread() {
       const GAP = P * 0.8; // how far the spiral steps out, as on Home
       const tI = t.top - P * 0.9, bI = t.bottom + P * 0.6; // the circle: top and bottom, with air round the title
       const lI = Math.max(GAP + 10, t.left - P * 1.3), rI = t.right + P * 2; // the circle: left and right
-      const xD = Math.min(k.right - P * 3, Math.max(rI + P * 3, k.left + P * 4)); // where it leaves Kemet for the circle
+      const xD = Math.min((k.left + k.right) / 2 - P * 4, rI + P * 3); // where it comes down into the circle
+      // the line passes underneath each piece (the pieces sit above it), so it seems to come out from under one and
+      // slip under the next
+      const cx = (b: { left: number; right: number }) => (b.left + b.right) / 2;
+      const y1 = (q.bottom + w.top) / 2, y2 = (w.bottom + k.top) / 2, y3 = k.bottom + P * 2;
       const pts: V[] = [
-        { x: q.left, y: q.bottom + HUG }, // it stems from under Queen Falling...
-        { x: w.right + HUG, y: q.bottom + HUG, r: P * 3, rv: P * 4 }, // ...runs under it and its label, then a steep drop...
-        { x: w.right + HUG, y: w.bottom + HUG, r: P * 2, rv: P * 3 }, // ...past the Color Wheel's side
-        { x: k.left - HUG, y: w.bottom + HUG, r: P * 3, rv: P * 4 }, // under the Color Wheel and its label, then down...
-        { x: k.left - HUG, y: k.bottom + HUG, r: P * 2, rv: P * 3 }, // ...past Kemet's label
-        { x: xD, y: k.bottom + HUG, r: P * 2, rv: P * 3 }, // under Kemet, then down
+        { x: cx(q), y: (q.top + q.bottom) / 2 }, // hidden under Queen Falling...
+        { x: cx(q), y: y1, r: P * 2, rv: P * 2 }, // ...out from the middle of its bottom edge
+        { x: cx(w), y: y1, r: P * 2, rv: P * 2 }, // across, under its label, and in under the Color Wheel
+        { x: cx(w), y: y2, r: P * 2, rv: P * 2 }, // out from under it
+        { x: cx(k), y: y2, r: P * 2, rv: P * 2 }, // and in under Kemet
+        { x: cx(k), y: y3, r: P * 2, rv: P * 2 }, // out from under it
+        { x: xD, y: y3, r: P * 2, rv: P * 3 }, // then down
         { x: xD, y: tI, r: P * 2 }, // into the top of the circle
         { x: lI, y: tI },
         { x: lI, y: bI },
@@ -78,7 +83,7 @@ export function CraftThread() {
       const key = d + labels.map((l) => `${l.x.toFixed(0)},${l.y.toFixed(0)}`).join();
       if (key === lastKey.current) return;
       lastKey.current = key;
-      setRoute({ d, ringTop: tI, closeY: tI - GAP, labels });
+      setRoute({ d, ringTop: tI, closeY: tI - GAP, labels, pieces: [q, w, k] });
     };
     const again = () => {
       if (!raf) raf = requestAnimationFrame(plan);
@@ -116,8 +121,12 @@ export function CraftThread() {
       at.push(at[i - 1] + down + 0.4 * (P / 4 - down));
     });
     const top = 0; // it grows from its first dot, under Queen Falling
-    const rings = route.labels.map((l) => {
-      const hit = all.reduce((best, d) => (Math.hypot(d.x - l.x, d.y - l.y) < Math.hypot(best.x - l.x, best.y - l.y) ? d : best), all[0]);
+    const hidden = (d: Pt) => route.pieces.some((b) => d.x > b.left && d.x < b.right && d.y > b.top && d.y < b.bottom);
+    const seen = all.filter((d) => !hidden(d)); // rings only where the line shows
+    // a ring just where the line comes out from under each piece
+    const marks = route.pieces.map((b, i) => ({ x: (b.left + b.right) / 2, y: b.bottom + P, id: route.labels[i].id }));
+    const rings = marks.map((l) => {
+      const hit = seen.reduce((best, d) => (Math.hypot(d.x - l.x, d.y - l.y) < Math.hypot(best.x - l.x, best.y - l.y) ? d : best), seen[0]);
       return { ...hit, id: l.id };
     });
     const from = all.findIndex((d) => Math.abs(d.y - route.ringTop) < 1 && d.len > rings[rings.length - 1].len);
