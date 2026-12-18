@@ -60,6 +60,9 @@ function tokenize(line: string): Token[] {
   return tokens;
 }
 
+// the snippet, highlighted once (not on every render)
+const SNIPPET_LINES = SNIPPET.split("\n").map(tokenize);
+
 // On a narrow screen the prototype's sidebar would fill the frame, so start with it collapsed
 // (the prototype is served from this site, so the page can reach into it).
 function fitPrototype(e: React.SyntheticEvent<HTMLIFrameElement>) {
@@ -95,6 +98,7 @@ function useScreenScale() {
 
 export function Analyst() {
   const [mode, setMode] = useState<"preview" | "code">("preview");
+  const [ready, setReady] = useState(false); // the prototype has loaded
   const { box, scale } = useScreenScale();
 
   useEffect(() => {
@@ -174,37 +178,51 @@ export function Analyst() {
               <Laptop label="CS Analytics Bot, interactive">
                 <section className="stage" aria-label="CS Analytics Bot prototype">
 
-                  {mode === "preview" ? (
-                    <div
-                      ref={box}
-                      className={scale ? "stage-preview stage-preview--live is-scaled" : "stage-preview stage-preview--live"}
-                      style={scale ? ({ "--s": scale } as React.CSSProperties) : undefined}
-                      role="tabpanel"
-                    >
-                      <iframe title="CS AI Analyst prototype" src={ANALYST_PREVIEW_SRC} loading="lazy" onLoad={fitPrototype} />
-                    </div>
-                  ) : (
-                    <div className="stage-code" role="tabpanel">
-                      <div className="code-file">
-                        <span>JS</span>
-                        {SNIPPET_PATH}
+                  {/* both panels stay mounted, so switching to Code and back never reloads the prototype */}
+                  <div
+                    ref={box}
+                    className={["stage-preview stage-preview--live", scale && "is-scaled", ready && "is-ready"].filter(Boolean).join(" ")}
+                    style={scale ? ({ "--s": scale } as React.CSSProperties) : undefined}
+                    role="tabpanel"
+                    hidden={mode !== "preview"}
+                  >
+                    {!ready && (
+                      <div className="stage-loader" role="status">
+                        <span />
+                        <span />
+                        <span />
+                        <span className="sr-only">Loading the prototype</span>
                       </div>
-                      <pre>
-                        {SNIPPET.split("\n").map((line, index) => (
-                          <div key={index}>
-                            <span className="ln">{index + 1}</span>
-                            <code>
-                              {tokenize(line).map((token, tokenIndex) => (
-                                <span key={tokenIndex} className={token.kind}>
-                                  {token.text}
-                                </span>
-                              ))}
-                            </code>
-                          </div>
-                        ))}
-                      </pre>
+                    )}
+                    <iframe
+                      title="CS Analytics Bot prototype"
+                      src={ANALYST_PREVIEW_SRC}
+                      onLoad={(e) => {
+                        fitPrototype(e);
+                        setReady(true);
+                      }}
+                    />
+                  </div>
+                  <div className="stage-code" role="tabpanel" hidden={mode !== "code"}>
+                    <div className="code-file">
+                      <span>JS</span>
+                      {SNIPPET_PATH}
                     </div>
-                  )}
+                    <pre>
+                      {SNIPPET_LINES.map((tokens, index) => (
+                        <div key={index}>
+                          <span className="ln">{index + 1}</span>
+                          <code>
+                            {tokens.map((token, tokenIndex) => (
+                              <span key={tokenIndex} className={token.kind}>
+                                {token.text}
+                              </span>
+                            ))}
+                          </code>
+                        </div>
+                      ))}
+                    </pre>
+                  </div>
                 </section>
               </Laptop>
               </div>

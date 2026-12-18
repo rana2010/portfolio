@@ -119,7 +119,10 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
       </ol>
       {away ? (
         <button type="button" className="poky-chat__latest" onClick={() => (setAway(false), toLatest())}>
-          Latest ↓
+          Latest
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 2v6M2.5 5.5 5 8l2.5-2.5" />
+          </svg>
         </button>
       ) : null}
       <form className="poky-chat__form" onSubmit={send}>
