@@ -1874,13 +1874,13 @@ body { font-family: var(--font-sans); }
 .craft-rows { display: flex; flex-direction: column; gap: var(--space-16); margin: 0 0 var(--space-12); padding: 0; list-style: none; }
 .craft-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
 .craft-row__art { grid-row: 1; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
-.craft-row__text { grid-row: 1; max-width: 30ch; }
+.craft-row__text { grid-row: 1; max-width: 28ch; } /* a museum label: the gutter is its gap to the piece */
 .craft-row:nth-child(1) .craft-row__art { grid-column: 1 / 7; }
-.craft-row:nth-child(1) .craft-row__text { grid-column: 7 / 11; padding-left: var(--space-4); }
+.craft-row:nth-child(1) .craft-row__text { grid-column: 7 / 11; }
 .craft-row:nth-child(2) .craft-row__art { grid-column: 7 / 12; }
-.craft-row:nth-child(2) .craft-row__text { grid-column: 3 / 7; justify-self: end; padding-right: var(--space-2); text-align: right; }
+.craft-row:nth-child(2) .craft-row__text { grid-column: 3 / 7; justify-self: end; text-align: right; }
 .craft-row:nth-child(3) .craft-row__art { grid-column: 4 / 11; }
-.craft-row:nth-child(3) .craft-row__text { grid-column: 1 / 4; justify-self: end; padding-right: var(--space-4); text-align: right; }
+.craft-row:nth-child(3) .craft-row__text { grid-column: 1 / 4; justify-self: end; text-align: right; }
 .craft-row__frame {
   position: relative;
   display: block;
@@ -1902,7 +1902,8 @@ body { font-family: var(--font-sans); }
 @media (hover: hover) and (pointer: fine) {
   .craft-row__art:hover .craft-row__frame img { transform: scale(1.03); }
 }
-.craft-row__medium { margin: 0; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); }
+.craft-row__idea { margin: var(--space-1) 0 0; color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); }
+.craft-row__medium { display: inline-block; margin: var(--space-3) 0 0; padding-top: var(--space-2); border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); } /* the materials, set apart by a short rule */
 .craft-row__title { margin: 0; color: var(--ink); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); font-weight: 500; }
 @media (max-width: 1024px) {
   .craft-rows { gap: var(--space-8); }
