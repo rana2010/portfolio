@@ -2489,14 +2489,6 @@ body { font-family: var(--font-sans); }
   .ds-finds { grid-template-columns: 1fr; }
 }
 /* prototype: steps, bigger, quieter hints */
-.pv-steps { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
-.pv-steps li { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: var(--t-small); line-height: var(--lh-small); transition: color 200ms var(--ease-expo); }
-.pv-steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
-.pv-steps button:hover { color: var(--ink); }
-.pv-steps span { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); font-size: var(--t-label); }
-.pv-steps li.is-on { color: var(--ink); }
-.pv-steps li.is-on span { background: var(--ink); color: var(--bg); box-shadow: none; }
-.pv-steps li.is-done { color: var(--ink-2); }
 .pv-device__base { background: linear-gradient(180deg, #2a2a2a 0%, #1c1c1c 60%, #121212 100%); }
 .pv-device__base::before { background: #0e0e0e; }
 .pv-pulse { position: absolute; inset: -3px; border-radius: 0.7cqw; box-shadow: 0 0 0 2px rgba(255,255,255,0.85); animation: pv-ring 1.6s var(--ease-expo) infinite; pointer-events: none; }
@@ -3012,19 +3004,13 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .echo-flow__screen { position: relative; aspect-ratio: 1600 / 1138; }
 .echo-flow__screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms var(--ease-expo); }
 .echo-flow__screen img.is-on { opacity: 1; }
-/* the hotspot hugs the real button: a thin orange outline, and a soft ripple fading outward like a tap hint */
-.echo-flow__spot { position: absolute; padding: 0; border: 0; border-radius: 5px; background: transparent; cursor: pointer; box-shadow: 0 0 0 1.5px var(--signal); }
-.echo-flow__spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; animation: spot-ripple 1.8s ease-out infinite; }
-@keyframes spot-ripple {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 45%, transparent); }
-  100% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--signal) 0%, transparent); }
-}
-.echo-flow__spot:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+/* guided like Pulse's prototype: a soft pulsing outline (dark, as these screens are light) and the site's tooltip,
+   above the button and aligned to its right edge so it stays on the screen */
+.echo-flow__spot .pv-pulse { inset: -3px; border-radius: 7px; box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.7); }
+.echo-flow__spot .pv-tip { right: 0; bottom: calc(100% + 10px); }
+.echo-flow__spot .pv-tip::after { content: ""; position: absolute; right: 14px; top: calc(100% - 1px); width: 11px; height: 6px; background: var(--tip-fill); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
 
-@media (prefers-reduced-motion: reduce) {
-  .echo-flow__spot::after { animation: none; }
-}
 /* ---------- Poky: Rana's AI chat, as a ball (components/poky) ---------- */
 .poky { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
 .poky > * { pointer-events: auto; }
