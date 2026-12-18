@@ -246,7 +246,7 @@ export function CaseStudy() {
         </div>
       </main>
       <Footer next={{ name: "CS Analytics Bot", to: "/work/analyst" }} />
-      <Poky entrance="thread" starters={PAGE_STARTERS.pulse} notes={["6 agent interviews for this one 👀", "they cut canned replies. bold", "handling time down 20%. so, wdyt?"]} />
+      <Poky entrance="thread" starters={PAGE_STARTERS.pulse} notes={["this one cut handling time by 20%", "so, what do you think? 👀"]} />
     </div>
   );
 }
