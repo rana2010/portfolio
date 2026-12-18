@@ -43,8 +43,8 @@ export function Nav() {
           {/* Resume as an icon, next to the theme switch, so the nav stays two words */}
           <a className="site-nav__icon" href={asset(RESUME)} target="_blank" rel="noreferrer" title="Resume (PDF)" aria-label="Resume, PDF, opens in a new tab">
             <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4 1.75h5.5L12.5 4.75v9.5H4z" />
-              <path d="M9.5 1.75v3h3M6 8h4.5M6 10.5h4.5" />
+              <path d="M5 1.75h4.1c.4 0 .8.16 1.06.44l2.4 2.4c.28.28.44.66.44 1.06v7.6c0 .83-.67 1.5-1.5 1.5H5c-.83 0-1.5-.67-1.5-1.5v-10c0-.83.67-1.5 1.5-1.5Z" />
+              <path d="M9.25 1.9v2.35c0 .55.45 1 1 1h2.35M6.25 8.75h3.5M6.25 11h2" />
             </svg>
           </a>
           <button

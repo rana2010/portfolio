@@ -55,8 +55,8 @@ export function Echo() {
               </p>
               <h1 className="ds-intro__title">A ticket form agents fill mid-call</h1>
               <p className="ds-intro__lede">
-                To cut costs, noon set out to replace Zoho with Echo, its own CRM. Agents start a ticket while the customer
-                is still talking, so the form had to work mid-call. It took three versions.
+                noon set out to build Echo, its own CRM, around how its support agents actually work. I designed its ticket
+                form, the screen agents use most. It took three versions.
               </p>
             </div>
             <dl className="ds-intro__meta">
@@ -66,11 +66,11 @@ export function Echo() {
               </div>
               <div>
                 <dt>Scope</dt>
-                <dd>CRM ticket form</dd>
+                <dd>Internal CRM tool</dd>
               </div>
               <div>
                 <dt>Research</dt>
-                <dd>Shadowing agents in Zoho</dd>
+                <dd>Shadowing agents</dd>
               </div>
               <div>
                 <dt>Platform</dt>
@@ -86,7 +86,8 @@ export function Echo() {
 
             <Section label="Context">
               <p>
-                Agents already know Zoho, so a form they have to learn mid-call is a bad first day.
+                Echo was built to replace Zoho, a general CRM agents already knew. To be worth the switch, it had to fit how
+                they work, and a form they have to learn mid-call is a bad first day.
               </p>
             </Section>
 

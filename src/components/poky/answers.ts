@@ -23,14 +23,14 @@ export const PAGE_STARTERS = {
   handcrafted: ["What is Handcrafted?", "Who is Poky?", "What's her design process?"],
   pulse: ["Why did she cut canned replies?", "Why a crown instead of a VIP alert?", "What did research find?", "What changed after launch?"],
   analyst: ["Why Cursor, not Figma?", "When is AI the right tool?", "How does Rana use AI?", "Why does each step wait?"],
-  echo: ["What is Echo?", "Why replace Zoho?", "How did she research Echo?", "Why did the ticket form fail twice?"],
+  echo: ["What is Echo?", "Why build its own CRM?", "How did she research Echo?", "Why did the ticket form fail twice?"],
 };
 
 export const TOPICS: Topic[] = [
   {
     id: "zoho",
-    words: [/\bwhy\b.*\b(replace|replacing|leave|leaving|drop)\b.*\bzoho\b/, /\bwhy\b.*\bzoho\b/, /\bbudget\b/],
-    answer: "To cut costs: noon was replacing Zoho with its own CRM because of budget cuts. Agents already knew Zoho, so the new ticket form had to be easy to pick up mid-call.",
+    words: [/\bwhy\b.*\b(replace|replacing|leave|leaving|drop)\b.*\bzoho\b/, /\bwhy\b.*\bzoho\b/, /\bwhy\b.*\b(build|make)\b.*\b(echo|crm)\b/],
+    answer: "noon wanted a CRM built around its own support agents and how they work, instead of a general tool. Agents already knew Zoho, so the new ticket form had to be easy to pick up mid-call.",
     link: ECHO,
     next: ["How did she research Echo?", "Why did the ticket form fail twice?"],
   },
@@ -40,7 +40,7 @@ export const TOPICS: Topic[] = [
     answer:
       "She shadowed agents in Zoho. They listen, filter and type at the same time, and they start the ticket while the customer is still talking. That's the flow they use most, so that's where the design time went.",
     link: ECHO,
-    next: ["Why did the ticket form fail twice?", "Why replace Zoho?"],
+    next: ["Why did the ticket form fail twice?", "Why build its own CRM?"],
   },
   {
     id: "echo-about",
@@ -171,7 +171,7 @@ export const TOPICS: Topic[] = [
     answer:
       "The ticket form failed twice. A long form with a scroll rail lost agents in testing, and a numbered stepper broke because the fields change with the department, so the steps moved. What worked: department and layout first, then only that ticket's fields. The cost is one extra click.",
     link: ECHO,
-    next: ["Why replace Zoho?", "How did she research Echo?"],
+    next: ["Why build its own CRM?", "How did she research Echo?"],
   },
   {
     id: "accessibility",
