@@ -55,8 +55,8 @@ export function Echo() {
               </p>
               <h1 className="ds-intro__title">A ticket form agents fill mid-call</h1>
               <p className="ds-intro__lede">
-                noon set out to build Echo, its own CRM, around how its support agents actually work. I designed its ticket
-                form, the screen agents use most. It took three versions.
+                noon set out to build Echo, its own CRM, around how its support agents actually work. I designed it end to
+                end. This page follows its ticket form, the screen agents use most, which took three versions.
               </p>
             </div>
             <dl className="ds-intro__meta">
@@ -123,17 +123,24 @@ export function Echo() {
                 </li>
                 <li>
                   <b>Then the rest</b>
-                  <span>Only that ticket’s fields, grouped.</span>
+                  <span>Only the fields for that department and layout, grouped.</span>
                 </li>
                 <li>
                   <b>A missed field</b>
                   <span>An outline, and what to do.</span>
                 </li>
               </ul>
+              <p>
+                Every field below depends on the department and layout, so nothing appears until both are chosen. Shown
+                any earlier, the fields would change under the agent mid-call, which is what broke the stepper.
+              </p>
               <p className="ds-trade">
                 <b>Trade-off:</b> one extra click, for a form that fits the ticket.
               </p>
-              <UxLaw law={LAWS.disclosure} />
+              <div className="ds-laws">
+                <UxLaw law={LAWS.surprise} />
+                <UxLaw law={LAWS.disclosure} />
+              </div>
             </Section>
           </div>
         </div>

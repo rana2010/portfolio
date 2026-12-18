@@ -2466,7 +2466,8 @@ body { font-family: var(--font-sans); }
 .ds-finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
 .ds-section__body > .ds-finds:first-child { margin-top: 0; }
 .ds-finds--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* three short steps read in one row */
-.ds-finds + .ds-trade { margin-top: var(--space-5); }
+.ds-finds + .ds-trade, .ds-finds + p { margin-top: var(--space-5); }
+.ds-laws { display: flex; flex-wrap: wrap; gap: 4px var(--space-3); } /* two laws behind one decision, side by side */
 @media (max-width: 640px) { .ds-finds--three { grid-template-columns: 1fr; } }
 .ds-finds li { display: flex; flex-direction: column; gap: 4px; }
 .ds-finds li:last-child { grid-column: auto; }

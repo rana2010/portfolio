@@ -12,6 +12,7 @@ export const LAWS = {
   disclosure: { name: "Progressive disclosure", meaning: "Show what most people need first; keep the rest one step away." },
   hick: { name: "Hick’s law", meaning: "The more options on screen, the longer it takes to decide." },
   jakob: { name: "Jakob’s law", meaning: "People expect a product to work like the ones they already use." },
+  surprise: { name: "Principle of least astonishment", meaning: "A screen shouldn’t change under people in ways they don’t expect." },
 } satisfies Record<string, Law>;
 
 export function UxLaw({ law }: { law: Law }) {
