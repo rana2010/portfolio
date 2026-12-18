@@ -9,7 +9,7 @@ import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
 import { playBall } from "../ball/playBall";
 import { threadRide } from "../threadRide";
-import { entranceWanted, markEntranceSeen } from "../heroIntro";
+import { entranceWanted } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -40,7 +40,7 @@ import { entranceWanted, markEntranceSeen } from "../heroIntro";
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { note: "", ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "hi, I’m Poky! help me get to the bottom? 👇" };
+const TIPS = { note: "", ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "help me get to the bottom" };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
@@ -100,7 +100,6 @@ export function Poky({
       const el = ball.current;
       if (!el) return () => root.classList.remove("poky-hero");
       const play = entranceWanted();
-      markEntranceSeen();
       const timers: number[] = [];
       const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
       // the hero dot: where the line parks at the top of the page
@@ -146,16 +145,32 @@ export function Poky({
             easing: "ease-out",
           });
         });
-        stop = simulate(el, { vx: 0, vy: 0 }, [{ left: w.left, right: w.right, top, kind: "piece" }], () => {
-          // 2) a beat on the word, then a hop down off it to the bottom of the screen, and hello
-          later(350, () => {
+        const onWord = [{ left: w.left, right: w.right, top, kind: "piece" as const }];
+        const dip = () =>
+          word.animate([{ translate: "0 0" }, { translate: "0 6px", offset: 0.3 }, { translate: "0 -1px", offset: 0.7 }, { translate: "0 0" }], {
+            duration: 440,
+            easing: "ease-out",
+          });
+        // a hop along the headline to a point on the word (a share of its width), landing with a squash and a dip
+        const hop = (share: number, lift: number, then: () => void) => {
+          const tx = w.left + w.width * share - r;
+          const jump = arcTo(el, tx, top - size, lift);
+          later(jump.t * 1000, () => (squash(el), dip(), ripple(tx + r, top, 0.6)));
+          stop = simulate(el, { vx: jump.vx, vy: jump.vy }, onWord, () => later(120, then));
+        };
+        stop = simulate(el, { vx: 0, vy: 0 }, onWord, () => {
+          // 2) a couple of hops along the word, then a hop down off it to the bottom of the screen, and hello
+          later(200, () => hop(0.45, 50, () => hop(0.2, 36, hopDown)));
+        });
+        const hopDown = () => {
+          later(150, () => {
             const at = spot();
             const down = arcTo(el, at.x, at.y, 60);
             const vx = Math.sign(down.vx) * Math.min(170, Math.abs(down.vx) * 0.5);
             later(down.t * 1000, () => (squash(el), ripple(positionOf(el).x + r, at.y + size, 1)));
             stop = simulate(el, { vx, vy: down.vy }, [], () => go("resting", "hello"));
           });
-        });
+        };
       };
       const skip = () => now.current === "moving" && !document.querySelector(".poky__ball.is-held") && settleThere();
       const skipOn = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
@@ -174,7 +189,7 @@ export function Poky({
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "rail" : "end") : entrance;
     if (mode === "rail") {
       // Case studies on desktop: Poky rolls in from the left edge of the screen along the thread's first run (the line
-      // above the card) and sits on it while you read, with a comment halfway. Three quarters through the story it rolls
+      // above the card) and sits on it while you read, with a comment halfway. Near the end of the story (85%) it rolls
       // along to the corner, round it, falls off where the line turns down and stays where it lands.
       // Drag it off or open it and it is just Poky.
       // Reduced motion, or a page opened part-way down: it is simply in its corner.
@@ -268,7 +283,7 @@ export function Poky({
         put(); // stays put on the line (the line itself does not move while the card is pinned)
         const f = (R.drawn() - R.top) / R.down; // how far through the story
         if (f > 0.4) sayNote(0); // its comment, halfway, while it sits up there
-        if (f > 0.75 || R.dy() < -1) rollOff(); // well before the end, so you see it go
+        if (f > 0.85 || R.dy() < -1) rollOff(); // before the end, so you see it go
       };
       const wake = () => {
         if (!raf && !free && now.current === "resting" && L > 0) raf = requestAnimationFrame(ride);
