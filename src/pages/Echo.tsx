@@ -146,7 +146,7 @@ export function Echo() {
         </div>
       </main>
       <Footer next={{ name: "Pulse", to: "/work/pulse" }} />
-      <Poky entrance="thread" starters={PAGE_STARTERS.echo} notes={["so, what do you think 👀"]} />
+      <Poky entrance="thread" starters={PAGE_STARTERS.echo} />
     </div>
   );
 }
