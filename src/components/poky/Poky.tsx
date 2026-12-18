@@ -35,8 +35,8 @@ import { entranceWanted, markEntranceSeen } from "../heroIntro";
 //   end       dribbled in when the footer comes into view, with questions about that project
 //   hero      Home on the web: drops off the end of the reading line, lands on "research-backed", hops down and
 //             says hello; at the bottom of the page it jumps onto "Say hi!" and docks in its corner
-//   thread    case studies on desktop: the reading thread's last dot swells into a white ball and Poky drops
-//             out of it (see CaseThread.tsx). Without the thread (phones, tablets): "end".
+//   thread    case studies on desktop: drops onto the thread's first run, rolls along it as you scroll, rolls over
+//             the corner and falls to the bottom of the screen. Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
 const TIPS = { ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "hi, I’m Poky! help me get to the bottom? 👇" };
@@ -158,7 +158,81 @@ export function Poky({ delay = 2500, entrance = "kick", starters }: { delay?: nu
         root.classList.remove("poky-hero");
       };
     }
-    const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "summoned" : "end") : entrance;
+    const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "rail" : "end") : entrance;
+    if (mode === "rail") {
+      // Case studies on desktop: Poky drops onto the thread's first run (the line along the top, above the card) and
+      // sits on it. As you scroll it rolls along the line to the corner, rolls over it, falls to the bottom of the
+      // screen and hops into its corner. Scroll back up while it is still on the line and it rolls back. Drag it off and it is just Poky.
+      // Reduced motion, or a page opened part-way down: it is simply in its corner.
+      const el = ball.current;
+      if (!el) return;
+      const timers: number[] = [];
+      let onRail = false;
+      let run: SVGCircleElement[] = [];
+      const ROLL = () => window.innerHeight * 0.6; // the scroll it takes to roll the length of the line
+      // the first run of the thread, on screen: its dots in path order while they stay level
+      const findRun = () => {
+        const dots = Array.from(document.querySelectorAll<SVGCircleElement>(".case-thread__dot.is-on"));
+        if (dots.length < 10) return false;
+        const y0 = dots[0].getBoundingClientRect().top;
+        const k = dots.findIndex((d) => Math.abs(d.getBoundingClientRect().top - y0) > 1.5);
+        run = dots.slice(0, k < 0 ? dots.length : k);
+        return run.length > 10;
+      };
+      const rail = () => {
+        const a = run[0].getBoundingClientRect(), b = run[run.length - 1].getBoundingClientRect();
+        const intro = document.querySelector<HTMLElement>(".ds-intro")?.getBoundingClientRect();
+        const end = b.left + b.width / 2;
+        const from = Math.min(end - 160, intro ? intro.left + intro.width * 0.3 : end * 0.4);
+        return { y: a.top + a.height / 2, from, end };
+      };
+      const home = () => {
+        el.classList.add("is-in");
+        settle(el);
+        go("resting", "ask");
+      };
+      const roll = () => {
+        if (!onRail) return;
+        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return (onRail = false); // picked up
+        const { r, size } = restOf(el);
+        const { y, from, end } = rail();
+        const p = Math.max(0, Math.min(1, window.scrollY / ROLL()));
+        const x = from + (end - from) * p;
+        if (p < 1) return place(el, x - r, y - size - 1, ((x - from) / r) * 57.3);
+        // over the corner: it rolls off the line and falls to the bottom of the screen
+        place(el, end - r, y - size - 1, ((end - from) / r) * 57.3); // a fast scroll: from the corner, not mid-line
+        onRail = false;
+        go("moving");
+        stop = simulate(el, { vx: 240, vy: 0 }, [], () => {
+          // then a small hop into its corner, so it does not sit on the text
+          const rest = restOf(el);
+          const hop = arcTo(el, rest.x, rest.y, 40);
+          stop = simulate(el, { vx: hop.vx, vy: hop.vy }, [], () => (settle(el), go("resting", "about")));
+        });
+      };
+      const drop = () => {
+        if (!findRun()) return timers.length < 20 ? timers.push(window.setTimeout(drop, 150)) : home(); // the line is not drawn yet
+        if (reducedMotion() || window.scrollY > 40) return home();
+        const { r, size } = restOf(el);
+        const { y, from } = rail();
+        el.classList.add("is-in");
+        place(el, from - r, -size, 0);
+        go("moving");
+        // simulate plucks the line where it lands (kind "line")
+        stop = simulate(el, { vx: 0, vy: 0 }, [{ left: from - 40, right: from + 40, top: y - 1, kind: "line" }], () => {
+          go("resting");
+          onRail = true;
+          roll(); // in case they scrolled while it fell
+        });
+      };
+      timers.push(window.setTimeout(drop, 600));
+      window.addEventListener("scroll", roll, { passive: true });
+      return () => {
+        stop();
+        timers.forEach(window.clearTimeout);
+        window.removeEventListener("scroll", roll);
+      };
+    }
     if (mode === "end") {
       const footer = document.querySelector(".site-footer");
       if (!footer) return;

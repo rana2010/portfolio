@@ -3032,8 +3032,8 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .poky__ball:not(.is-talking) .poky-mark { --core: 0; } /* is-talking: hovered while still (set in Poky.tsx); at rest or in motion it is a plain ball */
 .poky__ball { position: relative; }
 .poky__ball .poky-mark { transform: rotate(var(--spin, 0deg)); translate: var(--lx, 0px) var(--ly, 0px); transition: translate 260ms var(--ease-expo), scale 180ms var(--ease-expo); } /* the ball turns as it rolls; the tip does not. --lx/--ly: it leans toward the cursor (Home hero) */
-.poky__ball.is-near .poky-mark { scale: 1.04 0.96; } /* the cursor is close: it braces (Home hero) */
-.poky__ball:active .poky-mark { scale: 1.12 0.88; } /* pressed: it squishes like a rubber ball */
+.poky__ball.is-near .poky-mark { scale: 1.025 0.975; } /* the cursor is close: it braces (Home hero) */
+.poky__ball:active .poky-mark { scale: 1.06 0.94; } /* pressed: it squishes like a rubber ball */
 .poky__ball.is-in { opacity: 1; }
 .poky__ball.is-landed { transform: none; }
 .poky__ball:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
