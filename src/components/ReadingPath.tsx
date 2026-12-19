@@ -253,14 +253,19 @@ export function ReadingPath() {
       // the run under the projects sits as far above the About statement as the next run sits below it, so the
       // statement is centred in the loop the line makes round it
       const underY = gy(Math.max(lastB + P, aboutTop - (careerTop - para.b) / 2));
-      const ticketX = smallCards.length > 1 ? gx(smallCards[1].cx) : hugR; // Ticket Creation is the right one
-      const aboutL = gx(para.l - P * 2.5); // the loop round the statement starts close to it
+      // Ticket Creation (the right one): the line passes behind its top right corner, near its edge
+      const ticketX = smallCards.length > 1 ? gx(smallCards[1].r - P * 2) : hugR;
+      const aboutL = slim ? edgeL : gx(L + P * 0.5); // the wide loop round the statement, out in the gutter
+      const word = $(".home-hero__title em");
+      const stepX = gx(Math.min(W - P * 2, (word?.r ?? L + Wm * 0.7) + P * 2));
 
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
-        { x: gx(L + Wm * 0.7), y: heroRunY }, // (it comes in from the right edge in a soft wave, laid below)
+        { x: W + P * 3, y: heroRunY + P * 3 }, // in from the right edge, level with the top of the headline
+        { x: stepX, y: heroRunY + P * 3, r: P * 1.5 }, // where the headline ends it steps up, in two even turns,
+        { x: stepX, y: heroRunY, r: P * 1.5 }, // onto the run over the headline
         { x: edgeL, y: heroRunY, r: turn * 1.6 }, // round the headline on its left, in one wide curve
         { x: edgeL, y: intoPulse },
         { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
@@ -310,14 +315,7 @@ export function ReadingPath() {
         const end = route[route.length - 1];
         return { d: d + ` L ${f(end.x)} ${f(end.y)}`, floorStart };
       };
-      // in from the right edge of the screen in one soft wave, a little lower, rising onto the run over the headline
-      const waveFrom = { x: W + P * 3, y: heroRunY + P * 3 };
-      const waveTo = route[0];
-      const span = waveFrom.x - waveTo.x;
-      const wave = `M ${waveFrom.x.toFixed(1)} ${waveFrom.y.toFixed(1)} C ${(waveFrom.x - span * 0.45).toFixed(1)} ${waveFrom.y.toFixed(1)} ${(waveTo.x + span * 0.45).toFixed(1)} ${waveTo.y.toFixed(1)} ${waveTo.x.toFixed(1)} ${waveTo.y.toFixed(1)}`;
-      const laid = rounded(route);
-      const d = wave + laid.d.replace(/^M/, " L");
-      const floorStart = laid.floorStart;
+      const { d, floorStart } = rounded(route);
       // park on the incoming turn, in the empty field — not on the kicker
       // the zip in stops once it has gone round the headline, on its left, level with the line under it
       const now = $(".home-hero__now") ?? sub;

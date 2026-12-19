@@ -178,14 +178,19 @@ export function Poky({
       // the first scroll: it jumps up onto the nearest run of the line on screen and lands on it (the line gives under
       // it). From there, as the line scrolls away under it, it simply drops to the next run below, or the floor.
       let jumped = false;
-      let raf = 0;
+      // it jumps once the scrolling pauses, so the line is still and it lands where it aims
+      let pause = 0;
       const jumpOn = () => {
-        if (jumped || now.current !== "resting" || reducedMotion()) return;
+        window.clearTimeout(pause);
+        if (!jumped) pause = window.setTimeout(jumpNow, 260);
+      };
+      const jumpNow = () => {
+        if (jumped || now.current !== "resting" || reducedMotion() || gone) return;
         const { r, size } = restOf(el);
         const at = positionOf(el);
-        // a run of the line that is on screen, above it: the one nearest across
-        const pads = linePlatforms().filter((p) => p.top < at.y - 40 && p.top > 120);
-        if (!pads.length) return; // not in reach yet: the next scroll tries again
+        // a level run of the line on screen, above it and within a comfortable jump: the one nearest across
+        const pads = linePlatforms().filter((p) => p.top < at.y - 60 && p.top > 140 && Math.abs((p.left + p.right) / 2 - at.x - r) < 420);
+        if (!pads.length) return; // none in reach yet: the next pause tries again
         jumped = true;
         const mid = (p: { left: number; right: number }) => (p.left + p.right) / 2;
         const pad = pads.reduce((a, b) => (Math.abs(mid(a) - at.x - r) <= Math.abs(mid(b) - at.x - r) ? a : b));
@@ -195,7 +200,11 @@ export function Poky({
         later(jump.t * 1000, () => squash(el));
         stop = simulate(el, { vx: jump.vx, vy: jump.vy }, linePlatforms(), () => {
           riding.current = false;
-          go("resting");
+          // if you scrolled while it was in the air, the line has moved on: nothing under it, so down it goes
+          const pos = positionOf(el), cx = pos.x + r, feet = pos.y + size;
+          const held = linePlatforms().some((p) => cx >= p.left && cx <= p.right && Math.abs(p.top - feet) < 8);
+          if (held || feet >= restOf(el).y + size - 1) return go("resting");
+          stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
         });
       };
       window.addEventListener("scroll", jumpOn, { passive: true });
@@ -211,7 +220,7 @@ export function Poky({
       return () => {
         gone = true;
         stop();
-        cancelAnimationFrame(raf);
+        window.clearTimeout(pause);
         riding.current = false;
         window.removeEventListener("scroll", jumpOn);
         timers.forEach(window.clearTimeout);
@@ -477,11 +486,11 @@ export function Poky({
       const el = ball.current;
       if (!el || riding.current || now.current !== "resting") return;
       const onPiece = positionOf(el).y < restOf(el).y - 1;
-      // Home: no hops; up on the line, it simply drops as the line scrolls away under it (onto a run below, or the floor)
+      // Home: no hops; up on the line, it simply drops to the bottom of the screen as the line scrolls away under it
       if (entrance === "hero") {
         if (!onPiece) return;
         go("moving");
-        stop = simulate(el, { vx: 0, vy: 0 }, linePlatforms().filter((p) => p.top > positionOf(el).y + restOf(el).size + 4), () => go("resting"));
+        stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
         return;
       }
       if (Math.abs(speed) < 150) return; // a real scroll, not drift
