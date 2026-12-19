@@ -4,12 +4,13 @@ import { playPlatforms, simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
-import { isAway, place, positionOf, reducedMotion, restOf, settle } from "./stage";
+import { arcTo, isAway, place, positionOf, reducedMotion, restOf, ripple, settle, squash } from "./stage";
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
 import { playBall } from "../ball/playBall";
 import { threadRide } from "../threadRide";
 import { lineRide } from "../lineRide";
+import { entranceWanted } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
@@ -34,8 +35,8 @@ import { lineRide } from "../lineRide";
 //   kick      dribbled in from the left after `delay` (Handcrafted)
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
 //   end       dribbled in when the footer comes into view, with questions about that project
-//   hero      Home on the web: comes in riding the reading line's tip and stays on it as you scroll; at the bottom
-//             of the page it plays the end-of-page round and docks in its corner
+//   hero      Home on the web: drops onto the headline, hops along it and down; on the first scroll it jumps onto the
+//             reading line's tip and rides it down; at the bottom it plays the end-of-page round and docks
 //   thread    case studies on desktop: rolls in along the thread's first run and rides the line as you read, then
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
@@ -93,22 +94,91 @@ export function Poky({
       return () => (window.clearTimeout(wait), stop());
     }
     if (entrance === "hero") {
-      // Home on the web: Poky comes in on the reading line. It rides the line's tip as it zips in from the right edge,
-      // over the headline and round it, then says "help me get to the bottom" and stays on the tip as you scroll,
-      // all the way down; at the bottom it plays the end-of-page round (see below). Drag it off or open it and it is
-      // just Poky. Reduced motion: it is simply in its corner.
+      // Home on the web: Poky drops in from the top onto "research-backed" (the word dips under it), hops along it,
+      // hops down and says hello. Skip (click, scroll, key) or reduced motion: it is just there. The first time you
+      // scroll, it jumps onto the reading line's tip and rides it down as you go (drag it off or open it and it is just
+      // Poky). At the bottom of the page it plays the end-of-page round itself, from where it is (see below).
       root.classList.add("poky-hero");
       const el = ball.current;
       if (!el) return () => root.classList.remove("poky-hero");
-      if (reducedMotion()) {
+      const play = entranceWanted();
+      const timers: number[] = [];
+      const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+      let gone = false; // unmounted (or React's second mount in development) before the fonts were in
+      // the hero dot: where the line parks at the top of the page
+      const dot = () => {
+        const svg = document.querySelector<SVGSVGElement>(".reading-path");
+        const x = Number(svg?.dataset.introX), y = Number(svg?.dataset.introY);
+        if (!svg || !x || !y) return { x: window.innerWidth * 0.72, y: window.innerHeight * 0.3 };
+        const b = svg.getBoundingClientRect(); // the line's own coordinates, where it parks at the top of the page
+        return { x: b.left + x, y: b.top + y };
+      };
+      const spot = () => {
+        const { r, y: floor } = restOf(el);
+        return { x: Math.max(0, Math.min(window.innerWidth - 2 * r, dot().x - r)), y: floor };
+      };
+      const settleThere = () => {
+        stop();
+        timers.forEach(window.clearTimeout);
+        const at = spot();
         el.classList.add("is-in");
+        place(el, at.x, at.y, 0);
         go("resting", "hello");
-        return () => root.classList.remove("poky-hero");
-      }
-      let raf = 0;
-      let said = false;
-      let started = false;
-      riding.current = true;
+      };
+      const enter = () => {
+        const word = document.querySelector<HTMLElement>(".home-hero__title em");
+        const w = word?.getBoundingClientRect();
+        const { r, size } = restOf(el);
+        el.classList.add("is-in");
+        go("moving");
+        if (!word || !w) {
+          place(el, spot().x, -size, 0);
+          return (stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "hello")));
+        }
+        // 1) dropped in from above the screen onto the headline: it lands on "research-backed" (the word dips under
+        //    it) and bounces a little on it
+        const top = w.top + w.height * 0.16; // the top of the letters, not of the line box
+        const aimX = w.left + w.width * 0.72;
+        place(el, aimX - r, -size, 0);
+        const V0 = 700; // already falling as it comes into view, so there is no slow, floaty start
+        const drop = top - r; // from just above the screen to the word
+        later(((-V0 + Math.sqrt(V0 * V0 + 2 * 2400 * drop)) / 2400) * 1000, () => {
+          squash(el);
+          ripple(aimX, top, 0.9);
+          word.animate([{ translate: "0 0" }, { translate: "0 8px", offset: 0.3 }, { translate: "0 -2px", offset: 0.7 }, { translate: "0 0" }], {
+            duration: 520,
+            easing: "ease-out",
+          });
+        });
+        const onWord = [{ left: w.left, right: w.right, top, kind: "piece" as const }];
+        const dip = () =>
+          word.animate([{ translate: "0 0" }, { translate: "0 6px", offset: 0.3 }, { translate: "0 -1px", offset: 0.7 }, { translate: "0 0" }], {
+            duration: 440,
+            easing: "ease-out",
+          });
+        // a hop along the headline to a point on the word (a share of its width), landing with a squash and a dip
+        const hop = (share: number, lift: number, then: () => void) => {
+          const tx = w.left + w.width * share - r;
+          const jump = arcTo(el, tx, top - size, lift);
+          later(jump.t * 1000, () => (squash(el), dip(), ripple(tx + r, top, 0.6)));
+          stop = simulate(el, { vx: jump.vx, vy: jump.vy }, onWord, () => later(120, then));
+        };
+        stop = simulate(el, { vx: 0, vy: V0 }, onWord, () => {
+          // 2) a couple of hops along the word, then a hop down off it to the bottom of the screen, and hello
+          later(200, () => hop(0.45, 50, () => hop(0.2, 36, hopDown)));
+        });
+        const hopDown = () => {
+          later(150, () => {
+            const at = spot();
+            const down = arcTo(el, at.x, at.y, 60);
+            const vx = Math.sign(down.vx) * Math.min(170, Math.abs(down.vx) * 0.5);
+            later(down.t * 1000, () => (squash(el), ripple(positionOf(el).x + r, at.y + size, 1)));
+            stop = simulate(el, { vx, vy: down.vy }, [], () => go("resting", "hello"));
+          });
+        };
+      };
+      // the first scroll: it jumps up onto the line's tip (which moves as you scroll, so it aims as it flies), lands
+      // with a squash and a pluck of the line, and rides it from there
       // its spot on the line at a length: the dot there, with the ball sitting on the line's upper (or outer) side
       const spotAt = (len: number) => {
         const R = lineRide.current!;
@@ -128,34 +198,59 @@ export function Poky({
         const { r } = restOf(el);
         return { x: box.left + dots[lo].x + nx * (r + 1.5) - r, y: box.top + dots[lo].y + ny * (r + 1.5) - r };
       };
+      let jumped = false;
+      let raf = 0;
       const ride = () => {
         raf = 0;
         if (!riding.current) return;
+        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void (riding.current = false); // picked up, opened or playing: free
         const R = lineRide.current;
-        if (!R || !R.dots.length || R.drawn() <= 0) return void (raf = requestAnimationFrame(ride)); // no line yet
-        if (started && (now.current !== "resting" || document.querySelector(".poky__ball.is-held"))) return void (riding.current = false); // picked up, opened or playing: free
+        if (!R || !R.dots.length) return void (raf = requestAnimationFrame(ride));
         const len = R.drawn();
         const at = spotAt(len);
         place(el, at.x, at.y, (len / restOf(el).r) * 57.3);
-        if (!started) {
-          started = true;
-          el.classList.add("is-in");
-          go("resting");
-        }
-        if (!said && len >= R.introLen - 2) {
-          said = true;
-          go("resting", "hello"); // round the headline: now it asks
-        }
         raf = requestAnimationFrame(ride);
       };
-      // once you start scrolling (helping it down), the hello can go
-      const helping = () => said && setTip((t) => (t === "hello" ? null : t));
-      window.addEventListener("scroll", helping, { passive: true });
-      raf = requestAnimationFrame(ride);
+      const jumpOn = () => {
+        if (jumped || now.current !== "resting" || reducedMotion() || !lineRide.current?.dots.length) return;
+        jumped = true;
+        riding.current = true; // from here the scroll hop and resizes leave it to the line
+        go("moving");
+        const from = positionOf(el), t0 = performance.now(), T = 560;
+        const fly = (t: number) => {
+          const k = Math.min(1, (t - t0) / T);
+          const R = lineRide.current;
+          const to = R ? spotAt(R.drawn()) : from;
+          const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // ease in and out
+          place(el, from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(Math.PI * k) * 110, from.spin + k * 360);
+          if (k < 1) return void (raf = requestAnimationFrame(fly));
+          const { r, size } = restOf(el);
+          squash(el);
+          ripple(to.x + r, to.y + size, 0.8);
+          window.dispatchEvent(new CustomEvent("line-hit", { detail: { x: to.x + r, y: to.y + size, k: 0.9 } })); // the line gives under it
+          go("resting");
+          raf = requestAnimationFrame(ride);
+        };
+        raf = requestAnimationFrame(fly);
+      };
+      window.addEventListener("scroll", jumpOn, { passive: true });
+      const skip = () => now.current === "moving" && !document.querySelector(".poky__ball.is-held") && settleThere();
+      const skipOn = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
+      if (play) {
+        // as soon as the page has painted and its fonts are in (the headline's size is final): no fixed wait
+        const ready = document.fonts?.ready ?? Promise.resolve();
+        ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => !gone && later(80, enter))));
+        skipOn.forEach((e) => window.addEventListener(e, skip, { capture: true, passive: true }));
+        later(6000, () => skipOn.forEach((e) => window.removeEventListener(e, skip, true)));
+      } else later(250, settleThere); // after the line has its dot
       return () => {
+        gone = true;
+        stop();
         cancelAnimationFrame(raf);
         riding.current = false;
-        window.removeEventListener("scroll", helping);
+        window.removeEventListener("scroll", jumpOn);
+        timers.forEach(window.clearTimeout);
+        skipOn.forEach((e) => window.removeEventListener(e, skip, true));
         root.classList.remove("poky-hero");
       };
     }

@@ -275,11 +275,13 @@ export function ReadingPath() {
       const pulseX = gx(bigCard.cx);
       const intoPulse = gy(mid(sub.b, bigCard.t) + P); // the run from the headline over to Pulse
       const twoCards = smallCards.length > 1 && !phone;
-      const meet = { x: twoCards ? gx(mid(smallCards[0].r, smallCards[1].l)) : pulseX, y: gy(lastB + P * 2) };
+      // the two halves meet well below the cards, so they come together in long, easy curves (not a pinch)
+      const reach = twoCards ? Math.abs(smallCards[1].cx - smallCards[0].cx) / 2 : 0;
+      const meet = { x: twoCards ? gx(mid(smallCards[0].r, smallCards[1].l)) : pulseX, y: gy(Math.min(lastB + Math.max(P * 3, reach * 0.75), aboutTop - P * 3)) };
       const aboutRunY = gy(mid(meet.y, aboutTop));
       // a soft S from (a) heading down to (b) heading down
       const S = (a: Pt, b: Pt) => {
-        const k = (b.y - a.y) * 0.55;
+        const k = (b.y - a.y) * 0.62;
         return ` C ${a.x.toFixed(1)} ${(a.y + k).toFixed(1)} ${b.x.toFixed(1)} ${(b.y - k).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
       };
       const pulseOut = { x: pulseX, y: bigCard.b };
@@ -587,7 +589,7 @@ export function ReadingPath() {
       if (!raf) raf = requestAnimationFrame(frame);
     };
     frame();
-    lineRide.current = { svg, dots: marks.dots, drawn: () => drawnRef.current ?? 0, introLen: marks.introLen };
+    lineRide.current = { svg, dots: marks.dots, drawn: () => drawnRef.current ?? 0 };
     // a ball landing on the line plucks it like a string (linePluck.ts)
     const onLineHit = (e: Event) => {
       if (reduced) return;
