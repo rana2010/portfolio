@@ -18,8 +18,8 @@ export function Dots() {
       bulgeStrength={0.36}
       twist={0}
       glowColor={light ? "#121211" : "#f4f4f2"}
-      glowRadius={64}
-      glowIntensity={0.16}
+      glowRadius={42}
+      glowIntensity={0.06}
       baseOpacity={light ? 0.38 : 0.22}
       waveAmplitude={0}
       sparkle={false}
