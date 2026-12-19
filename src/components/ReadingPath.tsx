@@ -263,12 +263,11 @@ export function ReadingPath() {
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
-        { x: W + P * 3, y: heroRunY + P * 6 }, // in from the right edge, lower down and nicely aligned
-        { x: W + P * 1.5, y: heroRunY + P * 6, r: P * 2 },
-        { x: W + P * 1.5, y: heroRunY + P * 3, r: P * 2 },
-        { x: stepX, y: heroRunY + P * 3, r: P * 2 }, // where the headline ends it steps up, in two even turns,
-        { x: stepX, y: heroRunY, r: P * 1.5 }, // onto the run over the headline
-        { x: edgeL, y: heroRunY, r: turn * 1.6 }, // round the headline on its left, in one wide curve
+        { x: W + P * 4, y: heroRunY + P * 4 }, // in from the right edge, smooth and flowing
+        { x: stepX + P * 2, y: heroRunY + P * 4, r: P * 3.5 },
+        { x: stepX + P * 2, y: heroRunY, r: P * 3.5 },
+        { x: stepX, y: heroRunY, r: P * 2.5 },
+        { x: edgeL, y: heroRunY, r: turn * 1.8 }, // round the headline on its left, in one wide curve
         { x: edgeL, y: intoPulse },
         { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
         { x: pulseX, y: rowY, r: P * 6 },
