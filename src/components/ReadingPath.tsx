@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { pathSampler } from "./pathSampler";
 import { CARRY } from "./poky/throwBall";
 import { DOT_PITCH } from "./grid";
 import { pokyOut } from "./poky/summon";
@@ -26,6 +27,7 @@ type Marks = {
   introLen: number;
   introFrom: number; // first on-screen length: the zip starts here, not above the viewport
 };
+type Sampler = ReturnType<typeof pathSampler>;
 const PHONE = 640;
 const EAT_RADIUS = 10;
 const PAC_R = 13;
@@ -37,31 +39,31 @@ const FOLLOW_LAZY = 3.2; // coast after the wheel slows
 const FOLLOW_FAST = 16; // keep up with a fast flick
 const DOT_STEP = () => DOT_PITCH / 4;
 
-function nearestOnPath(path: SVGPathElement, pt: Pt, searchTo: number) {
+function nearestOnPath(path: Sampler, pt: Pt, searchTo: number) {
   let bestL = 0;
   let bestY = pt.y;
   let best = Infinity;
   for (let l = 0; l <= searchTo; l += 10) {
-    const p = path.getPointAtLength(l);
+    const p = path.at(l);
     const d = (p.x - pt.x) ** 2 + (p.y - pt.y) ** 2;
     if (d < best) (best = d), (bestL = l), (bestY = p.y);
   }
   const lo = Math.max(0, bestL - 20);
   const hi = Math.min(searchTo, bestL + 20);
   for (let l = lo; l <= hi; l += 2) {
-    const p = path.getPointAtLength(l);
+    const p = path.at(l);
     const d = (p.x - pt.x) ** 2 + (p.y - pt.y) ** 2;
     if (d < best) (best = d), (bestL = l), (bestY = p.y);
   }
   return { len: bestL, at: bestY };
 }
 
-function dotsUntil(path: SVGPathElement, until: number, stations: Pt[]) {
+function dotsUntil(path: Sampler, until: number, stations: Pt[]) {
   const step = DOT_STEP();
   const dots: Marks["dots"] = [];
   let introFrom = 0;
   for (let l = 0; l <= until; l += step) {
-    const p = path.getPointAtLength(l);
+    const p = path.at(l);
     if (stations.some((st) => Math.hypot(st.x - p.x, st.y - p.y) < 10)) continue;
     dots.push({ x: p.x, y: p.y, len: l });
     if (!introFrom && p.y >= 0) introFrom = l;
@@ -69,15 +71,15 @@ function dotsUntil(path: SVGPathElement, until: number, stations: Pt[]) {
   return { dots, introFrom };
 }
 
-function sampleRest(path: SVGPathElement, route: Route, intro: Pick<Marks, "introAt" | "introLen" | "introFrom">): Marks {
+function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | "introLen" | "introFrom">): Marks {
   const P = DOT_PITCH;
-  const total = path.getTotalLength();
+  const total = path.total;
   const samples: Marks["samples"] = [];
   const dots: Marks["dots"] = [];
   const eatenMap = new Map<number, { x: number; y: number; len: number }>();
   const step = DOT_STEP();
   for (let l = 0; l <= total; l += 6) {
-    const p = path.getPointAtLength(l);
+    const p = path.at(l);
     samples.push({ len: l, x: p.x, y: p.y, at: 0 });
     const c = Math.round((p.x - route.ox) / P),
       r = Math.round((p.y - route.oy) / P);
@@ -87,7 +89,7 @@ function sampleRest(path: SVGPathElement, route: Route, intro: Pick<Marks, "intr
     if (Math.hypot(gx - p.x, gy - p.y) <= EAT_RADIUS && !eatenMap.has(key)) eatenMap.set(key, { x: gx, y: gy, len: l });
   }
   for (let l = 0; l <= total; l += step) {
-    const p = path.getPointAtLength(l);
+    const p = path.at(l);
     if (route.stations.some((st) => Math.hypot(st.x - p.x, st.y - p.y) < 10)) continue;
     dots.push({ x: p.x, y: p.y, len: l });
   }
@@ -335,9 +337,10 @@ export function ReadingPath() {
   useEffect(() => {
     const path = pathRef.current;
     if (!path || !route) return setMarks(null);
-    const total = path.getTotalLength();
-    const park = nearestOnPath(path, route.intro, Math.min(total, Math.max(viewH() * 2.2, 900)));
-    const head = dotsUntil(path, park.len, route.stations);
+    const line = pathSampler(path);
+    const total = line.total;
+    const park = nearestOnPath(line, route.intro, Math.min(total, Math.max(viewH() * 2.2, 900)));
+    const head = dotsUntil(line, park.len, route.stations);
     const intro: Marks = {
       total,
       dots: head.dots,
@@ -353,7 +356,7 @@ export function ReadingPath() {
     let cancelled = false;
     const rest = window.setTimeout(() => {
       if (cancelled || !pathRef.current) return;
-      setMarks(sampleRest(pathRef.current, route, intro));
+      setMarks(sampleRest(line, route, intro));
     }, INTRO_MS + 80);
     return () => {
       cancelled = true;

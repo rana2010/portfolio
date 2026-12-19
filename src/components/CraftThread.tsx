@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { pathSampler } from "./pathSampler";
 import { DOT_PITCH } from "./grid";
 import { nearestLen, pluck } from "./linePluck";
 import { roundRoute, type V } from "./roundRoute";
@@ -97,9 +98,9 @@ export function CraftThread() {
     useEffect(() => {
     const path = pathRef.current;
     if (!route || !path) return setDots(null);
-    const total = path.getTotalLength(), all: Pt[] = [];
+    const line = pathSampler(path), total = line.total, all: Pt[] = [];
     for (let l = 0; l <= total; l += P / 4) {
-      const p = path.getPointAtLength(l);
+      const p = line.at(l);
       all.push({ x: p.x, y: p.y, len: l });
     }
     // "at": the page height at which each dot is drawn. Going down, the tip stays level with the reading line, so it

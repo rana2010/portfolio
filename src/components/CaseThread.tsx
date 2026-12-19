@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { pathSampler } from "./pathSampler";
 import { DOT_PITCH } from "./grid";
 import { nearestLen, pluck } from "./linePluck";
 import { roundRoute } from "./roundRoute";
@@ -124,9 +125,9 @@ export function CaseThread() {
   useEffect(() => {
     const path = pathRef.current;
     if (!route || !path) return setDots(null);
-    const total = path.getTotalLength(), all: Pt[] = [];
+    const line = pathSampler(path), total = line.total, all: Pt[] = [];
     for (let l = 0; l <= total; l += P / 4) {
-      const p = path.getPointAtLength(l);
+      const p = line.at(l);
       all.push({ x: p.x, y: p.y, len: l });
     }
     const top = all.find((d) => Math.abs(d.x - route.gapX) < 0.6)?.len ?? 0; // end of the turn into the gap
@@ -136,7 +137,7 @@ export function CaseThread() {
     const to = all.findIndex((d, i) => i > from && Math.abs(d.y - route.closeY) < 1);
     // a ring on the line for each section, like the rings for Home's projects
     const rings = route.sections.map((sec, i) => {
-      const len = top + (downEnd - top) * ringAt(i, route.sections.length), p = path.getPointAtLength(len);
+      const len = top + (downEnd - top) * ringAt(i, route.sections.length), p = line.at(len);
       return { x: p.x, y: p.y, len, id: sec.id, label: sec.label };
     });
     setDots({ all, total, top, down: downEnd - top, ring: [from, to < 0 ? all.length - 1 : to], rings });
