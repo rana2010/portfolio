@@ -37,21 +37,3 @@ export function settle(el: HTMLElement) {
   el.style.removeProperty("--spin");
   delete el.dataset.side;
 }
-
-// a ballistic launch from where Poky is to (tx, ty) (top-left of the ball), peaking `lift` px above the higher end;
-// t is the flight time in seconds. Gravity is the physics' (2400 px/s²).
-export function arcTo(el: HTMLElement, tx: number, ty: number, lift: number) {
-  const G = 2400;
-  const from = positionOf(el);
-  const peak = Math.min(from.y, ty) - lift;
-  const vy = -Math.sqrt(2 * G * Math.max(30, from.y - peak));
-  const t = (-vy + Math.sqrt(Math.max(0, vy * vy - 2 * G * (from.y - ty)))) / G;
-  return { vx: (tx - from.x) / Math.max(0.2, t), vy, t };
-}
-
-// the squash of a landing (on the ball inside, so it does not fight the position transform)
-export const squash = (el: HTMLElement) =>
-  el.querySelector(".poky-mark")?.animate(
-    [{ scale: "1 1" }, { scale: "1.3 0.7", offset: 0.25 }, { scale: "0.92 1.1", offset: 0.6 }, { scale: "1 1" }],
-    { duration: 420, easing: "ease-out" },
-  );
