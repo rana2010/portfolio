@@ -6,21 +6,24 @@ export const work: Work[] = [
     name: "Pulse",
     to: "/work/pulse",
     description: "Everything agents need in one workspace, and 20% lower handling\u00a0time",
-    page: { src: "/work/page-pulse.webp", alt: "A preview of the Pulse case study page", ratio: 2250 / 1200 },
+    screens: ["/work/pulse-1.webp", "/work/pulse-2.webp", "/work/pulse-3.webp", "/work/pulse-4.webp"],
+    alt: "A preview of the Pulse case study page",
   },
   {
     key: "analyst",
     name: "CS Analytics Bot",
     to: "/work/analyst",
     description: "Ask your support data a question. Try the live\u00a0demo",
-    page: { src: "/work/page-analyst.webp", alt: "A preview of the CS Analytics Bot case study page", ratio: 1788 / 1200 },
+    screens: ["/work/analyst-1.webp", "/work/analyst-2.webp"],
+    alt: "A preview of the CS Analytics Bot case study page",
   },
   {
     key: "echo",
     name: "Ticket Creation",
     to: "/work/echo",
     description: "Three versions to get a form agents can fill\u00a0mid-call",
-    page: { src: "/work/page-echo.webp", alt: "A preview of the Ticket Creation case study page", ratio: 2250 / 1200 },
+    screens: ["/work/echo-1.webp", "/work/echo-2.webp", "/work/echo-3.webp"],
+    alt: "A preview of the Ticket Creation case study page",
   },
 ];
 

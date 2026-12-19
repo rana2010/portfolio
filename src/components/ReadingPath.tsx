@@ -37,7 +37,7 @@ const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
 const INTRO_MS = 1100; // the zip in: from the right edge, over the headline and round it (eases out)
 const FOLLOW_LAZY = 7; // coast after the wheel slows (keeps close to the scroll)
-const FOLLOW_FAST = 16; // keep up with a fast flick
+const FOLLOW_FAST = 22; // keep up with a fast flick
 const DOT_STEP = () => DOT_PITCH / 4;
 
 function nearestOnPath(path: Sampler, pt: Pt, searchTo: number) {
@@ -254,14 +254,16 @@ export function ReadingPath() {
       const pulseX = gx(bigCard.cx);
       const intoPulse = gy(mid(sub.b, bigCard.t) + P); // the run from the headline over to Pulse
       const rowY = smallCards.length ? gy(mid(bigCard.b, Math.min(...smallCards.map((c) => c.t)))) : gy(bigCard.b + P * 2); // between Pulse and the row below
-      const underY = gy(lastB + P * 2);
+      // the run under the projects sits as far above the About statement as the next run sits below it, so the
+      // statement is centred in the loop the line makes round it
+      const underY = gy(Math.max(lastB + P, aboutTop - (careerTop - para.b) / 2));
 
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
         { x: W + P * 3, y: heroRunY }, // in from the right edge of the screen, over the headline
-        { x: edgeL, y: heroRunY, r: turn }, // round the headline on its left
+        { x: edgeL, y: heroRunY, r: turn * 1.6 }, // round the headline on its left, in one wide curve
         { x: edgeL, y: intoPulse },
         { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
         { x: pulseX, y: rowY },
@@ -459,7 +461,7 @@ export function ReadingPath() {
     const skipIntro = reduced || viewY() > 50 || arriving();
     if (skipIntro) introClock.current ??= 0;
     else introClock.current ??= performance.now();
-    let introing = !skipIntro;
+    let introing = !skipIntro && performance.now() - (introClock.current ?? 0) < INTRO_MS; // not again after a relayout
     const from = marks.introFrom;
     drawnSoFar = reduced || arriving() ? (reduced ? marks.total : drawnNow()) : skipIntro ? (drawnRef.current ?? drawnNow()) : (drawnRef.current ?? from);
     let raf = 0;
@@ -516,7 +518,7 @@ export function ReadingPath() {
       const pac = chomping && live && !pokyOut();
       document.documentElement.classList.toggle("ball-chomping", pac);
       if (head) {
-        head.style.opacity = live && !pac ? "1" : "0";
+        head.style.opacity = live && !pac && moving ? "1" : "0"; // the tip shows only while the line is moving, never parked over text
         if (tip) {
           head.setAttribute("cx", String(tip.x));
           head.setAttribute("cy", String(tip.y));

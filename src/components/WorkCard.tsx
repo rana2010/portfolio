@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 export type Work = {
@@ -6,16 +6,25 @@ export type Work = {
   name: string;
   to: string;
   description: string;
-  page: { src: string; alt: string; ratio: number }; // the case study page itself, top first (ratio = height / width)
+  screens: string[]; // the case study page as you see it on screen, from the top as you scroll down it
+  alt: string;
 };
 
-// One project on Home: a window onto the case study page. At rest the page sits softly blurred behind the project's
-// name and one line. Hover it (or tab to it) and it comes into focus and scrolls down at an easy reading pace: a
-// preview of the page. With reduced motion it comes into focus but stays still.
+const STEP_MS = 1900; // how long each screen stays before the page "scrolls" to the next
+
+// One project on Home: a window onto the case study page. At rest its first screen sits softly blurred behind the
+// project's name and one line. Hover it (or tab to it) and it comes into focus and scrolls down the page, screen by
+// screen, the way you would read it. With reduced motion it comes into focus and stays on the first screen.
 export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
   const [peeking, setPeeking] = useState(false);
-  // the preview reads at about the same pace whatever the page's length
-  const read = `${Math.max(6, (item.page.ratio - 0.625) * 9).toFixed(1)}s`;
+  const [at, setAt] = useState(0);
+
+  useEffect(() => {
+    setAt(0);
+    if (!peeking || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const step = window.setInterval(() => setAt((i) => Math.min(i + 1, item.screens.length - 1)), STEP_MS);
+    return () => window.clearInterval(step);
+  }, [peeking, item.screens.length]);
 
   return (
     <li className={["work-card", big && "work-card--big"].filter(Boolean).join(" ")}>
@@ -29,14 +38,16 @@ export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
         onBlur={() => setPeeking(false)}
       >
         <span className={["work-card__frame", peeking && "is-peeking"].filter(Boolean).join(" ")}>
-          <img
-            className="work-card__page"
-            src={item.page.src}
-            alt={item.page.alt}
-            loading="lazy"
-            decoding="async"
-            style={{ ["--shot" as string]: item.page.ratio.toFixed(4), ["--read" as string]: read }}
-          />
+          {item.screens.map((src, i) => (
+            <img
+              key={src}
+              className={["work-card__screen", i < at && "is-past", i === at && "is-shown"].filter(Boolean).join(" ")}
+              src={src}
+              alt={i === 0 ? item.alt : ""}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
           <span className="work-card__veil" aria-hidden="true" />
           <span className="work-card__body">
             <span className="work-card__name" style={{ viewTransitionName: `work-${item.key}` }}>
