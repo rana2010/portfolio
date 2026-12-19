@@ -1353,32 +1353,30 @@ body { font-family: var(--font-sans); }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(88svh - 64px); /* the headline sits in the middle of the first screen; the work starts just below it */
-  padding: var(--section-pad) 0;
+  min-height: calc(88svh - 64px); /* the headline sits a little below the middle of the first screen; the work starts just below it */
+  padding: calc(var(--section-pad) + 8svh) 0 var(--section-pad);
 }
 /* where Rana is now: one quiet line under the headline */
-.home-hero__now { margin: var(--space-3) 0 0; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); }
+.home-hero__now { margin: 10px 0 0; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-body); } /* right under the sentence it follows */
+.home-hero__now b { color: var(--ink); font-weight: 500; }
 /* ---------- Home projects (WorkList.tsx, WorkCard.tsx): a window onto each case study ---------- */
-/* generous gaps: the reading line splits out of Pulse into the row below and comes back together under it */
-.work-list { padding: clamp(48px, 6vw, 96px) 0 clamp(200px, 24vw, 360px); }
-.work-list__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(140px, 14vw, 220px) clamp(48px, 5vw, 80px); margin: 0; padding: 0; list-style: none; }
+/* room for the reading line: it comes out of Pulse, round the right of the row below and back under it */
+.work-list { padding: clamp(48px, 6vw, 96px) 0 clamp(120px, 12vw, 180px); }
+.work-list__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(96px, 10vw, 150px) clamp(48px, 5vw, 80px); margin: 0; padding: 0; list-style: none; }
 .work-card { position: relative; background: var(--bg); border-radius: 14px; } /* solid, so the reading line runs behind the card */
 .work-card--big { grid-column: 1 / -1; justify-self: center; width: min(100%, 880px); } /* Pulse, in the middle */
 .work-card__link { display: block; color: var(--ink); text-decoration: none; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
 /* the window: the cover, softly blurred under a veil of the page colour, with the words on it */
 .work-card__frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); transition: border-color 300ms var(--ease-expo), transform 300ms var(--ease-expo); }
-.work-card__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: blur(2px); transform: scale(1.02); }
-/* the preview: the case study page itself, top first; it comes up and reads down the page at an easy pace */
-.work-card__page { position: absolute; top: 0; left: 0; width: 100%; height: auto; opacity: 0; transition: opacity 450ms var(--ease-expo); }
+/* the case study page itself, top first: softly blurred at rest; in the preview it sharpens and reads down the page */
+.work-card__page { position: absolute; top: 0; left: 0; width: 100%; height: auto; filter: blur(2px); transform: scale(1.02); transform-origin: top center; transition: filter 450ms var(--ease-expo), transform 450ms var(--ease-expo); }
 .work-card__veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 62%, transparent); transition: opacity 500ms var(--ease-expo); }
 .work-card__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; padding: clamp(20px, 2.6vw, 36px); transition: opacity 360ms var(--ease-expo), transform 360ms var(--ease-expo); }
-.work-card__context { color: var(--body); font-size: var(--t-label); line-height: var(--lh-label); letter-spacing: 0.14em; text-transform: uppercase; }
-.work-card__name { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; }
+.work-card__name { font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; }
 .work-card--big .work-card__name { font-size: var(--t-h2); line-height: var(--lh-h2); }
 .work-card__meta { max-width: 460px; color: var(--body); font-size: var(--t-small); line-height: var(--lh-small); }
-.work-card__arrow { color: var(--signal); }
 /* the preview (hover or keyboard focus): the blur and the veil lift, the words step aside, the screens play */
-.work-card__frame.is-peeking .work-card__page { opacity: 1; }
+.work-card__frame.is-peeking .work-card__page { filter: none; transform: none; }
 .work-card__frame.is-peeking .work-card__veil { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .work-card__frame.is-peeking .work-card__page { animation: page-read var(--read, 10s) cubic-bezier(0.45, 0, 0.55, 1) 1s forwards; }
@@ -1396,7 +1394,7 @@ body { font-family: var(--font-sans); }
 @media (max-width: 767px) {
   .work-list { padding-bottom: var(--section-pad); }
   .work-list__grid { grid-template-columns: 1fr; gap: 48px; }
-  .work-card__shot { filter: blur(1.5px); }
+  .work-card__page { filter: blur(1.5px); }
 }
 .home-hero__title {
   max-width: 1100px;
@@ -2667,8 +2665,10 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 .reading-path__guide { fill: none; stroke: none; }
 .reading-path__dot { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; }
 .reading-path__dot.is-on { opacity: 0.45; }
-.reading-path__branch { fill: var(--signal); opacity: 0; }
-.reading-path__branch.is-on { opacity: 0.45; } /* the branch round the left project: the same dots as the line */
+@media (prefers-reduced-motion: no-preference) {
+  .reading-path__dot.is-on.is-pop { animation: rp-dot-pop 420ms var(--ease-expo); } /* the zip in: each dot pops as it lands */
+}
+@keyframes rp-dot-pop { 0% { transform: scale(0); opacity: 1; } 45% { transform: scale(2.4); opacity: 1; } 100% { transform: none; } }
 .reading-path.is-carrying .reading-path__dot { transition: opacity 320ms var(--ease-expo); }
 .reading-path__dot.is-on.is-near { opacity: 0.7; } /* Poky is carried close by: it could land here (ReadingPath.tsx) */
 .reading-path__eaten { fill: var(--bg); display: none; }

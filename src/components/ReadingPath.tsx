@@ -8,23 +8,20 @@ import { nearestLen, pluck } from "./linePluck";
 
 /* Home page reading thread (route from Rana's sketch). A quiet dotted line, drawn by your scroll, that runs
    underneath the content as one clean meander: level runs across the page joined by round turns at the edges.
-   It comes in from the right edge of the screen, runs over the headline, rounds it on the left, runs over Pulse,
-   splits round the two smaller projects (a second, short path: the branch) and meets itself again under them,
-   rounds About and Career, runs along How I work through each step, comes back over
+   It comes in from the right edge of the screen, runs over the headline, rounds it on the left, goes down behind
+   Pulse, round Ticket Creation on its right, back under it and under the CS Analytics Bot, then curves down to hug
+   About, rounds Career, runs along How I work through each step, comes back over
    "Let's connect", circles "Email, LinkedIn / Say hi!" twice and lands on the footer, where it runs straight: the floor the chat ball
    plays on. It eats the background dots it passes over. Once the ball has played (playBall.ts), scrolling
    back up brings Pac-Man to the tip, eating the line as it goes. On desktop, content stays faint until the line gets
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; stations: Pt[]; branch: { d: string; from: Pt; to: Pt } | null };
+type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; stations: Pt[] };
 type Marks = {
   total: number;
   dots: { x: number; y: number; len: number }[];
   eaten: { x: number; y: number; len: number }[];
-  // the branch round the left project: its own dots (len along the branch), drawn while the main line goes from
-  // its start to where the two meet (from/to: lengths on the main line)
-  branch: { dots: { x: number; y: number; len: number }[]; total: number; from: number; to: number } | null;
   stations: { x: number; y: number; len: number }[];
   samples: { len: number; x: number; y: number; at: number }[];
   introAt: number;
@@ -104,27 +101,10 @@ function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | 
   body.forEach((q) => (q.at = floorLen ? 0.5 * q.y + 0.5 * (y0 + (q.len / floorLen) * (yEnd - y0)) : y0));
   const y1 = body[body.length - 1].at;
   samples.forEach((q) => q.len > floorLen && (q.at = y1));
-  const at = (pts: Pt[]) =>
-    pts.map((pt) => {
-      let best = samples[0];
-      for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
-      return { x: best.x, y: best.y, len: best.len };
-    });
   return {
     total,
     dots,
     eaten: Array.from(eatenMap.values()).sort((a, b) => a.len - b.len),
-    branch: (() => {
-      if (!route.branch) return null;
-      const b = pathSampler(route.branch.d);
-      const dots: { x: number; y: number; len: number }[] = [];
-      for (let l = 0; l <= b.total; l += step) {
-        const p = b.at(l);
-        dots.push({ x: p.x, y: p.y, len: l });
-      }
-      const [from, to] = at([route.branch.from, route.branch.to]).map((q) => q.len);
-      return { dots, total: b.total, from, to };
-    })(),
     stations: route.stations.map((pt) => {
       let best = samples[0];
       for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
@@ -268,38 +248,26 @@ export function ReadingPath() {
         sayHi.push({ x: lI - GAP * 2, y: tI - GAP * 2 });
       }
 
-      // the projects: the line runs down behind Pulse (the cards are solid), comes out of its bottom and splits in two
-      // soft curves, one behind each of the smaller projects; out of their bottoms the two curve back in and meet
-      // in the gap between them, then the line goes on, down to About. The left half is the branch (its own path).
+      // the projects: the line goes down behind Pulse (the cards are solid), out of its bottom and round Ticket
+      // Creation on its right, back under it and under the CS Analytics Bot, then curves down to hug About
       const lastB = Math.max(bigCard.b, ...smallCards.map((c) => c.b));
       const pulseX = gx(bigCard.cx);
       const intoPulse = gy(mid(sub.b, bigCard.t) + P); // the run from the headline over to Pulse
-      const twoCards = smallCards.length > 1 && !phone;
-      // the two halves meet well below the cards, so they come together in long, easy curves (not a pinch)
-      const reach = twoCards ? Math.abs(smallCards[1].cx - smallCards[0].cx) / 2 : 0;
-      const meet = { x: twoCards ? gx(mid(smallCards[0].r, smallCards[1].l)) : pulseX, y: gy(Math.min(lastB + Math.max(P * 3, reach * 0.75), aboutTop - P * 3)) };
-      const aboutRunY = gy(mid(meet.y, aboutTop));
-      // a soft S from (a) heading down to (b) heading down
-      const S = (a: Pt, b: Pt) => {
-        const k = (b.y - a.y) * 0.62;
-        return ` C ${a.x.toFixed(1)} ${(a.y + k).toFixed(1)} ${b.x.toFixed(1)} ${(b.y - k).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-      };
-      const pulseOut = { x: pulseX, y: bigCard.b };
-      const under = (c: NonNullable<ReturnType<typeof box>>) => ({ into: { x: gx(c.cx), y: c.t }, out: { x: gx(c.cx), y: c.b } });
-      const side = (c: NonNullable<ReturnType<typeof box>>) => {
-        const u = under(c);
-        return S(pulseOut, u.into) + ` L ${u.out.x.toFixed(1)} ${u.out.y.toFixed(1)}` + S(u.out, meet);
-      };
-      const workD = twoCards ? side(smallCards[1]) : ` L ${meet.x.toFixed(1)} ${meet.y.toFixed(1)}`;
-      const branch = twoCards ? { d: `M ${pulseOut.x.toFixed(1)} ${pulseOut.y.toFixed(1)}` + side(smallCards[0]), from: pulseOut, to: meet } : null;
+      const rowY = smallCards.length ? gy(mid(bigCard.b, Math.min(...smallCards.map((c) => c.t)))) : gy(bigCard.b + P * 2); // between Pulse and the row below
+      const underY = gy(lastB + P * 2);
 
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
-        { x: meet.x, y: meet.y }, // from where the two halves meet under the projects (the first part is laid below)
-        { x: meet.x, y: aboutRunY },
-        { x: overL, y: aboutRunY },
+        { x: W + P * 3, y: heroRunY }, // in from the right edge of the screen, over the headline
+        { x: edgeL, y: heroRunY, r: turn }, // round the headline on its left
+        { x: edgeL, y: intoPulse },
+        { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
+        { x: pulseX, y: rowY },
+        { x: hugR, y: rowY, r: P * 6 }, // round Ticket Creation on its right
+        { x: hugR, y: underY, r: P * 6 },
+        { x: overL, y: underY, r: P * 8 }, // back under both projects, then a long curve down to hug About
         { x: overL, y: gy(mid(para.b, careerTop)) }, // halfway between the statement and Career
         { x: hugR, y: gy(mid(para.b, careerTop)) },
         { x: hugR, y: gy(mid(careerList.b, eduTop)) }, // halfway between Career and Education
@@ -342,21 +310,11 @@ export function ReadingPath() {
         const end = route[route.length - 1];
         return { d: d + ` L ${f(end.x)} ${f(end.y)}`, floorStart };
       };
-      // in from the right edge of the screen over the headline, round it on the left, over to Pulse and down behind it
-      const head = rounded([
-        { x: W + P * 3, y: heroRunY },
-        { x: edgeL, y: heroRunY, r: turn },
-        { x: edgeL, y: intoPulse },
-        { x: pulseX, y: intoPulse },
-        pulseOut,
-      ]).d;
-      const laid = rounded(route);
-      const d = head + workD + laid.d.replace(/^M/, " L");
-      const floorStart = laid.floorStart;
+      const { d, floorStart } = rounded(route);
       // park on the incoming turn, in the empty field — not on the kicker
       // the zip in stops once it has gone round the headline, on its left, level with the line under it
       const now = $(".home-hero__now") ?? sub;
-      setRoute({ d, floorY, laneY, intro: { x: edgeL, y: Math.min(intoPulse - P, gy(now.b + P)) }, straight: floorR - floorStart, ox, oy, stations: phone ? [] : stations, branch });
+      setRoute({ d, floorY, laneY, intro: { x: edgeL, y: Math.min(intoPulse - P, gy(now.b + P)) }, straight: floorR - floorStart, ox, oy, stations: phone ? [] : stations });
     };
 
     let t = 0;
@@ -393,7 +351,6 @@ export function ReadingPath() {
       total,
       dots: head.dots,
       eaten: [],
-      branch: null,
       stations: [],
       samples: head.dots.map((d) => ({ ...d, at: d.y })),
       introAt: park.at,
@@ -420,7 +377,6 @@ export function ReadingPath() {
     const groups = {
       dots: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__dot")),
       eaten: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__eaten")),
-      branch: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__branch")),
       stations: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__station")),
     };
     const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
@@ -459,7 +415,7 @@ export function ReadingPath() {
     let scrollVel = 0;
     let lastScrollPos = viewY();
     let lastScrollAt = performance.now();
-    const shown = { dots: 0, eaten: 0, branch: 0, stations: 0 };
+    const shown = { dots: 0, eaten: 0, stations: 0 };
     // the line reaching a project ring or a How I work step taps the dot grid there (forward only)
     const tap = (q: { x: number; y: number }) => {
       if (reduced) return;
@@ -473,6 +429,7 @@ export function ReadingPath() {
       if (n > shown[key])
         for (let i = shown[key]; i < n; i++) {
           els[i]?.classList.add("is-on");
+          if (introing && key === "dots") els[i]?.classList.add("is-pop"); // the zip in: each dot pops as it lands
           const q = list[i];
           if (ripple && q.x !== undefined && q.y !== undefined) tap({ x: q.x, y: q.y });
         }
@@ -514,8 +471,14 @@ export function ReadingPath() {
       const target = drawnNow();
       if (introing && viewY() <= 8) {
         const t = Math.min(1, (now - (introClock.current ?? now)) / INTRO_MS);
-        drawnSoFar = from + (marks.introLen - from) * (1 - Math.pow(1 - t, 3));
-        if (t >= 1) introing = false;
+        // a whoosh: slow off the mark, fast over the headline, easing round its corner
+        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        drawnSoFar = from + (marks.introLen - from) * e;
+        if (t >= 1) {
+          introing = false;
+          const end = marks.dots.find((q) => q.len >= marks.introLen);
+          if (end) tap(end); // it lands: the dot grid ripples where it stops
+        }
       } else if (arriving()) {
         introing = false;
         drawnSoFar = target;
@@ -532,10 +495,7 @@ export function ReadingPath() {
       const moving = introing || Math.abs(drawn - target) > 0.5 || Math.abs(scrollVel) > 12;
       sync("dots", marks.dots, drawn);
       sync("eaten", marks.eaten, drawn);
-      if (marks.branch) {
-        const { from, to, total: bt } = marks.branch;
-        sync("branch", marks.branch.dots, bt * Math.max(0, Math.min(1, (drawn - from) / Math.max(1, to - from)))); // the two arrive together
-      }
+
       sync("stations", marks.stations, drawn, true);
       for (const b of reveal) {
         const on = target >= b.pass.start; // content follows the wheel; the line can lag behind
@@ -655,7 +615,6 @@ export function ReadingPath() {
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
       {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
-      {marks?.branch?.dots.map((d, i) => <circle key={`b${i}`} className="reading-path__branch" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={STATION_R} />)}
       <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
       <path className="reading-path__pacman" />
