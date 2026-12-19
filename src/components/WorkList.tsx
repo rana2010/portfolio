@@ -7,12 +7,8 @@ export const work: Work[] = [
     to: "/work/pulse",
     context: "noon · Shipped",
     description: "Everything agents need in one workspace, and 20% lower handling\u00a0time",
-    slides: [
-      { src: "/pulse/workspace.webp", alt: "Pulse: the agent workspace with an AI summary, the chat and the conversation details" },
-      { src: "/pulse/ai.webp", alt: "" },
-      { src: "/pulse/vip.webp", alt: "" },
-      { src: "/pulse/c/dash-v2.webp", alt: "" },
-    ],
+    cover: { src: "/pulse/workspace.webp", alt: "Pulse: the agent workspace with an AI summary, the chat and the conversation details" },
+    page: { src: "/work/page-pulse.webp", ratio: 2250 / 1200 },
   },
   {
     key: "analyst",
@@ -20,11 +16,8 @@ export const work: Work[] = [
     to: "/work/analyst",
     context: "noon · Internal tool",
     description: "Ask your support data a question. Try the live\u00a0demo",
-    slides: [
-      { src: "/work/analyst-1.webp", alt: "CS Analytics Bot: the start screen, asking what to look into" },
-      { src: "/work/analyst-2.webp", alt: "" },
-      { src: "/work/analyst-3.webp", alt: "" },
-    ],
+    cover: { src: "/work/analyst-1.webp", alt: "CS Analytics Bot: the start screen, asking what to look into" },
+    page: { src: "/work/page-analyst.webp", ratio: 1788 / 1200 },
   },
   {
     key: "echo",
@@ -32,11 +25,8 @@ export const work: Work[] = [
     to: "/work/echo",
     context: "noon · CRM",
     description: "Three versions to get a form agents can fill\u00a0mid-call",
-    slides: [
-      { src: "/images/echo/echo-final-step1.webp", alt: "Ticket Creation: the final ticket form, first step" },
-      { src: "/images/echo/echo-final-step2.webp", alt: "" },
-      { src: "/images/echo/echo-final-required.webp", alt: "" },
-    ],
+    cover: { src: "/images/echo/echo-final-step1.webp", alt: "Ticket Creation: the final ticket form, first step" },
+    page: { src: "/work/page-echo.webp", ratio: 2250 / 1200 },
   },
 ];
 

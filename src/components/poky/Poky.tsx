@@ -36,7 +36,7 @@ import { entranceWanted } from "../heroIntro";
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
 //   end       dribbled in when the footer comes into view, with questions about that project
 //   hero      Home on the web: drops onto the headline, hops along it and down; on the first scroll it jumps onto the
-//             reading line's tip and rides it down; at the bottom it plays the end-of-page round and docks
+//             reading line's tip; at the bottom it plays the end-of-page round and docks
 //   thread    case studies on desktop: rolls in along the thread's first run and rides the line as you read, then
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
@@ -96,8 +96,8 @@ export function Poky({
     if (entrance === "hero") {
       // Home on the web: Poky drops in from the top onto "research-backed" (the word dips under it), hops along it,
       // hops down and says hello. Skip (click, scroll, key) or reduced motion: it is just there. The first time you
-      // scroll, it jumps onto the reading line's tip and rides it down as you go (drag it off or open it and it is just
-      // Poky). At the bottom of the page it plays the end-of-page round itself, from where it is (see below).
+      // scroll, it jumps onto the reading line's tip; from there the line slides away under it as you scroll and it
+      // falls and bounces down the page. At the bottom of the page it plays the end-of-page round itself, from where it is (see below).
       root.classList.add("poky-hero");
       const el = ball.current;
       if (!el) return () => root.classList.remove("poky-hero");
@@ -177,8 +177,9 @@ export function Poky({
           });
         };
       };
-      // the first scroll: it jumps up onto the line's tip (which moves as you scroll, so it aims as it flies), lands
-      // with a squash and a pluck of the line, and rides it from there
+      // the first scroll: it jumps up onto the line's tip (which moves as you scroll, so it aims as it flies) and lands
+      // with a squash and a pluck of the line. Then it is just Poky on the line: as you scroll on, the line slides away
+      // under it and it falls, bouncing on the line below (the scroll physics further down)
       // its spot on the line at a length: the dot there, with the ball sitting on the line's upper (or outer) side
       const spotAt = (len: number) => {
         const R = lineRide.current!;
@@ -200,21 +201,10 @@ export function Poky({
       };
       let jumped = false;
       let raf = 0;
-      const ride = () => {
-        raf = 0;
-        if (!riding.current) return;
-        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void (riding.current = false); // picked up, opened or playing: free
-        const R = lineRide.current;
-        if (!R || !R.dots.length) return void (raf = requestAnimationFrame(ride));
-        const len = R.drawn();
-        const at = spotAt(len);
-        place(el, at.x, at.y, (len / restOf(el).r) * 57.3);
-        raf = requestAnimationFrame(ride);
-      };
       const jumpOn = () => {
         if (jumped || now.current !== "resting" || reducedMotion() || !lineRide.current?.dots.length) return;
         jumped = true;
-        riding.current = true; // from here the scroll hop and resizes leave it to the line
+        riding.current = true; // in the air: the scroll hop and resizes leave it alone
         go("moving");
         const from = positionOf(el), t0 = performance.now(), T = 560;
         const fly = (t: number) => {
@@ -228,8 +218,8 @@ export function Poky({
           squash(el);
           ripple(to.x + r, to.y + size, 0.8);
           window.dispatchEvent(new CustomEvent("line-hit", { detail: { x: to.x + r, y: to.y + size, k: 0.9 } })); // the line gives under it
+          riding.current = false;
           go("resting");
-          raf = requestAnimationFrame(ride);
         };
         raf = requestAnimationFrame(fly);
       };
@@ -378,6 +368,14 @@ export function Poky({
         };
         raf = requestAnimationFrame(roll);
       };
+      // picked up (a drag) or opened: it is just Poky now, and never goes back to the line
+      const letGo = () => {
+        free = true;
+        riding.current = false;
+        unlock();
+        cancelAnimationFrame(raf);
+      };
+      el.addEventListener("pointerdown", letGo);
       timers.push(window.setTimeout(rollIn, 600));
       window.addEventListener("scroll", wake, { passive: true });
       return () => {
@@ -385,6 +383,7 @@ export function Poky({
         cancelAnimationFrame(raf);
         riding.current = false;
         unlock();
+        el.removeEventListener("pointerdown", letGo);
         timers.forEach(window.clearTimeout);
         window.removeEventListener("scroll", wake);
       };
@@ -501,8 +500,9 @@ export function Poky({
       lastY = window.scrollY;
       lastT = t;
       const el = ball.current;
-      if (!el || riding.current || now.current !== "resting" || Math.abs(speed) < 150) return; // a real scroll, not drift
+      if (!el || riding.current || now.current !== "resting") return;
       const onPiece = positionOf(el).y < restOf(el).y - 1;
+      if (!onPiece && Math.abs(speed) < 150) return; // on the floor: only a real scroll makes it hop, not drift. Up on something: any scroll moves it away under it
       const push = Math.min(1, (Math.abs(speed) - 150) / 3000); // 0 (gentle) → 1 (flick)
       go("moving");
       // floor only while scrolling, since the pieces are moving

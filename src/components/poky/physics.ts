@@ -28,10 +28,13 @@ export function linePlatforms(): Platform[] {
     const cx = Number(el.getAttribute("cx")), cy = Number(el.getAttribute("cy"));
     return m ? { x: box.left + m.a * cx + m.c * cy + m.e, y: box.top + m.b * cx + m.d * cy + m.f } : { x: box.left + cx, y: box.top + cy };
   });
+  // where the line runs behind something solid (Home's project cards) there is nothing to stand on
+  const covers = [...document.querySelectorAll<HTMLElement>(".work-card")].map((c) => c.getBoundingClientRect());
+  const hidden = (d: { x: number; y: number }) => covers.some((r) => d.x > r.left && d.x < r.right && d.y > r.top && d.y < r.bottom);
   const pads: Platform[] = [];
   for (let i = 0; i < dots.length; i++) {
     const d = dots[i];
-    if (d.y < 72 || d.y > window.innerHeight - 28) continue;
+    if (d.y < 72 || d.y > window.innerHeight - 28 || hidden(d)) continue;
     const prev = dots[i - 1];
     const next = dots[i + 1];
     const dy = Math.max(prev ? Math.abs(d.y - prev.y) : 0, next ? Math.abs(next.y - d.y) : 0);

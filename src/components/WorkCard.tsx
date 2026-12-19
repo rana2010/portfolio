@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export type Work = {
@@ -7,26 +7,17 @@ export type Work = {
   to: string;
   context: string;
   description: string;
-  slides: { src: string; alt: string }[]; // the case study's key screens; the first is the cover
+  cover: { src: string; alt: string }; // the project's key screen, softly blurred behind the words
+  page: { src: string; ratio: number }; // the case study page itself, top first (ratio = height / width)
 };
 
-const SLIDE_MS = 2200; // a calm pace: long enough to take each screen in
-
-// One project on Home: a window onto the case study. At rest the cover screen sits softly blurred behind the project's
-// name and line. Hover it (or tab to it) and the blur lifts, the words step aside and it moves through the case
-// study's key screens at a calm pace: a preview of what the page holds. With reduced motion: the cover, sharp, no cycling.
+// One project on Home: a window onto the case study. At rest the key screen sits softly blurred behind the project's
+// name and line. Hover it (or tab to it) and the case study page itself comes up in the window and scrolls down at
+// an easy reading pace: a preview of the page. With reduced motion the page shows, still.
 export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
-  const [shown, setShown] = useState(0);
   const [peeking, setPeeking] = useState(false);
-  const timer = useRef(0);
-
-  useEffect(() => {
-    window.clearInterval(timer.current);
-    if (!peeking || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(0);
-    setShown(1 % item.slides.length);
-    timer.current = window.setInterval(() => setShown((i) => (i + 1) % item.slides.length), SLIDE_MS);
-    return () => window.clearInterval(timer.current);
-  }, [peeking, item.slides.length]);
+  // the preview reads at about the same pace whatever the page's length
+  const read = `${Math.max(6, (item.page.ratio - 0.625) * 9).toFixed(1)}s`;
 
   return (
     <li className={["work-card", big && "work-card--big"].filter(Boolean).join(" ")}>
@@ -40,16 +31,15 @@ export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
         onBlur={() => setPeeking(false)}
       >
         <span className={["work-card__frame", peeking && "is-peeking"].filter(Boolean).join(" ")}>
-          {item.slides.map((sl, i) => (
-            <img
-              key={sl.src}
-              className={["work-card__shot", i === shown && "is-shown"].filter(Boolean).join(" ")}
-              src={sl.src}
-              alt={i === 0 ? sl.alt : ""}
-              loading={i === 0 ? "lazy" : undefined}
-              decoding="async"
-            />
-          ))}
+          <img className="work-card__shot" src={item.cover.src} alt={item.cover.alt} loading="lazy" decoding="async" />
+          <img
+            className="work-card__page"
+            src={item.page.src}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={{ ["--shot" as string]: item.page.ratio.toFixed(4), ["--read" as string]: read }}
+          />
           <span className="work-card__veil" aria-hidden="true" />
           <span className="work-card__body">
             <span className="work-card__context">{item.context}</span>
