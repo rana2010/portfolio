@@ -7,20 +7,23 @@ import { nearestLen, pluck } from "./linePluck";
 
 /* Home page reading thread (route from Rana's sketch). A quiet dotted line, drawn by your scroll, that runs
    underneath the content as one clean meander: level runs across the page joined by round turns at the edges.
-   It comes in from the very top, turns under the nav, rounds the headline on the left, drops straight through
-   the project rings, rounds About and Career, runs along How I work through each step, comes back over
+   It comes in from the right edge of the screen, runs over the headline, rounds it on the left, runs over Pulse,
+   splits round the two smaller projects (a second, short path: the branch) and meets itself again under them,
+   rounds About and Career, runs along How I work through each step, comes back over
    "Let's connect", circles "Email, LinkedIn / Say hi!" twice and lands on the footer, where it runs straight: the floor the chat ball
    plays on. It eats the background dots it passes over. Once the ball has played (playBall.ts), scrolling
    back up brings Pac-Man to the tip, eating the line as it goes. On desktop, content stays faint until the line gets
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; rings: Pt[]; stations: Pt[] };
+type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; stations: Pt[]; branch: { d: string; from: Pt; to: Pt } | null };
 type Marks = {
   total: number;
   dots: { x: number; y: number; len: number }[];
   eaten: { x: number; y: number; len: number }[];
-  rings: { x: number; y: number; len: number }[];
+  // the branch round the left project: its own dots (len along the branch), drawn while the main line goes from
+  // its start to where the two meet (from/to: lengths on the main line)
+  branch: { dots: { x: number; y: number; len: number }[]; total: number; from: number; to: number } | null;
   stations: { x: number; y: number; len: number }[];
   samples: { len: number; x: number; y: number; at: number }[];
   introAt: number;
@@ -110,7 +113,17 @@ function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | 
     total,
     dots,
     eaten: Array.from(eatenMap.values()).sort((a, b) => a.len - b.len),
-    rings: at(route.rings),
+    branch: (() => {
+      if (!route.branch) return null;
+      const b = pathSampler(route.branch.d);
+      const dots: { x: number; y: number; len: number }[] = [];
+      for (let l = 0; l <= b.total; l += step) {
+        const p = b.at(l);
+        dots.push({ x: p.x, y: p.y, len: l });
+      }
+      const [from, to] = at([route.branch.from, route.branch.to]).map((q) => q.len);
+      return { dots, total: b.total, from, to };
+    })(),
     stations: route.stations.map((pt) => {
       let best = samples[0];
       for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
@@ -176,8 +189,8 @@ export function ReadingPath() {
       const L = mainR.left, Wm = mainR.width;
       const all = (sel: string) => Array.from(document.querySelectorAll(sel)).map(box).filter(Boolean) as NonNullable<ReturnType<typeof box>>[];
       const sub = $(".home-hero__sub");
-      const arrows = all(".work-list__arrow");
-      const lastRow = all(".work-list li").pop();
+      const bigCard = $(".work-card--big");
+      const smallCards = all(".work-card:not(.work-card--big)");
       const label = $(".home-hero__label");
       const para = $(".home-about__big");
       const careerList = $(".home-career");
@@ -204,7 +217,7 @@ export function ReadingPath() {
       if (hiEl) hiWords.selectNodeContents(hiEl);
       const hiRaw = hiEl ? box({ getBoundingClientRect: () => hiWords.getBoundingClientRect() } as Element) : null;
       const hi = hiRaw ? unfade(hiEl, hiRaw) : null;
-      if (!label || !sub || !lastRow || !arrows.length || !para) return;
+      if (!label || !sub || !bigCard || !para) return;
       if (!careerList || !flowLabel || !steps.length || !stepNames.length || !connect || !hi) return;
       if (aboutTop == null || careerTop == null || eduTop == null) return;
 
@@ -213,7 +226,7 @@ export function ReadingPath() {
       // Horizontal run above the kicker. Step up a grid row until Pac-Man's mouth has air
       // above the words (the sprite sits on the line and is painted over the type).
       const pacR = viewH() < 900 && W <= PHONE ? 11 : PAC_R;
-      let heroRunY = gy(label.t - P * 5 - pacR);
+      let heroRunY = gy(label.t - P - pacR); // just over the label, so it reads as running over the headline
       while (heroRunY + pacR + P > label.t) heroRunY -= P;
       // hugging the content's left edge. On a phone the grid column lands right on the text edge, so the line
       // sits halfway into the margin instead (off the grid) and never touches the first letters
@@ -222,8 +235,6 @@ export function ReadingPath() {
       const eduX = edgeL; // the curve round Education swings wide, out to the left edge of the content
       const hugR = slim ? gx(W - P * 0.4) : gx(Math.min(W - P * 0.5, L + Wm + P)); // hugging the content's right edge
       const edgeR = slim ? gx(W - P * 0.45) : gx(W + P * 3); // desktop swings past the screen; phone/iPad keep the tip on-screen
-      const ringX = phone ? gx(W - P * 0.55) : gx(Math.min(arrows[0].cx - P * 2, W - P * 0.8)); // near the right edge, a little in from where the arrows were
-      const rings: Pt[] = arrows.map((a) => ({ x: ringX, y: a.cy }));
       const wordTop = Math.min(...stepNames.map((st) => st.t));
       const laneY = mid(flowLabel.b, wordTop); // halfway between the stamp and the step names
       const EDU_R = Math.min(P * 12, W * (slim ? 0.28 : 1)); // size of the curve round Education
@@ -256,18 +267,33 @@ export function ReadingPath() {
         sayHi.push({ x: lI - GAP * 2, y: tI - GAP * 2 });
       }
 
+      // the projects: the line runs over Pulse, down its right, and splits between Pulse and the two small projects.
+      // The main line goes down their right and under them to the gap between them; the branch goes along the top of
+      // the two, down their left and under the left one to the same point. From there it goes on, down to About.
+      const lastB = Math.max(bigCard.b, ...smallCards.map((c) => c.b));
+      const overPulse = gy(bigCard.t - P * 1.5);
+      const splitY = smallCards.length ? gy(mid(bigCard.b, Math.min(...smallCards.map((c) => c.t)))) : gy(bigCard.b + P * 2);
+      const underY = gy(lastB + P * 1.5);
+      const meetX = smallCards.length > 1 ? gx(mid(smallCards[0].r, smallCards[1].l)) : gx(L + Wm / 2);
+      const aboutRunY = gy(mid(underY, aboutTop));
+      const work: (Pt & { through?: boolean; r?: number })[] = [
+        { x: edgeL, y: overPulse },
+        { x: hugR, y: overPulse },
+        { x: hugR, y: splitY, through: true }, // where the branch leaves
+        { x: hugR, y: underY },
+        { x: meetX, y: underY },
+        { x: meetX, y: aboutRunY }, // where the branch comes back
+      ];
+      const branchPts = smallCards.length > 1 && !phone ? [{ x: hugR, y: splitY }, { x: edgeL, y: splitY }, { x: edgeL, y: underY }, { x: meetX, y: underY }] : null;
+
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
-        { x: gx(L + Wm * 0.85), y: -P * 2 }, // from the very top of the page
-        { x: gx(L + Wm * 0.85), y: heroRunY }, // turning left above the hero text, clear of the label
-        { x: edgeL, y: heroRunY }, // hugging the headline round its left
-        { x: edgeL, y: gy(sub.b + P * (phone ? 2.4 : slim ? 1.6 : 1.2)) },
-        { x: ringX, y: gy(sub.b + P * (phone ? 2.4 : slim ? 1.6 : 1.2)), r: turn }, // just under it; extra air on a phone so the turn misses the headline
-        ...rings.map((r) => ({ ...r, through: true })), // straight down through every ring
-        { x: ringX, y: gy(mid(lastRow.b, aboutTop)), r: turn }, // halfway between the projects and About, back across
-        { x: overL, y: gy(mid(lastRow.b, aboutTop)) },
+        { x: W + P * 3, y: heroRunY }, // in from the right edge of the screen, over the headline
+        { x: edgeL, y: heroRunY, r: turn }, // round the headline on its left
+        ...work, // over Pulse, then down the right of the small projects and under them (the branch takes the left)
+        { x: overL, y: aboutRunY },
         { x: overL, y: gy(mid(para.b, careerTop)) }, // halfway between the statement and Career
         { x: hugR, y: gy(mid(para.b, careerTop)) },
         { x: hugR, y: gy(mid(careerList.b, eduTop)) }, // halfway between Career and Education
@@ -284,31 +310,38 @@ export function ReadingPath() {
       // corner (all of a side that ends in a straight-through point), capped so turns stay generous but
       // round, never wider than 1.6× their height.
       const K = 0.5523; // cubic handle length for a quarter circle
-      const isCorner = (i: number) => i > 0 && i < route.length - 1 && !route[i].through;
-      const side = (i: number, j: number) => Math.hypot(route[j].x - route[i].x, route[j].y - route[i].y) / (isCorner(i) && isCorner(j) ? 2 : 1);
-      const f = (n: number) => n.toFixed(1);
-      let d = `M ${f(route[0].x)} ${f(route[0].y)}`;
-      let floorStart = route[route.length - 2].x;
-      for (let i = 1; i < route.length - 1; i++) {
-        if (!isCorner(i)) continue;
-        const prev = route[i - 1], here = route[i], next = route[i + 1];
-        const dir = (v: number) => (Math.abs(v) < 0.5 ? 0 : Math.sign(v)); // runs are level or upright; ignore float dust
-        const inDir = { x: dir(here.x - prev.x), y: dir(here.y - prev.y) };
-        const outDir = { x: dir(next.x - here.x), y: dir(next.y - here.y) };
-        let rIn = side(i - 1, i), rOut = side(i, i + 1);
-        const v = inDir.y ? rIn : rOut; // the vertical radius
-        const h = Math.min(inDir.x ? rIn : rOut, here.r ?? P * 10, Math.max(v * 1.6, P * 2));
-        const vv = Math.min(v, here.r ?? P * 14);
-        if (inDir.x) [rIn, rOut] = [h, vv];
-        else [rIn, rOut] = [vv, h];
-        const a = { x: here.x - inDir.x * rIn, y: here.y - inDir.y * rIn };
-        const b = { x: here.x + outDir.x * rOut, y: here.y + outDir.y * rOut };
-        d += ` L ${f(a.x)} ${f(a.y)} C ${f(a.x + inDir.x * rIn * K)} ${f(a.y + inDir.y * rIn * K)} ${f(b.x - outDir.x * rOut * K)} ${f(b.y - outDir.y * rOut * K)} ${f(b.x)} ${f(b.y)}`;
-        if (i === route.length - 2) floorStart = b.x;
-      }
-      d += ` L ${f(floorR)} ${f(floorY)}`;
+      const rounded = (route: V[]) => {
+        const isCorner = (i: number) => i > 0 && i < route.length - 1 && !route[i].through;
+        const side = (i: number, j: number) => Math.hypot(route[j].x - route[i].x, route[j].y - route[i].y) / (isCorner(i) && isCorner(j) ? 2 : 1);
+        const f = (n: number) => n.toFixed(1);
+        let d = `M ${f(route[0].x)} ${f(route[0].y)}`;
+        let floorStart = route[route.length - 2].x;
+        for (let i = 1; i < route.length - 1; i++) {
+          if (!isCorner(i)) continue;
+          const prev = route[i - 1], here = route[i], next = route[i + 1];
+          const dir = (v: number) => (Math.abs(v) < 0.5 ? 0 : Math.sign(v)); // runs are level or upright; ignore float dust
+          const inDir = { x: dir(here.x - prev.x), y: dir(here.y - prev.y) };
+          const outDir = { x: dir(next.x - here.x), y: dir(next.y - here.y) };
+          let rIn = side(i - 1, i), rOut = side(i, i + 1);
+          const v = inDir.y ? rIn : rOut; // the vertical radius
+          const h = Math.min(inDir.x ? rIn : rOut, here.r ?? P * 10, Math.max(v * 1.6, P * 2));
+          const vv = Math.min(v, here.r ?? P * 14);
+          if (inDir.x) [rIn, rOut] = [h, vv];
+          else [rIn, rOut] = [vv, h];
+          const a = { x: here.x - inDir.x * rIn, y: here.y - inDir.y * rIn };
+          const b = { x: here.x + outDir.x * rOut, y: here.y + outDir.y * rOut };
+          d += ` L ${f(a.x)} ${f(a.y)} C ${f(a.x + inDir.x * rIn * K)} ${f(a.y + inDir.y * rIn * K)} ${f(b.x - outDir.x * rOut * K)} ${f(b.y - outDir.y * rOut * K)} ${f(b.x)} ${f(b.y)}`;
+          if (i === route.length - 2) floorStart = b.x;
+        }
+        const end = route[route.length - 1];
+        return { d: d + ` L ${f(end.x)} ${f(end.y)}`, floorStart };
+      };
+      const laid = rounded(route);
+      const d = laid.d;
+      const floorStart = laid.floorStart;
+      const branch = branchPts ? { d: rounded(branchPts).d, from: branchPts[0], to: branchPts[branchPts.length - 1] } : null;
       // park on the incoming turn, in the empty field — not on the kicker
-      setRoute({ d, floorY, laneY, intro: { x: gx(L + Wm * 0.72), y: heroRunY }, straight: floorR - floorStart, ox, oy, rings, stations: phone ? [] : stations });
+      setRoute({ d, floorY, laneY, intro: { x: gx(L + Wm * 0.72), y: heroRunY }, straight: floorR - floorStart, ox, oy, stations: phone ? [] : stations, branch });
     };
 
     let t = 0;
@@ -345,7 +378,7 @@ export function ReadingPath() {
       total,
       dots: head.dots,
       eaten: [],
-      rings: [],
+      branch: null,
       stations: [],
       samples: head.dots.map((d) => ({ ...d, at: d.y })),
       introAt: park.at,
@@ -372,7 +405,7 @@ export function ReadingPath() {
     const groups = {
       dots: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__dot")),
       eaten: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__eaten")),
-      rings: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__ring")),
+      branch: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__branch")),
       stations: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__station")),
     };
     const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
@@ -411,7 +444,7 @@ export function ReadingPath() {
     let scrollVel = 0;
     let lastScrollPos = viewY();
     let lastScrollAt = performance.now();
-    const shown = { dots: 0, eaten: 0, rings: 0, stations: 0 };
+    const shown = { dots: 0, eaten: 0, branch: 0, stations: 0 };
     // the line reaching a project ring or a How I work step taps the dot grid there (forward only)
     const tap = (q: { x: number; y: number }) => {
       if (reduced) return;
@@ -484,7 +517,10 @@ export function ReadingPath() {
       const moving = introing || Math.abs(drawn - target) > 0.5 || Math.abs(scrollVel) > 12;
       sync("dots", marks.dots, drawn);
       sync("eaten", marks.eaten, drawn);
-      sync("rings", marks.rings, drawn, true);
+      if (marks.branch) {
+        const { from, to, total: bt } = marks.branch;
+        sync("branch", marks.branch.dots, bt * Math.max(0, Math.min(1, (drawn - from) / Math.max(1, to - from)))); // the two arrive together
+      }
       sync("stations", marks.stations, drawn, true);
       for (const b of reveal) {
         const on = target >= b.pass.start; // content follows the wheel; the line can lag behind
@@ -538,11 +574,6 @@ export function ReadingPath() {
       if (!raf) raf = requestAnimationFrame(frame);
     };
     frame();
-    // a hovered project lights its ring on the line
-    const onProject = (e: Event) => {
-      const i = (e as CustomEvent<number | null>).detail;
-      groups.rings.forEach((ring, k) => ring.classList.toggle("is-hot", k === i));
-    };
     // a ball landing on the line plucks it like a string (linePluck.ts)
     const onLineHit = (e: Event) => {
       if (reduced) return;
@@ -580,7 +611,6 @@ export function ReadingPath() {
     window.addEventListener("wheel", moved, { passive: true });
     window.addEventListener("touchmove", moved, { passive: true });
     window.addEventListener("keydown", moved);
-    window.addEventListener("project-hover", onProject);
     window.addEventListener("line-hit", onLineHit);
     window.addEventListener(CARRY, onCarry);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -590,7 +620,6 @@ export function ReadingPath() {
       window.removeEventListener("wheel", moved);
       window.removeEventListener("touchmove", moved);
       window.removeEventListener("keydown", moved);
-      window.removeEventListener("project-hover", onProject);
       window.removeEventListener("line-hit", onLineHit);
       window.removeEventListener(CARRY, onCarry);
       window.clearTimeout(carryEnd);
@@ -609,7 +638,7 @@ export function ReadingPath() {
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
       {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
-      {marks?.rings.map((r, i) => <circle key={`r${i}`} className="reading-path__ring" cx={r.x} cy={r.y} r={10} />)}
+      {marks?.branch?.dots.map((d, i) => <circle key={`b${i}`} className="reading-path__branch" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={STATION_R} />)}
       <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
       <path className="reading-path__pacman" />

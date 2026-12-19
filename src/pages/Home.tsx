@@ -49,6 +49,10 @@ export function Home() {
             <br className="home-hero__br" /> design decisions
           </h1>
           <p className="home-hero__sub">and ship prototypes in code.</p>
+          <p className="home-hero__now">
+            <span className="home-hero__now-dot" aria-hidden="true" />
+            Currently designing at noon
+          </p>
         </section>
 
         <WorkList />

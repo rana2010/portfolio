@@ -41,9 +41,11 @@ function curvePiece(a: Pt, b: Pt, c: Pt, d: Pt, from: number): Piece {
   };
 }
 
-export function pathSampler(path: SVGPathElement): { total: number; at: (len: number) => Pt } {
-  const d = path.getAttribute("d") ?? "";
-  const fallback = { total: path.getTotalLength(), at: (l: number) => path.getPointAtLength(l) };
+// path: the element, or just its "d" (then only M, L and C are understood)
+export function pathSampler(path: SVGPathElement | string): { total: number; at: (len: number) => Pt } {
+  const d = typeof path === "string" ? path : (path.getAttribute("d") ?? "");
+  const el = typeof path === "string" ? null : path;
+  const fallback = el ? { total: el.getTotalLength(), at: (l: number) => el.getPointAtLength(l) } : { total: 0, at: () => ({ x: 0, y: 0 }) };
   if (/[^MLC0-9eE.,\s-]/.test(d)) return fallback;
   const tokens = d.match(/[MLC]|-?[\d.]+(?:e-?\d+)?/g) ?? [];
   const pieces: Piece[] = [];
