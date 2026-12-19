@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { pathSampler } from "./pathSampler";
-import { lineRide } from "./lineRide";
 import { CARRY } from "./poky/throwBall";
 import { DOT_PITCH } from "./grid";
 import { pokyOut } from "./poky/summon";
@@ -11,7 +10,7 @@ import { nearestLen, pluck } from "./linePluck";
    It comes in from the right edge of the screen, runs over the headline, rounds it on the left, goes down behind
    Pulse, round Ticket Creation on its right, back under it and under the CS Analytics Bot, then curves down to hug
    About, rounds Career, runs along How I work through each step, comes back over
-   "Let's connect", circles "Email, LinkedIn / Say hi!" twice and lands on the footer, where it runs straight: the floor the chat ball
+   "Let's connect", circles "Say hi!" twice and lands on the footer, where it runs straight: the floor the chat ball
    plays on. It eats the background dots it passes over. Once the ball has played (playBall.ts), scrolling
    back up brings Pac-Man to the tip, eating the line as it goes. On desktop, content stays faint until the line gets
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
@@ -190,16 +189,13 @@ export function ReadingPath() {
           return b ? unfade(el, b) : null;
         })
         .filter(Boolean) as NonNullable<ReturnType<typeof box>>[];
-      const connectEl = document.querySelector(".site-footer__links");
-      const connectRaw = box(connectEl);
-      const connect = connectRaw ? unfade(connectEl, connectRaw) : null;
       const hiEl = document.querySelector(".hi__big");
       const hiWords = document.createRange(); // the words "Say hi!", not their full-width block
       if (hiEl) hiWords.selectNodeContents(hiEl);
       const hiRaw = hiEl ? box({ getBoundingClientRect: () => hiWords.getBoundingClientRect() } as Element) : null;
       const hi = hiRaw ? unfade(hiEl, hiRaw) : null;
       if (!label || !sub || !bigCard || !para) return;
-      if (!careerList || !flowLabel || !steps.length || !stepNames.length || !connect || !hi) return;
+      if (!careerList || !flowLabel || !steps.length || !stepNames.length || !hi) return;
       if (aboutTop == null || careerTop == null || eduTop == null) return;
 
       const mid = (a: number, b: number) => (a + b) / 2;
@@ -212,7 +208,6 @@ export function ReadingPath() {
       // hugging the content's left edge. On a phone the grid column lands right on the text edge, so the line
       // sits halfway into the margin instead (off the grid) and never touches the first letters
       const edgeL = phone ? Math.round(L * 0.45) : gx(Math.max(P * 0.5, L - (slim ? 0 : P)));
-      const overL = slim ? edgeL : gx(L + P * 0.5); // on a narrow page stay in the gutter, not through the type
       const eduX = edgeL; // the curve round Education swings wide, out to the left edge of the content
       const hugR = slim ? gx(W - P * 0.4) : gx(Math.min(W - P * 0.5, L + Wm + P)); // hugging the content's right edge
       const edgeR = slim ? gx(W - P * 0.45) : gx(W + P * 3); // desktop swings past the screen; phone/iPad keep the tip on-screen
@@ -226,14 +221,15 @@ export function ReadingPath() {
         .filter((st) => st.l >= eduX + EDU_R_LOW - P * 0.5)
         .map((st) => ({ x: st.l + STATION_R, y: laneY }));
 
-      // "Email, LinkedIn / Say hi!": two circles round just those two, spiralling outwards, then off the left
+      // "Say hi!": two circles round it, spiralling outwards, with the words in the middle of them, then off the left
       // edge and round onto the floor. The incoming run is the top of the first circle.
       const GAP = P * (slim ? 0.55 : 0.8);
-      const tI = gy(connect.t - P * (slim ? 0.5 : 0.8)), bI = hi.b + P * (slim ? 0.15 : 0.25); // inner circle: top, bottom
-      const lI = gx(Math.min(connect.l, hi.l) - (slim ? P * 0.5 : P)), rI = gx(hi.r + (slim ? P * 0.8 : P * 1.5)); // inner circle: left, right
+      const air = P * (slim ? 0.8 : 1.4); // the same room on every side of the words
+      const tI = gy(hi.t - air * 0.7), bI = hi.b + air * 0.4; // inner circle: top, bottom (the type's own space sits under it)
+      const lI = gx(hi.l - air), rI = gx(hi.r + air); // inner circle: left, right
       const sayHi: Pt[] = [{ x: edgeR, y: tI }];
       if (phone) {
-        // one wrap around Email / Say hi — the two desktop spirals would fill a phone screen
+        // one wrap round "Say hi!": the two desktop spirals would fill a phone screen
         sayHi.push({ x: lI, y: tI }, { x: lI, y: floorY });
       } else {
         for (let k = 0; k < 2; k++) {
@@ -248,8 +244,8 @@ export function ReadingPath() {
         sayHi.push({ x: lI - GAP * 2, y: tI - GAP * 2 });
       }
 
-      // the projects: the line goes down behind Pulse (the cards are solid), out of its bottom and round Ticket
-      // Creation on its right, back under it and under the CS Analytics Bot, then curves down to hug About
+      // the projects: the line goes down behind Pulse (the cards are solid), out of its bottom, over and down behind
+      // Ticket Creation, out of its bottom, back under the CS Analytics Bot, then curves down to hug About
       const lastB = Math.max(bigCard.b, ...smallCards.map((c) => c.b));
       const pulseX = gx(bigCard.cx);
       const intoPulse = gy(mid(sub.b, bigCard.t) + P); // the run from the headline over to Pulse
@@ -257,20 +253,22 @@ export function ReadingPath() {
       // the run under the projects sits as far above the About statement as the next run sits below it, so the
       // statement is centred in the loop the line makes round it
       const underY = gy(Math.max(lastB + P, aboutTop - (careerTop - para.b) / 2));
+      const ticketX = smallCards.length > 1 ? gx(smallCards[1].cx) : hugR; // Ticket Creation is the right one
+      const aboutL = gx(para.l - P * 2.5); // the loop round the statement starts close to it
 
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
-        { x: W + P * 3, y: heroRunY }, // in from the right edge of the screen, over the headline
+        { x: gx(L + Wm * 0.7), y: heroRunY }, // (it comes in from the right edge in a soft wave, laid below)
         { x: edgeL, y: heroRunY, r: turn * 1.6 }, // round the headline on its left, in one wide curve
         { x: edgeL, y: intoPulse },
         { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
-        { x: pulseX, y: rowY },
-        { x: hugR, y: rowY, r: P * 6 }, // round Ticket Creation on its right
-        { x: hugR, y: underY, r: P * 6 },
-        { x: overL, y: underY, r: P * 8 }, // back under both projects, then a long curve down to hug About
-        { x: overL, y: gy(mid(para.b, careerTop)) }, // halfway between the statement and Career
+        { x: pulseX, y: rowY, r: P * 6 },
+        { x: ticketX, y: rowY, r: P * 6 }, // over to Ticket Creation and down behind it
+        { x: ticketX, y: underY, r: P * 6 },
+        { x: aboutL, y: underY, r: P * 8 }, // back under the Bot, then a long curve down to hug About
+        { x: aboutL, y: gy(mid(para.b, careerTop)) }, // halfway between the statement and Career
         { x: hugR, y: gy(mid(para.b, careerTop)) },
         { x: hugR, y: gy(mid(careerList.b, eduTop)) }, // halfway between Career and Education
         // round Education: one wide, smooth curve out to the left that rolls onto the line before Research
@@ -312,7 +310,14 @@ export function ReadingPath() {
         const end = route[route.length - 1];
         return { d: d + ` L ${f(end.x)} ${f(end.y)}`, floorStart };
       };
-      const { d, floorStart } = rounded(route);
+      // in from the right edge of the screen in one soft wave, a little lower, rising onto the run over the headline
+      const waveFrom = { x: W + P * 3, y: heroRunY + P * 3 };
+      const waveTo = route[0];
+      const span = waveFrom.x - waveTo.x;
+      const wave = `M ${waveFrom.x.toFixed(1)} ${waveFrom.y.toFixed(1)} C ${(waveFrom.x - span * 0.45).toFixed(1)} ${waveFrom.y.toFixed(1)} ${(waveTo.x + span * 0.45).toFixed(1)} ${waveTo.y.toFixed(1)} ${waveTo.x.toFixed(1)} ${waveTo.y.toFixed(1)}`;
+      const laid = rounded(route);
+      const d = wave + laid.d.replace(/^M/, " L");
+      const floorStart = laid.floorStart;
       // park on the incoming turn, in the empty field — not on the kicker
       // the zip in stops once it has gone round the headline, on its left, level with the line under it
       const now = $(".home-hero__now") ?? sub;
@@ -551,7 +556,6 @@ export function ReadingPath() {
       if (!raf) raf = requestAnimationFrame(frame);
     };
     frame();
-    lineRide.current = { svg, dots: marks.dots, drawn: () => drawnRef.current ?? 0 };
     // a ball landing on the line plucks it like a string (linePluck.ts)
     const onLineHit = (e: Event) => {
       if (reduced) return;
@@ -599,7 +603,6 @@ export function ReadingPath() {
       window.removeEventListener("touchmove", moved);
       window.removeEventListener("keydown", moved);
       window.removeEventListener("line-hit", onLineHit);
-      lineRide.current = null;
       window.removeEventListener(CARRY, onCarry);
       window.clearTimeout(carryEnd);
       window.removeEventListener("scroll", onScroll);

@@ -185,11 +185,17 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
     return list;
   };
 
-  const dipSay = () =>
-    document.querySelector(".hi__big")?.animate(
+  // the ball lands on "Say hi!": the words dip under it and turn orange for a moment
+  const dipSay = () => {
+    const say = document.querySelector<HTMLElement>(".hi__big");
+    if (!say) return;
+    say.classList.add("is-hit");
+    window.setTimeout(() => say.classList.remove("is-hit"), 900);
+    say.animate(
       [{ transform: "translateY(0)" }, { transform: "translateY(4px)" }, { transform: "translateY(0)" }],
       { duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
+  };
 
   const render = () => {
     const stretch = Math.min(0.05, Math.abs(vy) / 30000);

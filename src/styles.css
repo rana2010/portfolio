@@ -1306,8 +1306,7 @@ body { font-family: var(--font-sans); }
 @media (hover: hover) and (pointer: fine) {
   .site-footer__big:hover em { color: var(--signal); }
 }
-.site-footer__links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-4); }
-.site-footer__links a,
+
 .site-footer__base a,
 .site-footer__base p {
   margin: 0;
@@ -1318,7 +1317,7 @@ body { font-family: var(--font-sans); }
   transition: color 240ms var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
-  .site-footer__links a:hover, .site-footer__base a:hover { color: var(--ink); }
+   .site-footer__base a:hover { color: var(--ink); }
 }
 .site-footer__base {
   display: flex;
@@ -2688,7 +2687,6 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
   .home-career li,
   .home-edu li,
   .home-flow li,
-  .site-footer__links,
   .hi__big,
   .site-footer__base { overflow: hidden; }
   /* first project peeks in above the fold, the cue that the page goes on */
@@ -2698,7 +2696,6 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
   .home-career li > *,
   .home-edu li > *,
   .home-flow li > *,
-  .site-footer__links,
   .hi__big,
   .site-footer__base {
     opacity: 0;
@@ -2715,7 +2712,6 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
   .home-career li.is-reached > *,
   .home-edu li.is-reached > *,
   .home-flow li.is-reached > *,
-  .site-footer__links.is-reached,
   .hi__big.is-reached,
   .site-footer__base.is-reached {
     opacity: 1;
@@ -2796,9 +2792,6 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 }
 .hi__big > span { grid-area: 1 / 1; transition: opacity 500ms var(--ease-expo), transform 600ms var(--ease-expo), filter 500ms var(--ease-expo); }
 .hi__big em { font-weight: 400; display: inline-block; transition: transform 600ms var(--ease-expo), color 300ms var(--ease-expo); transform-origin: 30% 80%; }
-@media (hover: hover) and (pointer: fine) {
-  .hi__big:hover em { color: var(--signal); transform: rotate(-8deg) scale(1.06); }
-}
 .hi__big:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; border-radius: 8px; }
 @media (max-width: 900px) {
   .hi { grid-template-columns: 1fr; gap: var(--space-4); }
@@ -2806,10 +2799,13 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 @media (prefers-reduced-motion: reduce) {
   .hi__big > span, .hi__big em { transition: none; }
 }
-/* v1.1.9 · simple footer again; the ball plays at the end of the page */
-.hi__big { cursor: default; margin: var(--space-2) 0 0; }
-.hi__big em, .hi__big:hover em { color: inherit; transform: none; transition: none; }
-.site-footer--hi .site-footer__links { margin: 0 0 var(--space-2); }
+/* "Say hi!" is the email link: it turns orange on hover, on keyboard focus, and when Poky lands on it (playBall.ts) */
+.hi__big { margin: var(--space-2) 0 0; text-decoration: none; transition: color 300ms var(--ease-expo); }
+.hi__big em { color: inherit; transform: none; transition: none; }
+@media (hover: hover) and (pointer: fine) {
+  .hi__big:hover { color: var(--signal-big); }
+}
+.hi__big:focus-visible, .hi__big.is-hit { color: var(--signal-big); }
 .site-footer--hi .hi__big { width: fit-content; }
 /* v1.2.0 · "Say hi!" on one line; Email copies */
 .hi__big { display: block; white-space: nowrap; font-size: var(--t-sign-off); line-height: var(--lh-sign-off); }
@@ -3073,7 +3069,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .home-career li > *,
   .home-edu li > *,
   .home-flow li > *,
-  .site-footer__links,
   .hi__big,
   .site-footer__base {
     filter: none;
@@ -3088,7 +3083,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .home-career li.is-reached > *,
   .home-edu li.is-reached > *,
   .home-flow li.is-reached > *,
-  .site-footer__links.is-reached,
   .hi__big.is-reached,
   .site-footer__base.is-reached {
     filter: none;
@@ -3484,7 +3478,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   /* Poky sits bottom-right, clear of the notch; the footer leaves room under it so it never covers a link */
   .poky { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
   .site-footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-  .site-footer__contact a, .site-footer__base a, .site-footer__links a { display: inline-flex; align-items: center; justify-content: flex-start; min-width: 44px; min-height: 44px; } /* the target grows to the right, the text stays on the gutter */
+  .site-footer__contact a, .site-footer__base a { display: inline-flex; align-items: center; justify-content: flex-start; min-width: 44px; min-height: 44px; } /* the target grows to the right, the text stays on the gutter */
   .site-nav__name { min-height: 44px; }
 
   /* case studies: one 20px gutter for the header and the story */
