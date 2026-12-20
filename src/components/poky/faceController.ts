@@ -3,7 +3,7 @@ import { positionOf, reducedMotion, restOf } from "./stage";
 // Which face Poky shows (PokyFace.tsx), decided every frame from what it is really doing. Sets `data-face` on the ball
 // (no attribute = no face, the default) and moves the pupils. Highest wins:
 //   held      while it is being dragged
-//   flying    moving fast (thrown or falling), over FLY px/s
+//   flying    moving fast (thrown or falling): over FLY px/s, until it slows below LAND px/s
 //   a cue     dizzy after a hard, fast landing (1s); happy when it lands on the dotted line, reaches "Say hi!", or on
 //             a cue from Poky.tsx ("I can talk too"); nearby looking up at a tip (pupils toward it)
 //   sleepy    after 45s with no interaction; the cursor coming near wakes it with a blink
@@ -16,7 +16,8 @@ export type FaceApi = { cue: (face: Face, ms: number, look?: { x: number; y: num
 const NEAR = 120; // px from the ball's centre
 const STAY = 3500; // ms the eyes stay after the last interaction
 const SLEEP = 45000; // ms with no interaction before it dozes off
-const FLY = 650; // px/s
+const FLY = 650; // px/s to start looking "flying"
+const LAND = 250; // px/s to stop: in between it keeps its face, so it never flickers at the top of a hop
 const HARD = 1700; // px/s at impact: a hard, fast landing
 const UNIT = 2; // svg units per px (60 units across a 30px ball)
 
@@ -35,6 +36,8 @@ export function startFaces(el: HTMLElement): FaceApi {
   let speed = 0;
   let wasMoving = false;
   let impact = 0;
+  let flying = false;
+  let flyingSince = 0;
   let raf = 0;
 
   const set = (f: Face | null) => {
@@ -83,10 +86,15 @@ export function startFaces(el: HTMLElement): FaceApi {
     }
     if (!sleeping && state === "resting" && t - lastActive > SLEEP) sleeping = true;
 
+    // flying: on above FLY, off only below LAND (or when it stops moving), and for at least a quarter second
+    if (!moving || held) flying = false;
+    else if (!flying && speed > FLY) (flying = true), (flyingSince = t);
+    else if (flying && speed < LAND && t - flyingSince > 250) flying = false;
+
     let f: Face | null;
     let look: { x: number; y: number } | null = null;
     if (held) f = "held";
-    else if (moving && speed > FLY) f = "flying";
+    else if (flying) f = "flying";
     else if (cue && t < cue.until) (f = cue.face), (look = cue.look ?? null);
     else if (sleeping) f = "sleepy";
     else if (state === "resting" && t - lastNear < STAY) f = "nearby";
