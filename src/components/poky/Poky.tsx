@@ -104,23 +104,37 @@ export function Poky({
       const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
       // the entrance is over: hello, and a scroll no longer has anything to cut short
       const hello = () => {
+        cancelAnimationFrame(track);
         window.removeEventListener("scroll", dropNow);
         go("resting");
         later(300, () => now.current === "resting" && setTip("hello")); // a beat after it has landed and is still
       };
       let scrolledFirst = false; // the reader scrolled before the entrance began
       let gone = false; // unmounted (or React's second mount in development) before the fonts were in
-      // the hero dot: where the line parks at the top of the page
-      const dot = () => {
+      // where it waits while you read: at the bottom of the screen, under the line's turn round the headline's left
+      const restX = () => {
         const svg = document.querySelector<SVGSVGElement>(".reading-path");
-        const x = Number(svg?.dataset.introX), y = Number(svg?.dataset.introY);
-        if (!svg || !x || !y) return { x: window.innerWidth * 0.72, y: window.innerHeight * 0.3 };
-        const b = svg.getBoundingClientRect(); // the line's own coordinates, where it parks at the top of the page
-        return { x: b.left + x, y: b.top + y };
+        const x = Number(svg?.dataset.restX);
+        if (!svg || !x) return window.innerWidth * 0.1;
+        return svg.getBoundingClientRect().left + x; // the line's own coordinates
       };
       const spot = () => {
         const { r, y: floor } = restOf(el);
-        return { x: Math.max(0, Math.min(window.innerWidth - 2 * r, dot().x - r)), y: floor };
+        return { x: Math.max(0, Math.min(window.innerWidth - 2 * r, restX() - r)), y: floor };
+      };
+      // how fast it is moving right now, so a scroll mid-hop lets it carry on along its arc instead of stopping dead
+      let vel = { vx: 0, vy: 0 };
+      let track = 0;
+      const trackSpeed = () => {
+        let last = positionOf(el), lastT = performance.now();
+        const tick = (t: number) => {
+          const p = positionOf(el), dt = (t - lastT) / 1000;
+          if (dt > 0.001) vel = { vx: (p.x - last.x) / dt, vy: (p.y - last.y) / dt };
+          last = p;
+          lastT = t;
+          track = requestAnimationFrame(tick);
+        };
+        track = requestAnimationFrame(tick);
       };
       const settleThere = () => {
         stop();
@@ -136,6 +150,7 @@ export function Poky({
         const { r, size } = restOf(el);
         el.classList.add("is-in");
         go("moving");
+        trackSpeed();
         if (!word || !w || scrolledFirst || window.scrollY > 8 || w.bottom < 0) {
           // the headline is not where it was (or not on screen): it just drops in at its spot
           place(el, spot().x, -size, 0);
@@ -188,19 +203,22 @@ export function Poky({
         const ready = document.fonts?.ready ?? Promise.resolve();
         ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => !gone && later(80, enter))));
       } else later(250, settleThere); // after the line has its dot
-      // scrolled while it is still hopping on the headline: the headline has moved away from under it, so it simply
-      // drops from where it is to the bottom of the screen (no jump cut), then says hello
+      // scrolled while it is still hopping on the headline: the headline has moved away from under it, so it carries on
+      // from where it is, at the speed it had (no stop in mid-air, no jump cut), lands at the bottom of the screen and
+      // says hello
       const dropNow = () => {
         if (now.current === "waiting") return void (scrolledFirst = true); // not in yet: it will just drop in
         if (now.current !== "moving" || document.querySelector(".poky__ball.is-held")) return;
         window.removeEventListener("scroll", dropNow);
         stop();
         timers.forEach(window.clearTimeout);
-        stop = simulate(el, { vx: 0, vy: 0 }, [], () => hello());
+        const cap = (v: number) => Math.max(-700, Math.min(700, v));
+        stop = simulate(el, { vx: cap(vel.vx) * 0.8, vy: cap(vel.vy) }, [], () => hello());
       };
       window.addEventListener("scroll", dropNow, { passive: true });
       return () => {
         gone = true;
+        cancelAnimationFrame(track);
         window.removeEventListener("scroll", dropNow);
         stop();
         timers.forEach(window.clearTimeout);

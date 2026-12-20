@@ -17,10 +17,11 @@ import { nearestLen, pluck } from "./linePluck";
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; stations: Pt[] };
+type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; restX: number; stations: Pt[] };
 type Marks = {
   total: number;
   dots: { x: number; y: number; len: number }[];
+  eaten: { x: number; y: number; len: number }[]; // background grid dots under the line, hidden as it reaches them
   full: boolean; // the whole route is sampled (not just the intro head)
   stations: { x: number; y: number; len: number }[];
   samples: { len: number; x: number; y: number; at: number }[];
@@ -30,6 +31,7 @@ type Marks = {
 };
 type Sampler = ReturnType<typeof pathSampler>;
 const PHONE = 640;
+const EAT_RADIUS = 10;
 const PAC_R = 13;
 const STATION_R = 4;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
@@ -69,6 +71,22 @@ function dotsUntil(path: Sampler, until: number, stations: Pt[]) {
   return { dots, introFrom };
 }
 
+// the background grid dots that sit under the line up to `until`: covered (in the page colour) as the line reaches
+// them, so no grey dot shows under the orange line. The line's layer stays under the project cards (.home-ds is above
+// it, also in Pac-Man mode), so these never show on top of a card.
+function eatenUntil(path: Sampler, route: Route, until: number) {
+  const P = DOT_PITCH;
+  const seen = new Map<number, { x: number; y: number; len: number }>();
+  for (let l = 0; l <= until; l += 6) {
+    const p = path.at(l);
+    const c = Math.round((p.x - route.ox) / P), r = Math.round((p.y - route.oy) / P);
+    const gx = route.ox + c * P, gy = route.oy + r * P;
+    const key = r * 100000 + c;
+    if (Math.hypot(gx - p.x, gy - p.y) <= EAT_RADIUS && !seen.has(key)) seen.set(key, { x: gx, y: gy, len: l });
+  }
+  return Array.from(seen.values()).sort((a, b) => a.len - b.len);
+}
+
 function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | "introLen" | "introFrom">): Marks {
   const total = path.total;
   const samples: Marks["samples"] = [];
@@ -94,6 +112,7 @@ function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | 
     total,
     dots,
     full: true,
+    eaten: eatenUntil(path, route, total),
     stations: route.stations.map((pt) => {
       let best = samples[0];
       for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
@@ -321,9 +340,10 @@ export function ReadingPath() {
       ]);
 
       const d = rest;
-      // the draw in stops halfway along the run over the headline; your scroll draws the rest
+      // the draw in stops halfway along the run over the headline; your scroll draws the rest. restX: where Poky waits
+      // at the bottom of the screen while you read (under the line's turn on the left)
       const title = $(".home-hero__title");
-      setRoute({ d, floorY, laneY, intro: { x: title ? title.cx : W / 2, y: heroRunY }, straight: floorR - floorStart, stations: phone ? [] : stations });
+      setRoute({ d, floorY, laneY, intro: { x: title ? title.cx : W / 2, y: heroRunY }, straight: floorR - floorStart, ox, oy, restX: edgeL, stations: phone ? [] : stations });
     };
 
     let t = 0;
@@ -360,6 +380,7 @@ export function ReadingPath() {
       total,
       dots: head.dots,
       full: false,
+      eaten: eatenUntil(line, route, park.len),
       stations: [],
       samples: head.dots.map((d) => ({ ...d, at: d.y })),
       introAt: park.at,
@@ -386,6 +407,7 @@ export function ReadingPath() {
     const groups = {
       dots: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__dot")),
       stations: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__station")),
+      eaten: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__eaten")),
     };
     const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
     const pacman = svg.querySelector<SVGPathElement>(".reading-path__pacman");
@@ -423,7 +445,7 @@ export function ReadingPath() {
     let scrollVel = 0;
     let lastScrollPos = viewY();
     let lastScrollAt = performance.now();
-    const shown = { dots: 0, stations: 0 };
+    const shown = { dots: 0, stations: 0, eaten: 0 };
     // the line reaching a project ring or a How I work step taps the dot grid there (forward only)
     const tap = (q: { x: number; y: number }) => {
       if (reduced) return;
@@ -499,6 +521,7 @@ export function ReadingPath() {
       drawnRef.current = drawn;
       const moving = introing || Math.abs(drawn - target) > 0.5 || Math.abs(scrollVel) > 12;
       sync("dots", marks.dots, drawn);
+      sync("eaten", marks.eaten, drawn);
 
       sync("stations", marks.stations, drawn, true);
       for (const b of reveal) {
@@ -617,8 +640,9 @@ export function ReadingPath() {
   }, [marks, route]);
 
   return (
-    <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY} data-lane-y={route?.laneY} data-intro-x={route?.intro.x} data-intro-y={route?.intro.y}>
+    <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY} data-lane-y={route?.laneY} data-rest-x={route?.restX}>
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
+      {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={STATION_R} />)}
       <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />

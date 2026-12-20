@@ -164,6 +164,12 @@ ol {
 .page main {
   animation: rise-in 0.7s var(--ease) both;
 }
+/* Home: never rises, so it stays in step with the reading line, which is outside <main>. It fades in; on phones,
+   where the page must never start invisible, it is simply there */
+.page main.home-ds { animation: rk-fade 0.7s var(--ease) both; }
+@media (max-width: 767px) {
+  .page main.home-ds { animation: none; }
+}
 .project h2 a:hover,
 .footer a:hover {
   opacity: 0.62;
@@ -2680,6 +2686,8 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 /* ---------- Home reading thread (ReadingPath.tsx): a dotted orange line that eats the dots in its way as you read and lands on the footer as a straight floor ---------- */
 .reading-path { position: absolute; inset: 0; z-index: 0; overflow: visible; pointer-events: none; }
 .reading-path__guide { fill: none; stroke: none; }
+.reading-path__eaten { fill: var(--bg); display: none; } /* covers a grey grid dot under the line once the line reaches it */
+.reading-path__eaten.is-on { display: inline; }
 .reading-path__dot { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; }
 .reading-path__dot.is-on { opacity: 0.45; }
 @media (prefers-reduced-motion: no-preference) {
@@ -2762,6 +2770,12 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 }
 .home-flow li { display: flex; flex-direction: column; gap: 6px; }
 /* hovering a step: a small window above it with a screenshot of that step's work (HowIWork.tsx) */
+/* over the steps the pointer becomes a small ring, a lens: "look", not "click" (the steps are not links). The system
+   draws it, so it never lags. A soft halo keeps it visible on the screenshots too */
+@media (hover: hover) and (pointer: fine) {
+  .home-flow li { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><circle cx='13' cy='13' r='9' fill='none' stroke='%23f4f4f2' stroke-opacity='0.55' stroke-width='3.5'/><circle cx='13' cy='13' r='9' fill='none' stroke='%230a0a0a' stroke-width='1.6'/></svg>") 13 13, auto; }
+  :root[data-theme="dark"] .home-flow li { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><circle cx='13' cy='13' r='9' fill='none' stroke='%230a0a0a' stroke-opacity='0.55' stroke-width='3.5'/><circle cx='13' cy='13' r='9' fill='none' stroke='%23f4f4f2' stroke-width='1.6'/></svg>") 13 13, auto; }
+}
 /* it just fades in where it is: no slide, no glide from step to step */
 .home-flow__shot { position: absolute; bottom: calc(100% + 28px); z-index: 4; width: 240px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 14px 34px rgba(18, 18, 17, 0.18); pointer-events: none; opacity: 0; transition: opacity 220ms var(--ease-expo); }
 .home-flow__shot.is-on { opacity: 1; }
