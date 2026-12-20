@@ -12,9 +12,9 @@ export type Work = {
 
 const STEP_MS = 1900; // how long each screen stays before the page "scrolls" to the next
 
-// One project on Home: a window onto the case study page. At rest its first screen sits softly blurred behind the
-// project's name and one line. Hover it (or tab to it) and it comes into focus and scrolls down the page, screen by
-// screen, the way you would read it. With reduced motion it comes into focus and stays on the first screen.
+// One project on Home: a window onto the case study page. At rest its first screen shows with the project's name and
+// one line on a frosted glass panel. Hover it (or tab to it) and the panel steps aside and the window scrolls down the
+// page, screen by screen, the way you would read it. With reduced motion it stays on the first screen.
 export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
   const [peeking, setPeeking] = useState(false);
   const [at, setAt] = useState(0);
@@ -48,7 +48,6 @@ export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
               decoding="async"
             />
           ))}
-          <span className="work-card__veil" aria-hidden="true" />
           <span className="work-card__body">
             <span className="work-card__name" style={{ viewTransitionName: `work-${item.key}` }}>
               {item.name}
