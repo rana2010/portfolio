@@ -8,7 +8,7 @@ const screens = ["/work/craft-1.webp", "/work/craft-2.webp", "/work/craft-3.webp
 const STEP_MS = 1600; // how long each screen stays before the preview "scrolls" to the next
 
 // Home's sign-off: "Check out my handcrafted work." in Rana's own hand. The reading line (ReadingPath.tsx) runs along
-// the footer and stops just before the words, so her writing takes the line to the finish. White; orange on hover,
+// the footer and hands over to a hand-drawn arrow, in the same pen, that points into the words. White; orange on hover,
 // when a small window onto the Handcrafted page appears above it and scrolls down it, like the project cards.
 export function CraftSign() {
   const [peeking, setPeeking] = useState(false);
@@ -32,7 +32,8 @@ export function CraftSign() {
         onFocus={() => setPeeking(true)}
         onBlur={() => setPeeking(false)}
       >
-        <svg className="craft-sign__words" viewBox={`0 0 ${CRAFT_WORDS.w} ${CRAFT_WORDS.h}`} role="img" aria-label="Check out my handcrafted work.">
+        <svg className="craft-sign__words" viewBox={`${CRAFT_WORDS.x0} 0 ${CRAFT_WORDS.w} ${CRAFT_WORDS.h}`} role="img" aria-label="Check out my handcrafted work.">
+          <path className="craft-sign__arrow" d={CRAFT_WORDS.arrow} strokeWidth={CRAFT_WORDS.stroke} />
           <path fillRule="evenodd" d={CRAFT_WORDS.d} />
           <path d={CRAFT_WORDS.dot} />
         </svg>

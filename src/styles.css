@@ -1132,15 +1132,16 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .site-footer__base p, .site-footer__base a { font-size: var(--t-label); line-height: var(--lh-label); }
-/* Home's sign-off (CraftSign.tsx): "Check out my handcrafted work." in Rana's hand, on the base line at its right end;
-   white, orange on hover. The join point (the C's left edge, 85.6 of the drawing's 160 units down, 1085 wide) sits on
-   the reading line, which stops just before it. */
+/* Home's sign-off (CraftSign.tsx): a hand-drawn arrow and "Check out my handcrafted work." in Rana's hand, on the
+   base line at its right end; white, orange on hover. The arrow's tail (87.2 of the drawing's 160 units down, 1207 wide
+   in all) sits on the reading line, which stops just before it. */
 .site-footer__base { position: relative; }
-.site-footer__base .craft-sign { --sign-w: clamp(250px, 23vw, 320px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 74.4 / 1085); width: var(--sign-w); margin: 0; }
+.site-footer__base .craft-sign { --sign-w: clamp(360px, 36vw, 495px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 72.8 / 1207); width: var(--sign-w); margin: 0; }
 .site-footer__base .craft-sign__link { position: relative; display: block; color: var(--ink); transition: color 300ms var(--ease-expo); }
 .site-footer__base .craft-sign__link:hover, .site-footer__base .craft-sign__link:focus-visible { color: var(--signal); }
 .craft-sign__link:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; border-radius: 6px; }
-.craft-sign__words { display: block; width: 100%; height: auto; fill: currentColor; }
+.craft-sign__words { display: block; width: 100%; height: auto; fill: currentColor; overflow: visible; }
+.craft-sign__arrow { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } /* drawn with a pen of the writing's weight */
 /* the peek: a small window onto the Handcrafted page, the project cards' preview in miniature */
 .craft-sign__peek { position: absolute; right: 0; bottom: calc(100% + 12px); width: 240px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 14px 34px rgba(18, 18, 17, 0.18); pointer-events: none; opacity: 0; transform: translateY(10px) scale(0.96); transform-origin: 100% 100%; transition: opacity 260ms var(--ease-expo), transform 420ms var(--ease-expo); }
 .craft-sign__peek.is-peeking { opacity: 1; transform: none; }
@@ -1155,7 +1156,7 @@ body { font-family: var(--font-sans); }
 }
 /* phones: the line is too short to share, so the words get their own row under the name */
 @media (max-width: 640px) {
-  .site-footer__base .craft-sign { --sign-w: min(100%, 260px); position: static; }
+  .site-footer__base .craft-sign { --sign-w: min(100%, 340px); position: static; }
 }
 /* ---------- Home ---------- */
 .home-ds {
@@ -2699,6 +2700,37 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky-mark.is-small i { width: 11px; height: 11px; }
 .poky-mark.is-small i:first-child { width: 16px; height: 16px; }
 @keyframes poky-breathe { 0%, 100% { transform: scale(0.8); } 50% { transform: scale(1.06); } }
+
+/* Poky's faces (PokyFace.tsx, faceController.ts): one at a time, set by data-face on the ball or the chat header mark.
+   Eyes are the page colour and the shine is Poky's own colour, so they work in light and dark mode. The face never
+   rolls (it sits beside the turning mark) but leans and braces with it. While a face shows, the AI core steps back. */
+.poky-face { --poky-eye: var(--bg); --poky-shine: var(--ink); position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.poky__ball .poky-face { translate: var(--lx, 0px) var(--ly, 0px); transition: translate 260ms var(--ease-expo), scale 180ms var(--ease-expo); }
+.poky__ball.is-near .poky-face { scale: 1.025 0.975; }
+.poky__ball:active .poky-face { scale: 1.06 0.94; }
+.poky-face [data-f] { opacity: 0; transition: opacity 0.15s; }
+:is(.poky__ball, .poky-chat__mark)[data-face="nearby"] [data-f="nearby"],
+:is(.poky__ball, .poky-chat__mark)[data-face="blink"] [data-f="blink"],
+:is(.poky__ball, .poky-chat__mark)[data-face="held"] [data-f="held"],
+:is(.poky__ball, .poky-chat__mark)[data-face="flying"] [data-f="flying"],
+:is(.poky__ball, .poky-chat__mark)[data-face="dizzy"] [data-f="dizzy"],
+:is(.poky__ball, .poky-chat__mark)[data-face="happy"] [data-f="happy"],
+:is(.poky__ball, .poky-chat__mark)[data-face="thinking"] [data-f="thinking"],
+:is(.poky__ball, .poky-chat__mark)[data-face="sleepy"] [data-f="sleepy"],
+:is(.poky__ball, .poky-chat__mark)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
+.poky-face .ink { fill: var(--poky-eye, #141414); }
+.poky-face .shine { fill: var(--poky-shine, #f2f0eb); }
+.poky-face .line { fill: none; stroke: var(--poky-eye, #141414); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.poky-face .shine-line { stroke: var(--poky-shine, #f2f0eb); stroke-width: 1.4; }
+.poky-face .pupils { transition: transform 120ms linear; }
+:is(.poky__ball, .poky-chat__mark)[data-face] .poky-mark { --core: 0; }
+.poky-chat__mark { position: relative; display: grid; flex: none; }
+/* "psst, drag me": a small wiggle */
+.poky__ball.is-wiggling :is(.poky-mark, .poky-face) { animation: poky-wiggle 650ms var(--ease-expo); }
+@keyframes poky-wiggle { 20% { rotate: -12deg; } 45% { rotate: 10deg; } 70% { rotate: -5deg; } 100% { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .poky__ball.is-wiggling :is(.poky-mark, .poky-face) { animation: none; }
+}
 .poky__tip { position: absolute; right: 40px; bottom: -2px; white-space: nowrap; pointer-events: none; animation: poky-tip 420ms var(--ease-expo); }
 .poky__tip::after { content: ""; position: absolute; top: 50%; left: calc(100% - 1px); width: 6px; height: 11px; background: var(--tip-fill); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateY(-50%); }
 .poky__ball[data-side="right"] .poky__tip { right: auto; left: 40px; }

@@ -4,6 +4,8 @@ import { playPlatforms, simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
+import { PokyFace } from "./PokyFace";
+import { startFaces, type FaceApi } from "./faceController";
 import { arcTo, isAway, place, positionOf, reducedMotion, restOf, ripple, settle, squash } from "./stage";
 import { makeThrowable } from "./throwBall";
 import { SUMMON, type SummonDetail } from "./summon";
@@ -41,10 +43,25 @@ import { entranceWanted } from "../heroIntro";
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { note: "", ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "help me get to the bottom" };
+const TIPS = {
+  note: "",
+  ask: "Ask Poky!",
+  drag: "psst, drag me",
+  talk: "I can talk too",
+  about: "Ask me about Rana",
+  hello: "help me get to the bottom",
+};
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
+const DRAG_TIP_MS = 4000;
+const UNTOUCHED_MS = 8000; // Poky resting and untouched this long: the "drag me" hint (or "I can talk too" on touch)
+
+// hints across the whole visit (every page): "psst, drag me" at most twice and never on touch screens, "I can talk too"
+// once; all hints stop once the visitor has both dragged Poky and opened the chat
+const visit = { dragTips: 0, talked: false, dragged: false, chatted: false };
+const hintsOver = () => visit.dragged && visit.chatted;
+const touchOnly = () => window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
 type Entrance = "kick" | "summoned" | "end" | "thread" | "hero";
 
@@ -79,6 +96,47 @@ export function Poky({
     setHover(false);
     mustLeave.current = true;
   };
+
+  // the faces (faceController.ts): from the first frame, so the entrance already has them
+  const faces = useRef<FaceApi | null>(null);
+  useEffect(() => {
+    const el = ball.current;
+    if (!el) return;
+    faces.current = startFaces(el);
+    return () => {
+      faces.current?.stop();
+      faces.current = null;
+    };
+  }, []);
+
+  // hints. One tip at a time, only while Poky rests (so never while the chat is open)
+  const tipNow = useRef<Tip | null>(null);
+  tipNow.current = tip;
+  const [wiggle, setWiggle] = useState(false);
+  // "I can talk too", with a happy face: once a visit
+  const talkTip = () => {
+    if (visit.talked || hintsOver() || now.current !== "resting" || tipNow.current) return;
+    visit.talked = true;
+    setTip("talk");
+    faces.current?.cue("happy", 2600);
+  };
+  // "psst, drag me": a little wiggle, and Poky looks up at its tip. At most twice a visit, never on touch screens
+  // (there it says "I can talk too" instead)
+  const dragTip = () => {
+    if (hintsOver() || now.current !== "resting" || tipNow.current) return;
+    if (touchOnly()) return talkTip();
+    if (visit.dragged || visit.dragTips >= 2) return;
+    visit.dragTips += 1;
+    setTip("drag");
+    if (!reducedMotion()) setWiggle(true);
+    const toTip = ball.current?.dataset.side === "right" ? 1 : -1; // the tip sits on that side of the ball
+    faces.current?.cue("nearby", DRAG_TIP_MS, { x: 1.4 * toTip, y: -1.4 });
+  };
+  useEffect(() => {
+    if (!wiggle) return;
+    const t = window.setTimeout(() => setWiggle(false), 700);
+    return () => window.clearTimeout(t);
+  }, [wiggle]);
 
   // entrance
   useEffect(() => {
@@ -409,9 +467,27 @@ export function Poky({
       window.addEventListener("scroll", onScroll, { passive: true });
       return () => window.removeEventListener("scroll", onScroll);
     }
-    const hide = window.setTimeout(() => setTip(null), TIP_MS);
+    const hide = window.setTimeout(() => setTip(null), tip === "drag" ? DRAG_TIP_MS : TIP_MS);
     return () => window.clearTimeout(hide);
   }, [tip]);
+
+  // resting and untouched for a while: the drag hint (Home waits for its hello to go first)
+  useEffect(() => {
+    if (state !== "resting" || tip) return;
+    const t = window.setTimeout(dragTip, UNTOUCHED_MS);
+    return () => window.clearTimeout(t);
+  }, [state, tip]);
+  // Home: once the visitor scrolls past the hero, the drag hint too (if Poky is free to show it)
+  useEffect(() => {
+    if (entrance !== "hero") return;
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.8) return;
+      window.removeEventListener("scroll", onScroll);
+      window.setTimeout(dragTip, 400); // after the hello has faded
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [entrance]);
 
   // a tip never just vanishes: when it goes (timed out, Poky moves, you scroll) it fades out first
   const visibleTip = tip && state === "resting" ? tip : null;
@@ -423,13 +499,14 @@ export function Poky({
     return () => window.clearTimeout(gone);
   }, [visibleTip]);
 
-  // after settle: "Ask me about Rana", then at least 5s before "Drag Poky"
+  // after settle: "Ask me about Rana", then at least 5s before the drag hint
   useEffect(() => {
-    if (state !== "resting" || tip !== "about" || entrance === "hero") return; // Home: no "Drag Poky"
+    if (state !== "resting" || tip !== "about" || entrance === "hero") return;
     const t = window.setTimeout(() => {
       if (now.current !== "resting") return;
       introDone.current = true;
-      go("resting", "drag");
+      setTip(null);
+      window.setTimeout(dragTip, 250); // the "about" tip fades first: one tip at a time
     }, 5000);
     return () => window.clearTimeout(t);
   }, [state, tip, entrance]);
@@ -483,8 +560,8 @@ export function Poky({
     if (!el || !landed) return;
     return makeThrowable(el, {
       canStart: () => now.current === "resting",
-      onStart: () => go("moving"),
-      onEnd: () => go("resting"),
+      onStart: () => ((visit.dragged = true), go("moving")),
+      onEnd: () => (go("resting"), window.setTimeout(talkTip, 300)), // after the first throw: "I can talk too"
     });
   }, [landed]);
 
@@ -525,9 +602,9 @@ export function Poky({
         const el = ball.current;
         if (!el || !armed || !introDone.current || now.current !== "resting" || document.hidden || document.querySelector(".gallery-view")) return;
         armed = false;
-        if (reducedMotion()) return go("resting", "drag");
+        if (reducedMotion()) return dragTip();
         go("moving");
-        stop = idleHop(el, () => go("resting", "drag"));
+        stop = idleHop(el, () => (go("resting"), window.setTimeout(dragTip, 200)));
       }, IDLE_MS);
     };
     const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
@@ -669,13 +746,14 @@ export function Poky({
         ref={ball}
         type="button"
         data-state={state}
-        className={["poky__ball", landed && "is-in is-landed", core && "is-talking"].filter(Boolean).join(" ")}
+        className={["poky__ball", landed && "is-in is-landed", core && "is-talking", wiggle && "is-wiggling"].filter(Boolean).join(" ")}
         hidden={state === "chatting"}
         aria-label="Ask Poky"
         aria-expanded={state === "chatting"}
-        onClick={() => now.current === "resting" && go("chatting")}
+        onClick={() => now.current === "resting" && ((visit.chatted = true), go("chatting"))}
       >
         <PokyMark />
+        <PokyFace />
         {shownTip ? (
           <span className={shownTip.leaving ? "poky__tip is-leaving" : "poky__tip"} role="status">
             {shownTip.tip === "note" ? note : TIPS[shownTip.tip]}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { PokyMark } from "./PokyMark";
+import { PokyFace } from "./PokyFace";
 import { askPoky, POKY_HELLO, type PokyMessage } from "./reply";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -16,6 +17,15 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const [away, setAway] = useState(false); // scrolled up from the latest message
+  // the face on the header's Poky: happy as the chat opens, thinking while it types a reply, chatting as the reply
+  // appears, then no face
+  const [face, setFace] = useState<"happy" | "chatting" | null>("happy");
+  useEffect(() => {
+    if (!face) return;
+    const t = window.setTimeout(() => setFace(null), face === "happy" ? 1400 : 1800);
+    return () => window.clearTimeout(t);
+  }, [face, messages.length]);
+  const shownFace = thinking ? "thinking" : face;
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -55,6 +65,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
     setThinking(true);
     const reply = await askPoky(next);
     setThinking(false);
+    setFace("chatting");
     setMessages((m) => [...m, { ...reply, at: Date.now() }]);
   };
   const send = (e: FormEvent) => (e.preventDefault(), void ask(draft));
@@ -66,7 +77,10 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
     <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
         <span className="poky-chat__who">
-          <PokyMark small />
+          <span className="poky-chat__mark" data-face={shownFace ?? undefined}>
+            <PokyMark small />
+            <PokyFace />
+          </span>
           <strong>Poky</strong>
         </span>
         <button type="button" aria-label="Close chat" onClick={onClose}>

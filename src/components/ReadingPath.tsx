@@ -171,16 +171,16 @@ export function ReadingPath() {
       };
 
       const baseB = unfade(base, box(base)!);
-      // Home: the floor ends just before "Check out my handcrafted work." starts, level with the tip of the C, so the
-      // line leads into Rana's handwriting (CraftSign.tsx)
+      // Home: the floor ends just before the hand-drawn arrow in front of "Check out my handcrafted work.", level with
+      // its tail, so the dotted line hands over to the pen (CraftSign.tsx)
       const wordsRaw = box(document.querySelector(".craft-sign__words"));
       const words = wordsRaw ? unfade(base, wordsRaw) : null; // the base line fades in with its words
       const ink = words && W > PHONE && {
-        x: words.l + (CRAFT_WORDS.start.x / CRAFT_WORDS.w) * (words.r - words.l),
+        x: words.l + ((CRAFT_WORDS.start.x - CRAFT_WORDS.x0) / CRAFT_WORDS.w) * (words.r - words.l),
         y: words.t + (CRAFT_WORDS.start.y / CRAFT_WORDS.h) * (words.b - words.t),
       };
       const floorY = ink ? ink.y : gy(baseB.t);
-      const floorR = ink ? ink.x - P * 0.45 : gx(mainR.right); // a small breath before the C
+      const floorR = ink ? ink.x - P * 0.2 : gx(mainR.right); // a hair before the arrow: the dots hand over to the pen
       const phone = W <= PHONE;
       const slim = W <= 1100; // phone + iPad: keep turns on-screen and scaled to the width
       document.documentElement.classList.toggle("has-reading-reveal", !phone && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);

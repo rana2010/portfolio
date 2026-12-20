@@ -1,0 +1,138 @@
+import { positionOf, reducedMotion, restOf } from "./stage";
+
+// Which face Poky shows (PokyFace.tsx), decided every frame from what it is really doing. Sets `data-face` on the ball
+// (no attribute = no face, the default) and moves the pupils. Highest wins:
+//   held      while it is being dragged
+//   flying    moving fast (thrown or falling), over FLY px/s
+//   a cue     dizzy after a hard, fast landing (1s); happy when it lands on the dotted line, reaches "Say hi!", or on
+//             a cue from Poky.tsx ("I can talk too"); nearby looking up at a tip (pupils toward it)
+//   sleepy    after 45s with no interaction; the cursor coming near wakes it with a blink
+//   nearby    the cursor within 120px; the pupils follow it by up to 2px. It stays for 3.5s after the cursor leaves
+//   none      otherwise
+// Eyes open (nearby) blink every 3-5s for 120ms. Reduced motion: the faces stay, but no blinking or pupil following.
+export type Face = "nearby" | "blink" | "held" | "flying" | "dizzy" | "happy" | "thinking" | "sleepy" | "chatting";
+export type FaceApi = { cue: (face: Face, ms: number, look?: { x: number; y: number }) => void; stop: () => void };
+
+const NEAR = 120; // px from the ball's centre
+const STAY = 3500; // ms the eyes stay after the last interaction
+const SLEEP = 45000; // ms with no interaction before it dozes off
+const FLY = 650; // px/s
+const HARD = 1700; // px/s at impact: a hard, fast landing
+const UNIT = 2; // svg units per px (60 units across a 30px ball)
+
+export function startFaces(el: HTMLElement): FaceApi {
+  const reduced = reducedMotion();
+  const pupils = el.querySelector<SVGGElement>(".poky-face .pupils");
+  let face: Face | null = null;
+  let cue: { face: Face; until: number; look?: { x: number; y: number } } | null = null;
+  let lastNear = -Infinity;
+  let lastActive = performance.now();
+  let sleeping = false;
+  let cursor: { x: number; y: number } | null = null;
+  let nextBlink = performance.now() + 3000 + Math.random() * 2000;
+  let blinkUntil = 0;
+  let last: { x: number; y: number; t: number } | null = null;
+  let speed = 0;
+  let wasMoving = false;
+  let impact = 0;
+  let raf = 0;
+
+  const set = (f: Face | null) => {
+    if (f === face) return;
+    face = f;
+    if (f) el.dataset.face = f;
+    else delete el.dataset.face;
+  };
+  const centre = () => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+  const lookAt = (dx: number, dy: number) => {
+    if (!pupils) return;
+    const d = Math.hypot(dx, dy);
+    const k = d > 0.01 ? Math.min(2, d) / d : 0; // up to 2px
+    pupils.setAttribute("transform", `translate(${(dx * k * UNIT).toFixed(2)} ${(dy * k * UNIT).toFixed(2)})`);
+  };
+
+  const frame = (t: number) => {
+    raf = requestAnimationFrame(frame);
+    const c = centre();
+    if (last) {
+      const dt = (t - last.t) / 1000;
+      if (dt > 0) speed = speed * 0.5 + (Math.hypot(c.x - last.x, c.y - last.y) / dt) * 0.5;
+    }
+    last = { x: c.x, y: c.y, t };
+    const held = el.classList.contains("is-held");
+    const state = el.dataset.state;
+    const moving = state === "moving" || state === "entering";
+
+    // a landing: hard and fast is dizzy; on the dotted line (or anywhere above the floor) is happy
+    if (moving && !held) impact = speed;
+    if (wasMoving && !moving && state === "resting") {
+      if (impact > HARD) cue = { face: "dizzy", until: t + 1000 };
+      else if (positionOf(el).y < restOf(el).y - 1) cue = { face: "happy", until: t + 1200 };
+      impact = 0;
+    }
+    wasMoving = moving;
+
+    const near = !!cursor && Math.hypot(cursor.x - c.x, cursor.y - c.y) < NEAR && state === "resting";
+    if (near) {
+      if (sleeping) (sleeping = false), (blinkUntil = t + 120); // woken by the cursor: a blink first
+      lastNear = t;
+      lastActive = t;
+    }
+    if (!sleeping && state === "resting" && t - lastActive > SLEEP) sleeping = true;
+
+    let f: Face | null;
+    let look: { x: number; y: number } | null = null;
+    if (held) f = "held";
+    else if (moving && speed > FLY) f = "flying";
+    else if (cue && t < cue.until) (f = cue.face), (look = cue.look ?? null);
+    else if (sleeping) f = "sleepy";
+    else if (state === "resting" && t - lastNear < STAY) f = "nearby";
+    else f = null;
+    if (cue && t >= cue.until) cue = null;
+
+    // eyes open blink now and then
+    if (f === "nearby" && !reduced) {
+      if (t >= nextBlink) (blinkUntil = t + 120), (nextBlink = t + 3000 + Math.random() * 2000);
+      if (t < blinkUntil) f = "blink";
+    } else if (t < blinkUntil) f = "blink";
+    set(f);
+
+    if (f === "nearby") {
+      if (look) lookAt(look.x, look.y);
+      else if (!reduced && cursor) lookAt(cursor.x - c.x, cursor.y - c.y);
+      else lookAt(0, 0);
+    }
+  };
+
+  const onPointer = (e: PointerEvent) => {
+    lastActive = performance.now();
+    if (e.pointerType === "mouse") cursor = { x: e.clientX, y: e.clientY };
+  };
+  const onActive = () => (lastActive = performance.now());
+  const onCue = (e: Event) => {
+    const { face: f, ms } = (e as CustomEvent<{ face: Face; ms: number }>).detail;
+    cue = { face: f, until: performance.now() + ms };
+  };
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("pointerdown", onPointer, { passive: true });
+  window.addEventListener("keydown", onActive);
+  window.addEventListener("scroll", onActive, { passive: true });
+  el.addEventListener("poky-cue", onCue); // from playBall.ts: landing on "Say hi!"
+  raf = requestAnimationFrame(frame);
+
+  return {
+    cue: (f, ms, look) => (cue = { face: f, until: performance.now() + ms, look }),
+    stop: () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onActive);
+      window.removeEventListener("scroll", onActive);
+      el.removeEventListener("poky-cue", onCue);
+      delete el.dataset.face;
+    },
+  };
+}

@@ -282,7 +282,10 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
       const k = Math.min(1.45, 0.5 + impact / 1600);
       // Poky's round (opts) lands softly: no wave along the line, which redraws hundreds of dots and made the end lag
       if (a.hit === "line" && !opts) window.dispatchEvent(new CustomEvent("line-hit", { detail: { x: pos.x, y: pos.y + R, k } }));
-      if (a.hit === "say") dipSay();
+      if (a.hit === "say") {
+        dipSay();
+        if (opts) el.dispatchEvent(new CustomEvent("poky-cue", { detail: { face: "happy", ms: 900 } })); // Poky reaches "Say hi!" (faceController.ts)
+      }
       ai += 1;
       t0 = now - (t - T) * 1000; // carry the leftover time into the next arc
       if (ai >= arcs.length) {
