@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { idleHop } from "./idleHop";
-import { linePlatforms, playPlatforms, simulate } from "./physics";
+import { playPlatforms, simulate } from "./physics";
 import { kickIn } from "./kickIn";
 import { PokyChat } from "./PokyChat";
 import { PokyMark } from "./PokyMark";
@@ -34,8 +34,8 @@ import { entranceWanted } from "../heroIntro";
 //   kick      dribbled in from the left after `delay` (Handcrafted)
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
 //   end       dribbled in when the footer comes into view, with questions about that project
-//   hero      Home on the web: drops onto the headline, hops along it and down; on the first scroll it jumps onto the
-//             reading line's tip; at the bottom it plays the end-of-page round and docks
+//   hero      Home on the web: drops onto the headline, hops along it and down, and stays put while you read; at the
+//             bottom of the page it plays the end-of-page round and docks
 //   thread    case studies on desktop: rolls in along the thread's first run and rides the line as you read, then
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
@@ -94,14 +94,19 @@ export function Poky({
     }
     if (entrance === "hero") {
       // Home on the web: Poky drops in from the top onto "research-backed" (the word dips under it), hops along it,
-      // hops down and says hello. Skip (click, scroll, key) or reduced motion: it is just there. The first time you
-      // scroll, it jumps onto the reading line; as the line scrolls away it drops down, run by run. At the bottom of the page it plays the end-of-page round itself, from where it is (see below).
+      // hops down and says hello, then stays put at the bottom of the screen while you read (a page opened part-way down,
+      // or reduced motion: it is just there). At the bottom of the page it plays the end-of-page round itself, from where it is (see below).
       root.classList.add("poky-hero");
       const el = ball.current;
       if (!el) return () => root.classList.remove("poky-hero");
       const play = entranceWanted();
       const timers: number[] = [];
       const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+      // the entrance is over: hello, and a scroll no longer has anything to cut short
+      const hello = () => {
+        window.removeEventListener("scroll", dropNow);
+        go("resting", "hello");
+      };
       let gone = false; // unmounted (or React's second mount in development) before the fonts were in
       // the hero dot: where the line parks at the top of the page
       const dot = () => {
@@ -121,7 +126,7 @@ export function Poky({
         const at = spot();
         el.classList.add("is-in");
         place(el, at.x, at.y, 0);
-        go("resting", "hello");
+        hello();
       };
       const enter = () => {
         const word = document.querySelector<HTMLElement>(".home-hero__title em");
@@ -131,7 +136,7 @@ export function Poky({
         go("moving");
         if (!word || !w) {
           place(el, spot().x, -size, 0);
-          return (stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting", "hello")));
+          return (stop = simulate(el, { vx: 0, vy: 0 }, [], () => hello()));
         }
         // 1) dropped in from above the screen onto the headline: it lands on "research-backed" (the word dips under
         //    it) and bounces a little on it
@@ -171,60 +176,30 @@ export function Poky({
             const down = arcTo(el, at.x, at.y, 60);
             const vx = Math.sign(down.vx) * Math.min(170, Math.abs(down.vx) * 0.5);
             later(down.t * 1000, () => (squash(el), ripple(positionOf(el).x + r, at.y + size, 1)));
-            stop = simulate(el, { vx, vy: down.vy }, [], () => go("resting", "hello"));
+            stop = simulate(el, { vx, vy: down.vy }, [], () => hello());
           });
         };
       };
-      // the first scroll: it jumps up onto the nearest run of the line on screen and lands on it (the line gives under
-      // it). From there, as the line scrolls away under it, it simply drops to the next run below, or the floor.
-      let jumped = false;
-      // it jumps once the scrolling pauses, so the line is still and it lands where it aims
-      let pause = 0;
-      const jumpOn = () => {
-        window.clearTimeout(pause);
-        if (!jumped) pause = window.setTimeout(jumpNow, 260);
-      };
-      const jumpNow = () => {
-        if (jumped || now.current !== "resting" || reducedMotion() || gone) return;
-        const { r, size } = restOf(el);
-        const at = positionOf(el);
-        // a level run of the line on screen, above it and within a comfortable jump: the one nearest across
-        const pads = linePlatforms().filter((p) => p.top < at.y - 60 && p.top > 140 && Math.abs((p.left + p.right) / 2 - at.x - r) < 420);
-        if (!pads.length) return; // none in reach yet: the next pause tries again
-        jumped = true;
-        const mid = (p: { left: number; right: number }) => (p.left + p.right) / 2;
-        const pad = pads.reduce((a, b) => (Math.abs(mid(a) - at.x - r) <= Math.abs(mid(b) - at.x - r) ? a : b));
-        const jump = arcTo(el, mid(pad) - r, pad.top - size, 70);
-        riding.current = true; // in the air: the scroll physics leaves it alone
-        go("moving");
-        later(jump.t * 1000, () => squash(el));
-        stop = simulate(el, { vx: jump.vx, vy: jump.vy }, linePlatforms(), () => {
-          riding.current = false;
-          // if you scrolled while it was in the air, the line has moved on: nothing under it, so down it goes
-          const pos = positionOf(el), cx = pos.x + r, feet = pos.y + size;
-          const held = linePlatforms().some((p) => cx >= p.left && cx <= p.right && Math.abs(p.top - feet) < 8);
-          if (held || feet >= restOf(el).y + size - 1) return go("resting");
-          stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
-        });
-      };
-      window.addEventListener("scroll", jumpOn, { passive: true });
-      const skip = () => now.current === "moving" && !document.querySelector(".poky__ball.is-held") && settleThere();
-      const skipOn = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
       if (play) {
         // as soon as the page has painted and its fonts are in (the headline's size is final): no fixed wait
         const ready = document.fonts?.ready ?? Promise.resolve();
         ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => !gone && later(80, enter))));
-        skipOn.forEach((e) => window.addEventListener(e, skip, { capture: true, passive: true }));
-        later(6000, () => skipOn.forEach((e) => window.removeEventListener(e, skip, true)));
       } else later(250, settleThere); // after the line has its dot
+      // scrolled while it is still hopping on the headline: the headline has moved away from under it, so it simply
+      // drops from where it is to the bottom of the screen (no jump cut), then says hello
+      const dropNow = () => {
+        if (now.current !== "moving" || document.querySelector(".poky__ball.is-held")) return;
+        window.removeEventListener("scroll", dropNow);
+        stop();
+        timers.forEach(window.clearTimeout);
+        stop = simulate(el, { vx: 0, vy: 0 }, [], () => hello());
+      };
+      window.addEventListener("scroll", dropNow, { passive: true });
       return () => {
         gone = true;
+        window.removeEventListener("scroll", dropNow);
         stop();
-        window.clearTimeout(pause);
-        riding.current = false;
-        window.removeEventListener("scroll", jumpOn);
         timers.forEach(window.clearTimeout);
-        skipOn.forEach((e) => window.removeEventListener(e, skip, true));
         root.classList.remove("poky-hero");
       };
     }
@@ -474,7 +449,7 @@ export function Poky({
   // scrolling moves Poky, always vertically: on the floor it hops straight up (higher for a faster
   // scroll); on top of a piece, the piece slides away under it and it falls to the floor
   useEffect(() => {
-    if (!landed || reducedMotion()) return;
+    if (!landed || reducedMotion() || entrance === "hero") return; // Home: it stays put at the bottom while you read
     let lastY = window.scrollY;
     let lastT = performance.now();
     let stop = () => {};
@@ -484,16 +459,8 @@ export function Poky({
       lastY = window.scrollY;
       lastT = t;
       const el = ball.current;
-      if (!el || riding.current || now.current !== "resting") return;
+      if (!el || riding.current || now.current !== "resting" || Math.abs(speed) < 150) return; // a real scroll, not drift
       const onPiece = positionOf(el).y < restOf(el).y - 1;
-      // Home: no hops; up on the line, it simply drops to the bottom of the screen as the line scrolls away under it
-      if (entrance === "hero") {
-        if (!onPiece) return;
-        go("moving");
-        stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
-        return;
-      }
-      if (Math.abs(speed) < 150) return; // a real scroll, not drift
       const push = Math.min(1, (Math.abs(speed) - 150) / 3000); // 0 (gentle) → 1 (flick)
       go("moving");
       // floor only while scrolling, since the pieces are moving
