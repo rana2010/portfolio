@@ -1359,7 +1359,7 @@ body { font-family: var(--font-sans); }
 .home-hero__now b { color: var(--ink); font-weight: 500; }
 /* ---------- Home projects (WorkList.tsx, WorkCard.tsx): a window onto each case study ---------- */
 /* room for the reading line: it comes out of Pulse, round the right of the row below and back under it */
-.work-list { position: relative; z-index: 3; padding: clamp(48px, 6vw, 96px) 0 clamp(56px, 6vw, 96px); } /* above the line even when Pac-Man lifts it over the footer type (html.ball-chomping) */
+.work-list { position: relative; z-index: 3; padding: clamp(48px, 6vw, 96px) 0 clamp(56px, 6vw, 96px); } /* above the line */
 .work-list__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(96px, 10vw, 150px) clamp(48px, 5vw, 80px); margin: 0; padding: 0; list-style: none; }
 .work-card { position: relative; background: var(--bg); border-radius: 14px; } /* solid, so the reading line runs behind the card */
 .work-card--big { grid-column: 1 / -1; justify-self: center; width: min(100%, 880px); } /* Pulse, in the middle */
@@ -2662,8 +2662,6 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 @keyframes rp-dot-pop { from { transform: scale(0.4); opacity: 0; } }
 .reading-path.is-carrying .reading-path__dot { transition: opacity 320ms var(--ease-expo); }
 .reading-path__dot.is-on.is-near { opacity: 0.7; } /* Poky is carried close by: it could land here (ReadingPath.tsx) */
-.reading-path__eaten { fill: var(--bg); display: none; }
-.reading-path__eaten.is-on { display: inline; }
 .reading-path__head { fill: var(--signal); opacity: 0.8; transition: opacity 200ms; }
 /* the hovered project's ring fills with orange */
 .reading-path__station { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 400ms var(--ease-expo), transform 500ms var(--ease-expo); }
@@ -2725,6 +2723,7 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 .reading-path__pacman { fill: var(--ink); opacity: 0; transition: opacity 200ms; }
 .reading-path__pacman.is-on { opacity: 1; }
 html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the footer type, not under it */
+html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards and the rest of Home */
 /* ---------- Home · How I work: four steps with air; the thread still parks on each ---------- */
 .home-flow-wrap { position: relative; padding-top: 0; width: 100%; }
 .home-flow {

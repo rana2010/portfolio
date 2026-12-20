@@ -11,7 +11,7 @@ import { nearestLen, pluck } from "./linePluck";
    Pulse, round Ticket Creation on its right, back under it and under the CS Analytics Bot, then curves down to hug
    About, rounds Career, runs along How I work through each step, comes back over
    "Let's connect", circles "Say hi!" twice and lands on the footer, where it runs straight: the floor the chat ball
-   plays on. It eats the background dots it passes over. Once the ball has played (playBall.ts), scrolling
+   plays on. Once the ball has played (playBall.ts), scrolling
    back up brings Pac-Man to the tip, eating the line as it goes. On desktop, content stays faint until the line gets
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
@@ -20,7 +20,7 @@ type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: nu
 type Marks = {
   total: number;
   dots: { x: number; y: number; len: number }[];
-  eaten: { x: number; y: number; len: number }[];
+  full: boolean; // the whole route is sampled (not just the intro head)
   stations: { x: number; y: number; len: number }[];
   samples: { len: number; x: number; y: number; at: number }[];
   introAt: number;
@@ -29,7 +29,6 @@ type Marks = {
 };
 type Sampler = ReturnType<typeof pathSampler>;
 const PHONE = 640;
-const EAT_RADIUS = 10;
 const PAC_R = 13;
 const STATION_R = 4;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
@@ -72,21 +71,13 @@ function dotsUntil(path: Sampler, until: number, stations: Pt[]) {
 }
 
 function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | "introLen" | "introFrom">): Marks {
-  const P = DOT_PITCH;
   const total = path.total;
   const samples: Marks["samples"] = [];
   const dots: Marks["dots"] = [];
-  const eatenMap = new Map<number, { x: number; y: number; len: number }>();
   const step = DOT_STEP();
   for (let l = 0; l <= total; l += 6) {
     const p = path.at(l);
     samples.push({ len: l, x: p.x, y: p.y, at: 0 });
-    const c = Math.round((p.x - route.ox) / P),
-      r = Math.round((p.y - route.oy) / P);
-    const gx = route.ox + c * P,
-      gy = route.oy + r * P;
-    const key = r * 100000 + c;
-    if (Math.hypot(gx - p.x, gy - p.y) <= EAT_RADIUS && !eatenMap.has(key)) eatenMap.set(key, { x: gx, y: gy, len: l });
   }
   for (let l = 0; l <= total; l += step) {
     const p = path.at(l);
@@ -103,7 +94,7 @@ function sampleRest(path: Sampler, route: Route, intro: Pick<Marks, "introAt" | 
   return {
     total,
     dots,
-    eaten: Array.from(eatenMap.values()).sort((a, b) => a.len - b.len),
+    full: true,
     stations: route.stations.map((pt) => {
       let best = samples[0];
       for (const q of samples) if (Math.hypot(q.x - pt.x, q.y - pt.y) < Math.hypot(best.x - pt.x, best.y - pt.y)) best = q;
@@ -363,7 +354,7 @@ export function ReadingPath() {
     const intro: Marks = {
       total,
       dots: head.dots,
-      eaten: [],
+      full: false,
       stations: [],
       samples: head.dots.map((d) => ({ ...d, at: d.y })),
       introAt: park.at,
@@ -389,7 +380,6 @@ export function ReadingPath() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const groups = {
       dots: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__dot")),
-      eaten: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__eaten")),
       stations: Array.from(svg.querySelectorAll<SVGCircleElement>(".reading-path__station")),
     };
     const head = svg.querySelector<SVGCircleElement>(".reading-path__head");
@@ -411,7 +401,7 @@ export function ReadingPath() {
       return { start: body[i].len };
     };
     const reveal =
-      marks.eaten.length && document.documentElement.classList.contains("has-reading-reveal")
+      marks.full && document.documentElement.classList.contains("has-reading-reveal")
         ? (() => {
             const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL));
             return els
@@ -428,7 +418,7 @@ export function ReadingPath() {
     let scrollVel = 0;
     let lastScrollPos = viewY();
     let lastScrollAt = performance.now();
-    const shown = { dots: 0, eaten: 0, stations: 0 };
+    const shown = { dots: 0, stations: 0 };
     // the line reaching a project ring or a How I work step taps the dot grid there (forward only)
     const tap = (q: { x: number; y: number }) => {
       if (reduced) return;
@@ -503,7 +493,6 @@ export function ReadingPath() {
       drawnRef.current = drawn;
       const moving = introing || Math.abs(drawn - target) > 0.5 || Math.abs(scrollVel) > 12;
       sync("dots", marks.dots, drawn);
-      sync("eaten", marks.eaten, drawn);
 
       sync("stations", marks.stations, drawn, true);
       for (const b of reveal) {
@@ -621,7 +610,6 @@ export function ReadingPath() {
   return (
     <svg ref={svgRef} className="reading-path" aria-hidden="true" width="100%" height="100%" data-floor-y={route?.floorY} data-lane-y={route?.laneY} data-intro-x={route?.intro.x} data-intro-y={route?.intro.y}>
       {route && <path ref={pathRef} d={route.d} className="reading-path__guide" />}
-      {marks?.eaten.map((e, i) => <circle key={`e${i}`} className="reading-path__eaten" cx={e.x} cy={e.y} r={4.5} />)}
       {marks?.dots.map((d, i) => <circle key={`d${i}`} className="reading-path__dot" cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={1.3} />)}
       {marks?.stations.map((st, i) => <circle key={`s${i}`} className="reading-path__station" cx={st.x} cy={st.y} r={STATION_R} />)}
       <circle className="reading-path__head" r={3.5} style={{ opacity: 0 }} />
