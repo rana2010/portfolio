@@ -56,7 +56,7 @@ export function Poky({
   delay?: number;
   entrance?: Entrance;
   starters?: string[];
-  notes?: string[]; // case studies: what Poky says while it sits on the line, halfway through the story
+  notes?: string[]; // case studies: what Poky says when it has fallen off the line and landed
 }) {
   const ball = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<State>("waiting");
@@ -210,8 +210,8 @@ export function Poky({
     const mode = entrance === "thread" ? (window.matchMedia("(min-width: 1025px)").matches ? "rail" : "end") : entrance;
     if (mode === "rail") {
       // Case studies on desktop: Poky rolls in from the left edge of the screen along the thread's first run (the line
-      // above the card) and sits on it while you read, with a comment halfway. Near the end of the story (85%) it rolls
-      // along to the corner, round it, falls off where the line turns down and stays where it lands.
+      // above the card) and sits on it while you read. Near the end of the story (85%) it rolls along to the corner,
+      // round it, falls off where the line turns down, stays where it lands and says its comment (Pulse only).
       // Drag it off or open it and it is just Poky.
       // Reduced motion, or a page opened part-way down: it is simply in its corner.
       const el = ball.current;
@@ -219,7 +219,6 @@ export function Poky({
       const timers: number[] = [];
       let raf = 0;
       let L = 0; // where Poky is along the line (path length)
-      let said = 0; // comments made so far
       let free = false; // off the line for good: fallen off the end, picked up or opened
       const home = () => {
         el.classList.add("is-in");
@@ -252,16 +251,12 @@ export function Poky({
         unlock();
         riding.current = false;
         go("moving");
-        stop = simulate(el, { vx: Math.max(0, Math.min(700, v.x)), vy: Math.max(0, Math.min(900, v.y)) }, [], () => go("resting", "about")); // it stays where it lands
-      };
-      let saidAt = 0;
-      // in order, and each one gets a few seconds before the next
-      const sayNote = (i: number) => {
-        if (said !== i || !notes?.[i] || performance.now() - saidAt < 3500) return;
-        said = i + 1;
-        saidAt = performance.now();
-        setNote(notes[i]);
-        go("resting", "note");
+        stop = simulate(el, { vx: Math.max(0, Math.min(700, v.x)), vy: Math.max(0, Math.min(900, v.y)) }, [], () => {
+          // it stays where it lands, and says its comment there (Pulse: "so, what do you think 👀")
+          if (!notes?.[0]) return go("resting", "about");
+          setNote(notes[0]);
+          go("resting", "note");
+        });
       };
       // the line's direction at a length (unit vector), for rolling round the corner
       const dirAt = (len: number) => {
@@ -296,7 +291,7 @@ export function Poky({
         };
         raf = requestAnimationFrame(step);
       };
-      // sits on the line above the card while you read; one comment halfway; rolls off near the end
+      // sits on the line above the card while you read; rolls off near the end
       const ride = () => {
         raf = 0;
         if (free || rolling) return;
@@ -305,7 +300,6 @@ export function Poky({
         if (!R) return void (raf = requestAnimationFrame(ride)); // the line is being re-laid (a resize): wait for it
         put(); // stays put on the line (the line itself does not move while the card is pinned)
         const f = (R.drawn() - R.top) / R.down; // how far through the story
-        if (f > 0.4) sayNote(0); // its comment, halfway, while it sits up there
         if (f > 0.85 || R.dy() < -1) rollOff(); // before the end, so you see it go
       };
       const wake = () => {
@@ -537,6 +531,7 @@ export function Poky({
           live,
           done: () => {
             playing = inRound = false;
+            document.documentElement.classList.add("ball-pacman"); // from now on, scrolling back up, the line's tip is Pac-Man (ReadingPath)
             settle(el); // docked in its corner
             go("resting", "about");
           },

@@ -314,12 +314,15 @@ export function ReadingPath() {
         return { d: d + ` L ${f(end.x)} ${f(end.y)}`, floorStart };
       };
       const { d: rest, floorStart } = rounded(route);
-      // the start: one long, easy S from low on the right edge that rises and levels out over the headline,
-      // like a thread drawn in by hand (no steps or corners)
+      // the start: a soft, hand-drawn wave in from the right edge: it dips gently once, then rises and levels out over
+      // the headline (flat at both ends and at the dip, so there are no corners anywhere)
       const f1 = (n: number) => n.toFixed(1);
       const run = W + P * 3 - stepX;
-      const lowY = heroRunY + P * 6;
-      const swoop = `M ${f1(W + P * 3)} ${f1(lowY)} C ${f1(W + P * 3 - run * 0.42)} ${f1(lowY)} ${f1(stepX + run * 0.5)} ${f1(heroRunY)} ${f1(stepX)} ${f1(heroRunY)}`;
+      const S = { x: W + P * 3, y: heroRunY + P * 1.5 };
+      const T = { x: stepX + run * 0.55, y: heroRunY + P * 3.2 };
+      const swoop =
+        `M ${f1(S.x)} ${f1(S.y)} C ${f1(S.x - run * 0.2)} ${f1(S.y)} ${f1(T.x + run * 0.2)} ${f1(T.y)} ${f1(T.x)} ${f1(T.y)}` +
+        ` C ${f1(T.x - run * 0.22)} ${f1(T.y)} ${f1(stepX + run * 0.22)} ${f1(heroRunY)} ${f1(stepX)} ${f1(heroRunY)}`;
       const d = swoop + rest.replace(/^M [-\d.]+ [-\d.]+/, "");
       // park on the incoming turn, in the empty field — not on the kicker
       // the zip in stops once it has gone round the headline, on its left, level with the line under it
@@ -519,7 +522,8 @@ export function ReadingPath() {
       else if (lastDrawn >= 0 && drawn > lastDrawn + 0.5) chomping = false;
       lastY = y;
       lastDrawn = drawn;
-      const pac = chomping && live && !pokyOut();
+      // with Poky out (Home on the web) Pac-Man is unlocked by reaching the end: after Poky's round (ball-pacman)
+      const pac = chomping && live && (!pokyOut() || document.documentElement.classList.contains("ball-pacman"));
       document.documentElement.classList.toggle("ball-chomping", pac);
       if (head) {
         head.style.opacity = live && !pac && moving ? "1" : "0"; // the tip shows only while the line is moving, never parked over text

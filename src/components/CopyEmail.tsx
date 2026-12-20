@@ -2,18 +2,15 @@ import { useEffect, useState } from "react";
 
 export const EMAIL = "ranaebrahim012@gmail.com";
 
-/* Copies the address and says so for a moment; without clipboard access it opens the mail app. The footer swaps
-   its word ("Email copied ✓"); the nav keeps "Contact" and shows a small "Email copied" tooltip,
-   so the nav never changes width. */
+/* Copies the address and says so for a moment by swapping its word (copiedLabel, e.g. "Email copied");
+   without clipboard access it opens the mail app. Used in the footer and in the nav's Contact menu. */
 export function CopyEmail({
   label,
   copiedLabel,
-  tip,
   className,
 }: {
   label: string;
   copiedLabel?: string;
-  tip?: boolean;
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -38,7 +35,6 @@ export function CopyEmail({
       aria-label={`${label}: copy my email, ${EMAIL}`}
     >
       <span>{copied && copiedLabel ? copiedLabel : label}</span>
-      {tip && copied ? <span className="copy-email__tip">Email copied</span> : null}
       <span className="sr-only" aria-live="polite">
         {copied ? `${EMAIL} copied` : ""}
       </span>

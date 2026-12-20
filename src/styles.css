@@ -1251,7 +1251,7 @@ body { font-family: var(--font-sans); }
 }
 .site-nav__name:active { color: var(--signal); }
 .site-nav__links { display: flex; align-items: center; gap: var(--space-4); }
-.site-nav__links a,
+.site-nav__link,
 .site-nav__theme {
   display: inline-flex;
   align-items: center;
@@ -1270,10 +1270,10 @@ body { font-family: var(--font-sans); }
   cursor: pointer;
   transition: color 240ms var(--ease);
 }
-.site-nav__links a.active { color: var(--ink); }
-.site-nav__links a:active, .site-nav__theme:active { color: var(--signal); }
+.site-nav__link.active { color: var(--ink); }
+.site-nav__link:active, .site-nav__theme:active { color: var(--signal); }
 @media (hover: hover) and (pointer: fine) {
-  .site-nav__links a:hover, .site-nav__theme:hover { color: var(--ink); }
+  .site-nav__link:hover, .site-nav__theme:hover { color: var(--ink); }
   .site-nav__name:hover { color: var(--signal); }
 }
 /* ---------- Footer ---------- */
@@ -1447,11 +1447,6 @@ body { font-family: var(--font-sans); }
 }
 /* v0.3.2: Rana's own tabs and content in Bouayaben's layout */
 .site-nav__theme svg { width: 16px; height: 16px; }
-/* the resume as an icon, beside the theme switch: same colour and hover, no underline */
-.site-nav__links a.site-nav__icon { margin-right: calc(var(--space-2) - var(--space-4)); } /* the two icons sit closer, as a pair */
-@media (max-width: 640px) { .site-nav__links a.site-nav__icon { margin-right: -8px; } } /* the nav gap is 16px here, so 8px between the icons */
-.site-nav__links a.site-nav__icon::after { display: none; }
-.site-nav__icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 @media (max-width: 640px) {
   .site-nav__theme { display: inline-flex; }
 }
@@ -1464,12 +1459,12 @@ body { font-family: var(--font-sans); }
 }
 /* Underline that wipes in from the left and out to the right */
 .u-link,
-.site-nav__links a {
+.site-nav__link {
   position: relative;
   text-decoration: none;
 }
 .u-link::after,
-.site-nav__links a::after {
+.site-nav__link::after {
   content: "";
   position: absolute;
   left: 0;
@@ -1481,16 +1476,16 @@ body { font-family: var(--font-sans); }
   transform-origin: 100% 50%;
   transition: transform var(--dur-base-ds) var(--ease-expo);
 }
-.site-nav__links a::after { bottom: 10px; }
+.site-nav__link::after { bottom: 10px; }
 @media (hover: hover) and (pointer: fine) {
   .u-link:hover::after,
-.site-nav__links a:hover::after {
+.site-nav__link:hover::after {
     transform: scaleX(1);
     transform-origin: 0 50%;
   }
 }
 .u-link:focus-visible::after,
-.site-nav__links a:focus-visible::after { transform: scaleX(1); transform-origin: 0 50%; }
+.site-nav__link:focus-visible::after { transform: scaleX(1); transform-origin: 0 50%; }
 /* Footer call to action */
 .site-footer__big {
   position: relative;
@@ -1532,7 +1527,7 @@ body { font-family: var(--font-sans); }
 .home-hero__title em { color: var(--signal); }
 @media (prefers-reduced-motion: reduce) {
   .u-link::after,
-.site-nav__links a::after,
+.site-nav__link::after,
 .site-footer__big::after,
 .ds-next__title { transition: none; }
 }
@@ -2270,8 +2265,7 @@ body { font-family: var(--font-sans); }
 .pv-tip,
 .ux-law__tip,
 .case-thread__tip,
-.poky__tip,
-.copy-email__tip {
+.poky__tip {
   --tip-fill: #222;
   --tip-ink: #fff;
   padding: 5px 10px;
@@ -2572,7 +2566,7 @@ body { font-family: var(--font-sans); }
 /* touch: no grey tap flash, a soft press instead of hover */
 a, button { -webkit-tap-highlight-color: transparent; }
 @media (hover: none) {
-  .site-nav__links a:active, .u-link:active { opacity: 0.6; }
+  .site-nav__link:active, .u-link:active { opacity: 0.6; }
   .site-footer__big:active em { color: var(--signal-display); }
   .pv-tabs button:active, .pv-rail__btn:active { transform: scale(0.95); }
 }
@@ -2780,9 +2774,9 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 .home-edu li > span:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--body); }
 .home-edu li > .home-edu__yr { grid-column: 2; grid-row: 1; color: var(--muted); text-align: right; }
 /* v1.1.4 · no underline animations: hover is colour + a pulse in the dots */
-.u-link::after, .site-nav__links a::after, .site-footer__big::after { display: none !important; }
+.u-link::after, .site-nav__link::after, .site-footer__big::after { display: none !important; }
 @media (hover: hover) and (pointer: fine) {
-  .u-link:hover, .site-nav__links a:hover { color: var(--ink); }
+  .u-link:hover, .site-nav__link:hover { color: var(--ink); }
 }
 /* Say hi */
 .hi { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: var(--space-6); }
@@ -2810,10 +2804,7 @@ html.ball-chomping .reading-path { z-index: 2; } /* Pac-Man sits above the foote
 /* v1.2.0 · "Say hi!" on one line; Email copies */
 .hi__big { display: block; white-space: nowrap; font-size: var(--t-sign-off); line-height: var(--lh-sign-off); }
 .hi__big em { display: inline; }
-.u-link.copy-email.is-copied { color: var(--signal); } /* footer only: the nav Contact stays its colour, the tooltip says it was copied */
-/* nav: the address that was copied, in the site's tooltip, under "Contact" */
-.site-nav__links .copy-email { position: relative; }
-.copy-email__tip { position: absolute; top: calc(100% + 2px); right: 0; z-index: 10; width: max-content; text-transform: none; letter-spacing: -0.01em; pointer-events: none; animation: poky-pop 240ms var(--ease-expo); }
+.u-link.copy-email.is-copied { color: var(--signal); } /* footer: the copied word turns orange */
 /* v1.2.1 · end-of-page rounds: tooltip on each rest, tooltip flips when the ball is in the left corner */
 .hi__big { transform-origin: 50% 100%; }
 /* v1.2.2 · specks the ball breaks into before it fades into the dot grid */
@@ -3459,15 +3450,14 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   /* nav: one row down to 320px, sentence case, 44px targets */
   .site-nav { gap: 8px; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
   .site-nav__links { gap: 4px; }
-  .site-nav__links a, .site-nav__links .copy-email { min-height: 44px; padding: 0 6px; font-size: 13px; letter-spacing: 0; text-transform: none; }
-  .site-nav__links a.site-nav__icon, .site-nav__theme { justify-content: center; width: 44px; min-height: 44px; height: 44px; padding: 0; margin: 0; }
-  .site-nav__links a.site-nav__icon { margin-right: -8px; } /* the two icons read as a pair; their 44px targets just touch */
+  .site-nav__link { min-height: 44px; padding: 0 6px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+  .site-nav__theme { justify-content: center; width: 44px; min-height: 44px; height: 44px; padding: 0; margin: 0; }
 }
 @media (max-width: 359px) {
   /* the smallest phones (320): a little less air so the nav still fits on one row */
   .site-nav { gap: 4px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
   .site-nav__links { gap: 0; }
-  .site-nav__links a, .site-nav__links .copy-email { padding: 0 5px; }
+  .site-nav__link { padding: 0 5px; }
   .site-nav__sig { width: 61px; height: 26px; }
 }
 @media (max-width: 767px) {
@@ -3549,3 +3539,17 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .zoom-view__close svg { width: 16px; height: 16px; }
 .zoom-view__hint { margin: 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); color: var(--muted); font-size: var(--t-small); text-align: center; }
 .poky-hero .home-hero__title em { display: inline-block; } /* Home on the web: the word Poky lands on can dip under it (Poky.tsx) */
+
+/* nav Contact: a small menu under the word (ContactMenu.tsx) */
+.contact-menu { position: relative; }
+.contact-menu__panel { position: absolute; top: calc(100% - 2px); right: 0; z-index: 20; display: flex; flex-direction: column; min-width: 168px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); box-shadow: 0 16px 40px rgba(10, 10, 10, 0.14); animation: poky-pop 220ms var(--ease-expo); transform-origin: top right; }
+:root[data-theme="dark"] .contact-menu__panel { background: color-mix(in srgb, var(--ink) 5%, var(--bg)); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+.contact-menu__item { display: flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--ink); font-family: var(--font-sans); font-size: var(--t-small); line-height: var(--lh-small); text-decoration: none; transition: background-color 160ms var(--ease); }
+.contact-menu__item:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.contact-menu__item.is-copied { color: var(--signal); }
+@media (hover: hover) and (pointer: fine) {
+  .contact-menu__item:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-menu__panel { animation: none; }
+}
