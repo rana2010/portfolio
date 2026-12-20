@@ -1194,20 +1194,22 @@ body { font-family: var(--font-sans); }
 .work-card { position: relative; background: var(--bg); border-radius: 14px; } /* solid, so the reading line runs behind the card */
 .work-card--big { grid-column: 1 / -1; justify-self: center; width: min(100%, 880px); } /* Pulse, in the middle */
 .work-card__link { display: block; color: var(--ink); text-decoration: none; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
-/* the window: the case study page, sharp, with its name and one line on a frosted glass panel at the bottom */
+/* the window: the page, softly blurred under a dark veil, with the words on it. The screenshots are of the dark site,
+   so the card looks the same in light and dark mode (dark veil, light words): no grey wash in light mode */
 .work-card__frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); transition: border-color 300ms var(--ease-expo), transform 300ms var(--ease-expo); }
-/* the case study page as you see it on screen, one screen after another: the first at rest (a touch larger); in the
-   preview the page "scrolls": each next screen rises into place as the one before moves up and out */
-.work-card__screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: 0; transform: translateY(14%); transition: opacity 700ms var(--ease-expo), transform 900ms var(--ease-expo); }
-.work-card__screen:first-child { opacity: 1; transform: scale(1.02); }
-.work-card__frame.is-peeking .work-card__screen.is-shown { opacity: 1; transform: none; }
-.work-card__frame.is-peeking .work-card__screen.is-past { opacity: 0; transform: translateY(-14%); }
-/* frosted glass: the screen shows through, blurred, behind the words */
-.work-card__body { position: absolute; left: clamp(10px, 1.2vw, 16px); right: clamp(10px, 1.2vw, 16px); bottom: clamp(10px, 1.2vw, 16px); display: grid; gap: 6px; padding: clamp(16px, 2vw, 28px); border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--bg) 62%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 8px 28px rgba(10, 10, 10, 0.12); transition: opacity 360ms var(--ease-expo), transform 360ms var(--ease-expo); }
+/* the case study page as you see it on screen, one screen after another: the first softly blurred at rest; in the
+   preview it sharpens and the page "scrolls": each next screen rises into place as the one before moves up and out */
+.work-card__screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: 0; transform: translateY(14%); transition: opacity 700ms var(--ease-expo), transform 900ms var(--ease-expo), filter 450ms var(--ease-expo); }
+.work-card__screen:first-child { opacity: 1; transform: scale(1.02); filter: blur(2px); }
+.work-card__frame.is-peeking .work-card__screen.is-shown { opacity: 1; transform: none; filter: none; }
+.work-card__frame.is-peeking .work-card__screen.is-past { opacity: 0; transform: translateY(-14%); filter: none; }
+.work-card__veil { position: absolute; inset: 0; background: rgba(10, 10, 10, 0.62); transition: opacity 500ms var(--ease-expo); } /* the dark site's page colour, in both modes */
+.work-card__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; padding: clamp(20px, 2.6vw, 36px); color: #f4f4f2; transition: opacity 360ms var(--ease-expo), transform 360ms var(--ease-expo); }
 .work-card__name { font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; }
 .work-card--big .work-card__name { font-size: var(--t-h2); line-height: var(--lh-h2); }
-.work-card__meta { max-width: 460px; color: var(--body); font-size: var(--t-small); line-height: var(--lh-small); }
-/* the preview (hover or keyboard focus): the glass panel steps aside, the screens play */
+.work-card__meta { max-width: 460px; color: #c4c1bd; font-size: var(--t-small); line-height: var(--lh-small); }
+/* the preview (hover or keyboard focus): the blur and the veil lift, the words step aside, the screens play */
+.work-card__frame.is-peeking .work-card__veil { opacity: 0; }
 .work-card__frame.is-peeking .work-card__body { opacity: 0; transform: translateY(8px); }
 @media (hover: hover) and (pointer: fine) {
   .work-card__link:hover .work-card__frame { transform: translateY(-4px); border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
@@ -1215,11 +1217,12 @@ body { font-family: var(--font-sans); }
 .work-card__link:focus-visible { outline: none; }
 .work-card__link:focus-visible .work-card__frame { transform: translateY(-4px); border-color: var(--signal); }
 @media (prefers-reduced-motion: reduce) {
-  .work-card__frame, .work-card__screen, .work-card__body { transition: none; }
+  .work-card__frame, .work-card__screen, .work-card__veil, .work-card__body { transition: none; }
 }
 @media (max-width: 767px) {
   .work-list { padding-bottom: var(--section-pad); }
   .work-list__grid { grid-template-columns: 1fr; gap: 48px; }
+  .work-card__screen:first-child { filter: blur(1.5px); }
 }
 
 .home-hero__title {
@@ -2701,6 +2704,7 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky__ball[data-side="right"] .poky__tip { right: auto; left: 40px; }
 .poky__ball[data-side="right"] .poky__tip::after { left: auto; right: calc(100% - 1px); clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 @keyframes poky-tip { from { opacity: 0; transform: translateX(8px); } }
+.poky__tip.is-leaving { opacity: 0; transform: translateX(4px); transition: opacity 200ms var(--ease-expo), transform 200ms var(--ease-expo); } /* it fades out, never just vanishes (Poky.tsx) */
 @keyframes poky-pop { from { opacity: 0; transform: translateY(6px) scale(0.92); } }
 /* the chat: one soft card, no dividers */
 .poky-chat { position: relative; display: flex; flex-direction: column; width: min(340px, calc(100vw - 32px)); height: min(460px, calc(100svh - 48px)); border-radius: 20px; background: var(--bg); box-shadow: 0 24px 56px rgba(10, 10, 10, 0.16), 0 2px 8px rgba(10, 10, 10, 0.06); overflow: hidden; font-family: var(--font-sans); animation: poky-pop 320ms var(--ease-expo); transform-origin: bottom right; }

@@ -397,12 +397,28 @@ export function Poky({
     return () => document.documentElement.classList.remove("poky-out");
   }, [state === "waiting"]);
 
-  // a tip shows for a while, then hides (hello stays until you play)
+  // a tip shows for a while, then hides ("hello" stays until you start scrolling down: you are doing what it asks)
   useEffect(() => {
-    if (!tip || tip === "hello") return;
+    if (!tip) return;
+    if (tip === "hello") {
+      const y0 = window.scrollY;
+      const onScroll = () => Math.abs(window.scrollY - y0) > 24 && setTip((t) => (t === "hello" ? null : t));
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    }
     const hide = window.setTimeout(() => setTip(null), TIP_MS);
     return () => window.clearTimeout(hide);
   }, [tip]);
+
+  // a tip never just vanishes: when it goes (timed out, Poky moves, you scroll) it fades out first
+  const visibleTip = tip && state === "resting" ? tip : null;
+  const [shownTip, setShownTip] = useState<{ tip: Tip; leaving: boolean } | null>(null);
+  useEffect(() => {
+    if (visibleTip) return setShownTip({ tip: visibleTip, leaving: false });
+    setShownTip((s) => (s ? { ...s, leaving: true } : s));
+    const gone = window.setTimeout(() => setShownTip(null), 220);
+    return () => window.clearTimeout(gone);
+  }, [visibleTip]);
 
   // after settle: "Ask me about Rana", then at least 5s before "Drag Poky"
   useEffect(() => {
@@ -569,7 +585,9 @@ export function Poky({
               const y = Number.isFinite(lineY) && Math.abs(lineY - (live.y + r)) < 120 ? lineY - 2 * r : live.y - r;
               place(el, live.x - r, y, 0);
             }
-            go("resting", "about");
+            go("resting");
+            // a beat once it is still, then the tip (not the instant it lands)
+            window.setTimeout(() => now.current === "resting" && setTip("about"), 650);
           },
         });
       });
@@ -645,9 +663,9 @@ export function Poky({
         onClick={() => now.current === "resting" && go("chatting")}
       >
         <PokyMark />
-        {tip && state === "resting" ? (
-          <span className="poky__tip" role="status">
-            {tip === "note" ? note : TIPS[tip]}
+        {shownTip ? (
+          <span className={shownTip.leaving ? "poky__tip is-leaving" : "poky__tip"} role="status">
+            {shownTip.tip === "note" ? note : TIPS[shownTip.tip]}
           </span>
         ) : null}
       </button>
