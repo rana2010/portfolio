@@ -8,8 +8,8 @@ const screens = ["/work/craft-1.webp", "/work/craft-2.webp", "/work/craft-3.webp
 const STEP_MS = 1600; // how long each screen stays before the preview "scrolls" to the next
 
 // Home's sign-off: "Check out my handcrafted work." in Rana's own hand. The reading line (ReadingPath.tsx) runs along
-// the footer and turns into the words, in its own orange, so her writing takes the line to the finish. Hover (or tab
-// to) it and a small window onto the Handcrafted page appears above it and scrolls down it, like the project cards.
+// the footer and stops just before the words, so her writing takes the line to the finish. White; orange on hover,
+// when a small window onto the Handcrafted page appears above it and scrolls down it, like the project cards.
 export function CraftSign() {
   const [peeking, setPeeking] = useState(false);
   const [at, setAt] = useState(0);

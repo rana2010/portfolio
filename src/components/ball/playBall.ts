@@ -22,8 +22,9 @@ function footerLine() {
 let playedThisLoad = false;
 const PACMAN = "ball-pacman";
 
-// opts (Home on the web, Poky.tsx): play the same round on another element (Poky), starting from where it is
-// (`from`, its centre) and ending at `home()` (its corner, centre); `done` when it has settled there. No drop-in,
+// opts (Home on the web, Poky.tsx): play the round on another element (Poky), starting from where it is (`from`, its
+// centre): along the footer line, onto "Say hi!", then a couple of hops on the line, where it stays (`done` once it
+// has; without a line it goes back to `home()`, its corner). No drop-in,
 // no dissolve, no Pac-Man, not tied to the scroll.
 // live: kept up to date every frame with where the ball is (centre) and how fast it moves, so the caller can cut the
 // round short and hand the ball to its own physics mid-flight
@@ -83,7 +84,7 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
 
   // part 1: from the bottom-right corner, low hops along the footer line until close to "Say hi!",
   // a jump up onto the words, a second bounce on them, then a drop to the bottom-left floor
-  const planOver = (): Arc[] => {
+  const planOver = (onLine = false): Arc[] => {
     origin = homeCentre();
     const W = window.innerWidth;
     const floor = origin.y;
@@ -98,7 +99,7 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
       const ly = lineR.top - R;
       // up onto the line
       const first = { x: Math.min(lineR.right - R, p.x - 90), y: ly };
-      list.push(arc(p, first, 60, "line"));
+      list.push(arc(p, first, 120, "line")); // high: it clears the handwriting at the line's right end on Home
       p = first;
       // low, even hops leftwards until just past the end of "Say hi!"
       const stopX = say ? say.right + 150 : W * 0.45;
@@ -121,8 +122,20 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
       const h2 = Math.max(40, drop * E * E);
       const land2 = { x: say.left + say.width * 0.4, y: say.top };
       list.push(arc(land1, land2, h2, "say"));
-      // off the left end and down to the floor
       const h3 = Math.max(24, h2 * E * E);
+      if (onLine && hasLine && lineR) {
+        // Poky on Home: back down onto the footer line to the right of the words, two smaller hops along it, and it
+        // stays there (no trip to the floor and back)
+        const ly = lineR.top - R;
+        const end = Math.min(lineR.right - R * 3, say.right + 230);
+        const a1 = { x: Math.min(end - 70, say.right + 80), y: ly };
+        const a2 = { x: Math.min(end - 22, a1.x + 60), y: ly };
+        list.push(arc(land2, a1, h3, "line"));
+        list.push(arc(a1, a2, Math.max(18, h3 * E * E), "line"));
+        list.push(arc(a2, { x: Math.max(a2.x, end), y: ly }, Math.max(7, h3 * E ** 4), "line"));
+        return list;
+      }
+      // off the left end and down to the floor
       const down = { x: Math.max(leftX, say.left - R), y: floor };
       list.push(arc(land2, down, h3, "floor"));
       p = down;
@@ -385,9 +398,11 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
     // the round from where the element already is, then home
     origin = homeCentre();
     pos = { ...opts.from };
-    const over = planOver();
-    const lastDrop = over.length ? over[over.length - 1].b.y - over[over.length - 1].Y : 200;
-    run(over, () => run(planBack(lastDrop), opts.done));
+    // the line on Home: the round ends sitting on it; no line: back to the corner as before
+    const over = planOver(true);
+    const last = over[over.length - 1];
+    if (last?.hit === "line") run(over, opts.done);
+    else run(over, () => run(planBack(last ? last.b.y - last.Y : 200), opts.done));
     return () => {
       if (raf) cancelAnimationFrame(raf);
     };

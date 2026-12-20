@@ -35,7 +35,7 @@ import { entranceWanted } from "../heroIntro";
 //   summoned  takes over from the end-of-page ball or from Pac-Man, where that ball is (Home, see summon.ts)
 //   end       dribbled in when the footer comes into view, with questions about that project
 //   hero      Home on the web: drops onto the headline, hops along it and down, and stays put while you read; at the
-//             bottom of the page it plays the end-of-page round and docks
+//             bottom of the page it plays the end-of-page round and stays on the footer line
 //   thread    case studies on desktop: rolls in along the thread's first run and rides the line as you read, then
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
@@ -497,7 +497,8 @@ export function Poky({
   }, [landed, entrance]);
 
   // hero: at the bottom of the page Poky does a small hop where it sits, then plays the end-of-page round: along the
-  // footer line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana".
+  // footer line, onto "Say hi!", then a couple of hops back on the line, where it stays (playBall.ts), then "Ask me
+  // about Rana".
   // Scrolled back up mid-round: the round stops where Poky is and real physics takes over, so it keeps its speed and
   // bounces on the line (moving with the page) until it settles; leaving the bottom and coming back plays the round again.
   // Left resting up on the line, a later scroll drops it to the bottom of the screen.
@@ -532,7 +533,9 @@ export function Poky({
           done: () => {
             playing = inRound = false;
             document.documentElement.classList.add("ball-pacman"); // from now on, scrolling back up, the line's tip is Pac-Man (ReadingPath)
-            settle(el); // docked in its corner
+            const rest = restOf(el);
+            if (Math.abs(live.y - r - rest.y) < 1 && Math.abs(live.x - r - rest.x) < 1) settle(el); // no line: docked in its corner
+            else place(el, live.x - r, live.y - r, 0); // sitting on the footer line
             go("resting", "about");
           },
         });
