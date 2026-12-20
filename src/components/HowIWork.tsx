@@ -11,8 +11,8 @@ const flow = [
   { step: "Ship", tools: "GitHub", shot: "/work/flow-ship.webp" },
 ];
 
-// Home's "How I work": four steps on the reading line. Hovering a step grows its dot on the line a little (the
-// "flow-hover" event, ReadingPath.tsx) and shows a small window above it with a screenshot of that step's work.
+// Home's "How I work": four steps on the reading line. Hovering a step shows a small window above it with a
+// screenshot of that step's work.
 export function HowIWork() {
   const [at, setAt] = useState({ i: -1, x: 0 }); // the step shown (kept while it fades out, so it never jumps)
   const [on, setOn] = useState(false);
@@ -24,17 +24,11 @@ export function HowIWork() {
           <li
             key={f.step}
             onPointerEnter={(e) => {
-              if (e.pointerType !== "mouse") return;
-              const x = e.currentTarget.getBoundingClientRect().left;
-              window.dispatchEvent(new CustomEvent("flow-hover", { detail: { x } }));
-              if (!f.shot) return;
+              if (e.pointerType !== "mouse" || !f.shot) return;
               setAt({ i, x: e.currentTarget.offsetLeft });
               setOn(true);
             }}
-            onPointerLeave={() => {
-              window.dispatchEvent(new CustomEvent("flow-hover", { detail: null }));
-              setOn(false);
-            }}
+            onPointerLeave={() => setOn(false)}
           >
             <span className="home-flow__step">{f.step}</span>
             <span className="home-flow__tools">{f.tools}</span>

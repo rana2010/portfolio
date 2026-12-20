@@ -2692,7 +2692,6 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 /* the hovered project's ring fills with orange */
 .reading-path__station { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 400ms var(--ease-expo), transform 500ms var(--ease-expo); }
 .reading-path__station.is-on { opacity: 1; transform: none; }
-.reading-path__station.is-on.is-hover { transform: scale(1.7); transition: transform 280ms var(--ease-expo); } /* its How I work step is hovered (HowIWork.tsx) */
 .reading-path__station.is-on { animation: rp-pop 520ms var(--ease-expo); } /* a small pop when the line arrives */
 @keyframes rp-pop { 0% { transform: scale(0.3); } 55% { transform: scale(1.35); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {

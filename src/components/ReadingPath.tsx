@@ -17,7 +17,7 @@ import { nearestLen, pluck } from "./linePluck";
    to it. Phones (≤ 640px): the same thread, fitted to the screen, text not hidden. Reduced motion: drawn in full. */
 
 type Pt = { x: number; y: number };
-type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; ox: number; oy: number; stations: Pt[] };
+type Route = { d: string; floorY: number; laneY: number; intro: Pt; straight: number; stations: Pt[] };
 type Marks = {
   total: number;
   dots: { x: number; y: number; len: number }[];
@@ -323,7 +323,7 @@ export function ReadingPath() {
       const d = rest;
       // the draw in stops halfway along the run over the headline; your scroll draws the rest
       const title = $(".home-hero__title");
-      setRoute({ d, floorY, laneY, intro: { x: title ? title.cx : W / 2, y: heroRunY }, straight: floorR - floorStart, ox, oy, stations: phone ? [] : stations });
+      setRoute({ d, floorY, laneY, intro: { x: title ? title.cx : W / 2, y: heroRunY }, straight: floorR - floorStart, stations: phone ? [] : stations });
     };
 
     let t = 0;
@@ -457,7 +457,9 @@ export function ReadingPath() {
       let k = 0;
       while (k < samples.length && samples[k].len <= floorLen && samples[k].at <= readY) k++;
       let upTo = samples[Math.max(0, k - 1)]?.len ?? 0;
-      if (y < 8) upTo = Math.min(upTo, marks.introLen);
+      // never shorter than where the draw in stopped (halfway over the headline): at the top of the page, and scrolled
+      // all the way back up, the line is still there
+      upTo = y < 8 ? marks.introLen : Math.max(upTo, marks.introLen);
       if (upTo < floorLen - 4) return upTo;
       return floorLen + route.straight * Math.min(1, Math.max(0, (near - 0.5) / 0.45));
     };
@@ -519,9 +521,10 @@ export function ReadingPath() {
       const pac = chomping && live && (!pokyOut() || document.documentElement.classList.contains("ball-pacman"));
       document.documentElement.classList.toggle("ball-chomping", pac);
       if (head) {
-        // the tip shows only while the line is moving, never parked over text, and never on the footer run: the line
-        // just stops before the handwriting, with no dot
-        head.style.opacity = live && !pac && moving && drawn < floorLen ? "1" : "0";
+        // the tip shows while the line is moving and while it waits over the headline at the top of the page (never
+        // parked over text further down), and never on the footer run: the line just stops before the handwriting
+        const waiting = viewY() < 8 && Math.abs(drawn - marks.introLen) < 1;
+        head.style.opacity = live && !pac && (moving || waiting) && drawn < floorLen ? "1" : "0";
         if (tip) {
           head.setAttribute("cx", String(tip.x));
           head.setAttribute("cy", String(tip.y));
@@ -587,24 +590,11 @@ export function ReadingPath() {
       next.forEach((d) => d.classList.add("is-near"));
       near = next;
     };
-    // a How I work step is hovered (HowIWork.tsx): its dot on the line grows a little
-    const onFlowHover = (e: Event) => {
-      const at = (e as CustomEvent<{ x: number } | null>).detail;
-      groups.stations.forEach((el) => el.classList.remove("is-hover"));
-      if (!at) return;
-      const box = svg.getBoundingClientRect();
-      let best = -1;
-      marks.stations.forEach((st, i) => {
-        if (Math.abs(box.left + st.x - STATION_R - at.x) < 24 && (best < 0 || Math.abs(box.left + st.x - at.x) < Math.abs(box.left + marks.stations[best].x - at.x))) best = i;
-      });
-      if (best >= 0) groups.stations[best]?.classList.add("is-hover");
-    };
     const moved = () => (readerMoved.current = true);
     window.addEventListener("wheel", moved, { passive: true });
     window.addEventListener("touchmove", moved, { passive: true });
     window.addEventListener("keydown", moved);
     window.addEventListener("line-hit", onLineHit);
-    window.addEventListener("flow-hover", onFlowHover);
     window.addEventListener(CARRY, onCarry);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("scroll", onScroll, { passive: true });
@@ -614,7 +604,6 @@ export function ReadingPath() {
       window.removeEventListener("touchmove", moved);
       window.removeEventListener("keydown", moved);
       window.removeEventListener("line-hit", onLineHit);
-      window.removeEventListener("flow-hover", onFlowHover);
       window.removeEventListener(CARRY, onCarry);
       window.clearTimeout(carryEnd);
       window.removeEventListener("scroll", onScroll);
