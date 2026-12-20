@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
+import { CraftTeaser } from "../components/CraftTeaser";
 import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
@@ -16,7 +17,7 @@ const career = [
 const flow = [
   { step: "Research", tools: "Dovetail" },
   { step: "Design", tools: "Figma" },
-  { step: "Build", tools: "Claude · Cursor" },
+  { step: "Build", tools: "Claude and Cursor" },
   { step: "Ship", tools: "GitHub" },
 ];
 
@@ -53,6 +54,8 @@ export function Home() {
         </section>
 
         <WorkList />
+
+        <CraftTeaser />
 
         <section className="home-about" id="about">
           <h2 className="sr-only">About</h2>
