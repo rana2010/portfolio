@@ -431,7 +431,9 @@ export function Poky({
 
   // the window changes size (on phones this happens while scrolling, as the address bar shows and
   // hides): Poky never jumps. It keeps its place, stays inside the screen, and if the floor moved
-  // down under it, it simply falls to the new floor.
+  // down under it, it simply falls to the new floor. A ResizeObserver on a screen-sized box runs after the new
+  // layout and before it is painted, so not even one frame shows Poky in the wrong place (a resize event can
+  // arrive a frame late)
   useEffect(() => {
     let stop = () => {};
     const refit = () => {
@@ -445,8 +447,13 @@ export function Poky({
       go("moving");
       stop = simulate(el, { vx: 0, vy: 0 }, playPlatforms(), () => go("resting"));
     };
+    const screen = document.createElement("div");
+    screen.style.cssText = "position:fixed;inset:0;pointer-events:none;visibility:hidden";
+    document.body.appendChild(screen);
+    const ro = new ResizeObserver(refit);
+    ro.observe(screen);
     window.addEventListener("resize", refit);
-    return () => (window.removeEventListener("resize", refit), stop());
+    return () => (window.removeEventListener("resize", refit), ro.disconnect(), screen.remove(), stop());
   }, []);
 
   const landed = state !== "waiting" && state !== "entering";
