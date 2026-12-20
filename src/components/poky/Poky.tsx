@@ -269,7 +269,7 @@ export function Poky({
       // says hello
       const dropNow = () => {
         if (now.current === "waiting") return void (scrolledFirst = true); // not in yet: it will just drop in
-        if (now.current !== "moving" || document.querySelector(".poky__ball.is-held")) return;
+        if (now.current !== "moving" || document.querySelector(".poky__ball[data-held]")) return;
         window.removeEventListener("scroll", dropNow);
         stop();
         timers.forEach(window.clearTimeout);
@@ -355,7 +355,7 @@ export function Poky({
         let lastT = performance.now();
         const step = (t: number) => {
           raf = 0;
-          if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void ((free = true), (riding.current = false), unlock());
+          if (now.current !== "resting" || document.querySelector(".poky__ball[data-held]")) return void ((free = true), (riding.current = false), unlock());
           const R = threadRide.current;
           if (!R) return void (raf = requestAnimationFrame(step));
           const dt = Math.min(0.032, (t - lastT) / 1000);
@@ -374,7 +374,7 @@ export function Poky({
       const ride = () => {
         raf = 0;
         if (free || rolling) return;
-        if (now.current !== "resting" || document.querySelector(".poky__ball.is-held")) return void ((free = true), (riding.current = false), unlock()); // picked up or chatting: it is just Poky now
+        if (now.current !== "resting" || document.querySelector(".poky__ball[data-held]")) return void ((free = true), (riding.current = false), unlock()); // picked up or chatting: it is just Poky now
         const R = threadRide.current;
         if (!R) return void (raf = requestAnimationFrame(ride)); // the line is being re-laid (a resize): wait for it
         put(); // stays put on the line (the line itself does not move while the card is pinned)
@@ -636,7 +636,7 @@ export function Poky({
     const check = () => {
       const el = ball.current;
       if (playing || !armed || !el || now.current !== "resting" || reducedMotion() || !atBottom()) return;
-      if (document.querySelector(".poky__ball.is-held")) return;
+      if (document.querySelector(".poky__ball[data-held]")) return;
       // the stage has to be there first: the line fully drawn (it glides in after your scroll) and "Say hi!" fully
       // faded in, else Poky would land on words still arriving and on a line not drawn yet. Pages without the line
       // (phones) only wait for the words.

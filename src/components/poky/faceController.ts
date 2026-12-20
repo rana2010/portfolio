@@ -65,7 +65,7 @@ export function startFaces(el: HTMLElement): FaceApi {
       if (dt > 0) speed = speed * 0.5 + (Math.hypot(c.x - last.x, c.y - last.y) / dt) * 0.5;
     }
     last = { x: c.x, y: c.y, t };
-    const held = el.classList.contains("is-held");
+    const held = "held" in el.dataset;
     const state = el.dataset.state;
     const moving = state === "moving" || state === "entering";
 

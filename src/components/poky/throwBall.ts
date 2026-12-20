@@ -14,6 +14,7 @@ export function makeThrowable(
   let start: { x: number; y: number; dx: number; dy: number; id: number } | null = null;
   let dragging = false;
   let justThrown = false;
+  let inFlight = false; // bouncing from a throw: it can be caught again mid-air
   let samples: { t: number; x: number; y: number }[] = [];
   let stop = () => {};
   let target = { x: 0, y: 0 };
@@ -39,23 +40,26 @@ export function makeThrowable(
 
   const down = (e: PointerEvent) => {
     justThrown = false; // phones send no click after a drag, so the flag must not outlive it
-    if (e.button !== 0 || !hooks.canStart()) return;
+    if (e.button !== 0 || !(inFlight || hooks.canStart())) return;
     const at = positionOf(el);
+    e.preventDefault(); // no text selection or image drag starting under the cursor
     start = { x: e.clientX, y: e.clientY, dx: e.clientX - at.x, dy: e.clientY - at.y, id: e.pointerId };
     samples = [];
     target = { x: at.x, y: at.y };
+    // hold on to the pointer from the press, so a quick flick that leaves the ball straight away still picks it up
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is already gone */
+    }
   };
   const move = (e: PointerEvent) => {
     if (!start || e.pointerId !== start.id) return;
-    if (!dragging && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) {
+    if (!dragging && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) {
       dragging = true;
       stop();
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch {
-        /* the pointer is already gone; the drag still works while it stays over the ball */
-      }
-      el.classList.add("is-held");
+      inFlight = false;
+      el.dataset.held = ""; // a data attribute, not a class: React rewrites the class list when Poky changes state
       hooks.onStart();
       follow = requestAnimationFrame(chase);
     }
@@ -69,7 +73,7 @@ export function makeThrowable(
     dragging = false;
     justThrown = true;
     cancelAnimationFrame(follow);
-    el.classList.remove("is-held");
+    delete el.dataset.held;
     window.dispatchEvent(new CustomEvent(CARRY, { detail: null }));
     const a = samples[0];
     const b = samples[samples.length - 1];
@@ -77,7 +81,8 @@ export function makeThrowable(
     const cap = (v: number) => Math.max(-3000, Math.min(3000, v)); // lively, never wild
     const vx = dt ? cap((b.x - a.x) / dt) : 0;
     const vy = dt ? cap((b.y - a.y) / dt) : 0;
-    stop = simulate(el, { vx, vy }, playPlatforms(), hooks.onEnd);
+    inFlight = true;
+    stop = simulate(el, { vx, vy }, playPlatforms(), () => ((inFlight = false), hooks.onEnd()));
   };
   // a drag must not also open the chat
   const click = (e: MouseEvent) => {
