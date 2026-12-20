@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { CopyEmail } from "./CopyEmail";
 
 export function Footer({
   next,
@@ -9,16 +8,10 @@ export function Footer({
   next?: { name: string; to: string };
   plain?: boolean; // just the base line, no "Say hi!"
 }) {
-  // every page carries Email (copy) and LinkedIn in its bottom line (the resume is in the nav)
+  // the bottom line: just the name (Email and LinkedIn are in the nav's Contact menu, the resume is in the nav)
   const base = (
     <div className="site-footer__base">
       <p>© 2026 Rana Ebrahim</p>
-      <p className="site-footer__contact">
-        <CopyEmail className="u-link" label="Email" copiedLabel="Email copied ✓" />
-        <a className="u-link" href="https://www.linkedin.com/in/rana-ebrahimm/" target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
-      </p>
     </div>
   );
 
@@ -38,7 +31,7 @@ export function Footer({
 
   return (
     <footer className="site-footer site-footer--hi" id="contact">
-      {/* the sign-off is the email link; Email (copy) and LinkedIn sit in the bottom line */}
+      {/* the sign-off is the email link */}
       <a className="hi__big" href="mailto:ranaebrahim012@gmail.com">
         Say <em>hi!</em>
       </a>
