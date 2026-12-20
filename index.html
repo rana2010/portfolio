@@ -61,6 +61,16 @@
         </ul>
       </div>
     </noscript>
+    <script>
+      // Home always opens at the top, also on a reload, so the line's draw-in and Poky's hops on the headline play
+      // (they only start at the top). A link to a spot on Home (#work) still lands there; other pages are unchanged.
+      try {
+        if ((location.pathname === "/" || location.pathname === "/home") && !location.hash && "scrollRestoration" in history) {
+          history.scrollRestoration = "manual";
+          window.scrollTo(0, 0);
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>
       // Visit any page with #toggle-goatcounter to stop (or restart) counting this browser.

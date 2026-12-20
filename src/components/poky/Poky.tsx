@@ -585,7 +585,7 @@ export function Poky({
               const floorY = Number(document.querySelector<SVGElement>(".reading-path")?.dataset.floorY);
               const lineY = floorY ? floorY - window.scrollY : NaN;
               const y = Number.isFinite(lineY) && Math.abs(lineY - (live.y + r)) < 120 ? lineY - 2 * r : live.y - r;
-              place(el, live.x - r, y, 0);
+              place(el, live.x - r, y, positionOf(el).spin); // keep its tilt: snapping it to 0 flicked the face
             }
             go("resting");
             // a beat once it is still, then the tip (not the instant it lands)
