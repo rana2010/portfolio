@@ -148,6 +148,42 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
     return list;
   };
 
+  // Poky's round on Home (opts): it waits at the bottom of the screen, under "Say hi!", so the round goes one way only,
+  // left to right, never back and forth: one jump up onto the words near where it is, a bounce along them, a hop down
+  // onto the footer line past them, two smaller hops along it, and it stays there. Null when there is no "Say hi!" or
+  // no footer line on screen (then the corner round below plays).
+  const planPoky = (): Arc[] | null => {
+    origin = homeCentre();
+    const say = sayBox();
+    const lineR = footerLine();
+    const floor = origin.y;
+    if (!say || !lineR || !(lineR.top < floor - 10 && lineR.top > 80)) return null;
+    const ly = lineR.top - R;
+    const list: Arc[] = [];
+    const p: V = { ...pos };
+    const land1 = { x: Math.max(say.left + say.width * 0.5, Math.min(say.right - say.width * 0.3, p.x + 40)), y: say.top };
+    list.push(arc(p, land1, 70, "say"));
+    const fall = land1.y - (Math.min(p.y, land1.y) - 70);
+    const h2 = Math.max(36, fall * E * E);
+    const land2 = { x: say.right - say.width * 0.08, y: say.top };
+    list.push(arc(land1, land2, h2, "say"));
+    // down onto the line, then dying bounces like a real ball: each lower (height × E²), each as long as its time in
+    // the air at the sideways speed it carries (slowing a little each time), never past the line's end
+    const lim = lineR.right - R * 3;
+    const h3 = Math.max(24, h2 * E * E);
+    const a1 = { x: Math.min(lim - 60, say.right + 80), y: ly };
+    const down = arc(land2, a1, h3, "line");
+    const vx = (a1.x - land2.x) / (down.tUp + down.tDown);
+    const air = (h: number) => 2 * Math.sqrt((2 * h) / G);
+    const h4 = Math.max(12, h3 * E * E), h5 = Math.max(5, h4 * E * E);
+    const a2 = { x: Math.min(lim - 20, a1.x + vx * 0.85 * air(h4)), y: ly };
+    const a3 = { x: Math.min(lim, a2.x + vx * 0.7 * air(h5)), y: ly };
+    list.push(down);
+    list.push(arc(a1, a2, h4, "line"));
+    list.push(arc(a2, a3, h5, "line"));
+    return list;
+  };
+
   // part 2: no stop. From the drop it bounces back to its corner, alternating one bounce on the floor
   // and one on the footer line, at an easy pace; near the corner the bounces die out (height × E²).
   const planBack = (dropH: number): Arc[] => {
@@ -400,7 +436,7 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
     origin = homeCentre();
     pos = { ...opts.from };
     // the line on Home: the round ends sitting on it; no line: back to the corner as before
-    const over = planOver(true);
+    const over = planPoky() ?? planOver(true);
     const last = over[over.length - 1];
     if (last?.hit === "line") run(over, opts.done);
     else run(over, () => run(planBack(last ? last.b.y - last.Y : 200), opts.done));

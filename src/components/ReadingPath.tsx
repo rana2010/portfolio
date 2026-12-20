@@ -366,7 +366,7 @@ export function ReadingPath() {
       window.clearTimeout(arm);
       ro.disconnect();
       window.removeEventListener("resize", schedule);
-      document.documentElement.classList.remove("has-reading-path", "has-reading-reveal");
+      document.documentElement.classList.remove("has-reading-path", "has-reading-reveal", "line-done");
     };
   }, []);
 
@@ -551,6 +551,8 @@ export function ReadingPath() {
       // with Poky out (Home on the web) Pac-Man is unlocked by reaching the end: after Poky's round (ball-pacman)
       const pac = chomping && live && (!pokyOut() || document.documentElement.classList.contains("ball-pacman"));
       document.documentElement.classList.toggle("ball-chomping", pac);
+      // the whole line is drawn, down to the handwriting: Poky waits for this before its end-of-page round (Poky.tsx)
+      document.documentElement.classList.toggle("line-done", marks.full && drawn >= marks.total - 1);
       if (head) {
         // the tip shows while the line is moving and while it waits over the headline at the top of the page (never
         // parked over text further down), and never on the footer run: the line just stops before the handwriting

@@ -21,8 +21,9 @@ import { entranceWanted } from "../heroIntro";
 //   moving    | dragged, thrown, flying, jumping            | off                       | none
 //   chatting  | chat open; the ball hides, mark in header   | ON (in the header)        | none
 //
-// Tips: on Home, after the ball round it settles, shows "Ask me about Rana", waits 5s,
-// then "Drag Poky!". Elsewhere: "Ask Poky!" on entrance; "Drag Poky!" after 10s idle.
+// Tips: on Home, after the end round it settles on the line and shows "Ask Poky!" (no "Drag Poky!" there).
+// Elsewhere: "Ask Poky!" on entrance; after settling "Ask me about Rana", then 5s later "Drag Poky!"; "Drag Poky!"
+// after 10s idle.
 // Idle (10s without input, once per quiet spell): jump onto a piece or the reading line if a
 // clean arc fits. A click opens the chat; a drag throws it. Thrown, it can land on the line.
 // Scrolling moves it vertically only: on the floor a hop (higher for a faster scroll); on a piece
@@ -550,6 +551,7 @@ export function Poky({
     if (entrance !== "hero") return;
     let playing = false;
     let armed = true; // the round plays once: the first time you reach the bottom
+    let readySince = 0; // when the line and "Say hi!" were both there
     let inRound = false; // past the small hop: playBall moves it, and `live` says where it is
     let stop = () => {};
     const live = { x: 0, y: 0, vx: 0, vy: 0 };
@@ -558,6 +560,15 @@ export function Poky({
       const el = ball.current;
       if (playing || !armed || !el || now.current !== "resting" || reducedMotion() || !atBottom()) return;
       if (document.querySelector(".poky__ball.is-held")) return;
+      // the stage has to be there first: the line fully drawn (it glides in after your scroll) and "Say hi!" fully
+      // faded in, else Poky would land on words still arriving and on a line not drawn yet. Pages without the line
+      // (phones) only wait for the words.
+      const root = document.documentElement;
+      if (root.classList.contains("has-reading-path") && !root.classList.contains("line-done")) return void (readySince = 0);
+      const hi = document.querySelector(".hi__big");
+      if (hi && root.classList.contains("has-reading-reveal") && !hi.classList.contains("is-reached")) return void (readySince = 0);
+      if (!readySince) readySince = performance.now();
+      if (performance.now() - readySince < 650) return; // "Say hi!" takes 0.6s to fade in once reached
       playing = true;
       armed = false;
       const { r } = restOf(el);
@@ -589,7 +600,7 @@ export function Poky({
             }
             go("resting");
             // a beat once it is still, then the tip (not the instant it lands)
-            window.setTimeout(() => now.current === "resting" && setTip("about"), 650);
+            window.setTimeout(() => now.current === "resting" && setTip("ask"), 650);
           },
         });
       });
@@ -619,7 +630,7 @@ export function Poky({
       drop();
       check();
     };
-    const tick = window.setInterval(check, 400);
+    const tick = window.setInterval(check, 150); // often enough that it starts soon after the stage is ready
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.clearInterval(tick);
