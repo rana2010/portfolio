@@ -498,8 +498,9 @@ export function Poky({
     };
   }, [landed, entrance]);
 
-  // hero: at the bottom of the page Poky plays the end-of-page round itself, from wherever it is: along the footer
-  // line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana"
+  // hero: at the bottom of the page Poky jumps up out of the top of the screen, a beat later falls back in from above
+  // and plays the end-of-page round: along the footer line, onto "Say hi!", across and back to its corner
+  // (playBall.ts), then "Ask me about Rana"
   useEffect(() => {
     if (entrance !== "hero") return;
     let done = false;
@@ -509,18 +510,35 @@ export function Poky({
       if (done || !el || now.current !== "resting" || reducedMotion()) return;
       if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 8) return;
       done = true;
-      riding.current = false; // off the line for the round
-      const { r } = restOf(el);
-      const at = positionOf(el);
+      const { r, size } = restOf(el);
+      const from = positionOf(el);
       go("moving");
-      stop = playBall(el, {
-        home: () => ({ x: restOf(el).x + r, y: restOf(el).y + r }),
-        from: { x: at.x + r, y: at.y + r },
-        done: () => {
-          settle(el); // docked in its corner
-          go("resting", "about");
-        },
-      });
+      // 1) it jumps up and out of the top of the screen
+      const G = 2400;
+      const vy0 = -Math.sqrt(2 * G * (from.y + size + 60)); // just enough to clear the top
+      const t0 = performance.now();
+      let raf = 0;
+      const out = (t: number) => {
+        const s = (t - t0) / 1000;
+        const y = from.y + vy0 * s + 0.5 * G * s * s;
+        place(el, from.x, y, from.spin - s * 540);
+        if (y > -size - 20) return void (raf = requestAnimationFrame(out));
+        // 2) a beat later it falls back in from above, over its corner, and plays the round on "Say hi!" (playBall.ts)
+        const wait = window.setTimeout(() => {
+          const homeX = restOf(el).x + r;
+          stop = playBall(el, {
+            home: () => ({ x: restOf(el).x + r, y: restOf(el).y + r }),
+            from: { x: homeX, y: -size },
+            done: () => {
+              settle(el); // docked in its corner
+              go("resting", "about");
+            },
+          });
+        }, 700);
+        stop = () => window.clearTimeout(wait);
+      };
+      raf = requestAnimationFrame(out);
+      stop = () => cancelAnimationFrame(raf);
     };
     const tick = window.setInterval(check, 400);
     window.addEventListener("scroll", check, { passive: true });
