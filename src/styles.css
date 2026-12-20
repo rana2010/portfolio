@@ -1327,26 +1327,25 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .site-footer__base p, .site-footer__base a { font-size: var(--t-label); line-height: var(--lh-label); }
-/* Home's sign-off (CraftSign.tsx): "Check out my handcrafted work." in Rana's hand, sitting on the base line at its
-   right end. The tip of the C (87 of the drawing's 160 units down) sits on the line, where the reading line ends. */
+/* Home's sign-off (CraftSign.tsx): "Check out my handcrafted work." in Rana's hand, in the line's orange, on the base
+   line at its right end. The tip of the C (87 of the drawing's 160 units down) is where the reading line ends. */
 .site-footer__base { position: relative; }
 .site-footer__base .craft-sign { --sign-w: clamp(300px, 28vw, 400px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 73 / 1400); width: var(--sign-w); margin: 0; }
-.craft-sign__link { position: relative; display: block; color: var(--ink); transition: color 300ms var(--ease-expo); }
-.site-footer__base .craft-sign__link:hover, .site-footer__base .craft-sign__link:focus-visible { color: var(--signal); }
+.site-footer__base .craft-sign__link { position: relative; display: block; color: var(--signal); transition: color 300ms var(--ease-expo); }
+.site-footer__base .craft-sign__link:hover, .site-footer__base .craft-sign__link:focus-visible { color: var(--signal-big); }
 .craft-sign__link:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; border-radius: 6px; }
 .craft-sign__words { display: block; width: 100%; height: auto; fill: currentColor; }
-/* the peek: three pieces from the page fan out over the words */
-.craft-sign__peek { position: absolute; right: 8%; bottom: 100%; width: 200px; height: 132px; pointer-events: none; opacity: 0; transform: translateY(10px) scale(0.94); transform-origin: 50% 100%; transition: opacity 260ms var(--ease-expo), transform 420ms var(--ease-expo); }
-.craft-sign__peek img { position: absolute; left: 50%; bottom: 0; width: 92px; height: 110px; object-fit: cover; border-radius: 8px; background: var(--surface); box-shadow: 0 10px 28px rgba(18, 18, 17, 0.18); transform: translateX(-50%); transition: transform 420ms var(--ease-expo); }
-.craft-sign__link:hover .craft-sign__peek, .craft-sign__link:focus-visible .craft-sign__peek { opacity: 1; transform: none; }
-.craft-sign__link:hover .craft-sign__peek img:nth-child(1), .craft-sign__link:focus-visible .craft-sign__peek img:nth-child(1) { transform: translateX(-108%) rotate(-9deg); }
-.craft-sign__link:hover .craft-sign__peek img:nth-child(2), .craft-sign__link:focus-visible .craft-sign__peek img:nth-child(2) { transform: translateX(-50%) translateY(-10px); }
-.craft-sign__link:hover .craft-sign__peek img:nth-child(3), .craft-sign__link:focus-visible .craft-sign__peek img:nth-child(3) { transform: translateX(8%) rotate(9deg); }
+/* the peek: a small window onto the Handcrafted page, the project cards' preview in miniature */
+.craft-sign__peek { position: absolute; right: 0; bottom: calc(100% + 12px); width: 240px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 14px 34px rgba(18, 18, 17, 0.18); pointer-events: none; opacity: 0; transform: translateY(10px) scale(0.96); transform-origin: 100% 100%; transition: opacity 260ms var(--ease-expo), transform 420ms var(--ease-expo); }
+.craft-sign__peek.is-peeking { opacity: 1; transform: none; }
+.craft-sign__screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; opacity: 0; transform: translateY(14%); transition: opacity 700ms var(--ease-expo), transform 900ms var(--ease-expo); }
+.craft-sign__screen.is-shown { opacity: 1; transform: none; }
+.craft-sign__screen.is-past { opacity: 0; transform: translateY(-14%); }
 @media (hover: none) {
   .craft-sign__peek { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .craft-sign__peek, .craft-sign__peek img { transition: opacity 200ms; }
+  .craft-sign__peek, .craft-sign__screen { transition: opacity 200ms; }
 }
 /* phones: the line is too short to share, so the words get their own row under the name */
 @media (max-width: 640px) {
