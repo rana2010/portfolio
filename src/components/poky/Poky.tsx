@@ -40,7 +40,7 @@ import { entranceWanted } from "../heroIntro";
 //             falls off its end (see "rail" below). Without the thread (phones, tablets): "end".
 
 type State = "waiting" | "entering" | "resting" | "moving" | "chatting";
-const TIPS = { note: "", ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "" };
+const TIPS = { note: "", ask: "Ask Poky!", drag: "Drag Poky!", about: "Ask me about Rana", hello: "help me get to the bottom" };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
@@ -105,8 +105,10 @@ export function Poky({
       // the entrance is over: hello, and a scroll no longer has anything to cut short
       const hello = () => {
         window.removeEventListener("scroll", dropNow);
-        go("resting", "hello");
+        go("resting");
+        later(300, () => now.current === "resting" && setTip("hello")); // a beat after it has landed and is still
       };
+      let scrolledFirst = false; // the reader scrolled before the entrance began
       let gone = false; // unmounted (or React's second mount in development) before the fonts were in
       // the hero dot: where the line parks at the top of the page
       const dot = () => {
@@ -134,7 +136,8 @@ export function Poky({
         const { r, size } = restOf(el);
         el.classList.add("is-in");
         go("moving");
-        if (!word || !w) {
+        if (!word || !w || scrolledFirst || window.scrollY > 8 || w.bottom < 0) {
+          // the headline is not where it was (or not on screen): it just drops in at its spot
           place(el, spot().x, -size, 0);
           return (stop = simulate(el, { vx: 0, vy: 0 }, [], () => hello()));
         }
@@ -188,6 +191,7 @@ export function Poky({
       // scrolled while it is still hopping on the headline: the headline has moved away from under it, so it simply
       // drops from where it is to the bottom of the screen (no jump cut), then says hello
       const dropNow = () => {
+        if (now.current === "waiting") return void (scrolledFirst = true); // not in yet: it will just drop in
         if (now.current !== "moving" || document.querySelector(".poky__ball.is-held")) return;
         window.removeEventListener("scroll", dropNow);
         stop();
@@ -498,9 +502,8 @@ export function Poky({
     };
   }, [landed, entrance]);
 
-  // hero: at the bottom of the page Poky jumps up out of the top of the screen, a beat later falls back in from above
-  // and plays the end-of-page round: along the footer line, onto "Say hi!", across and back to its corner
-  // (playBall.ts), then "Ask me about Rana"
+  // hero: at the bottom of the page Poky does a small hop where it sits, then plays the end-of-page round: along the
+  // footer line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana"
   useEffect(() => {
     if (entrance !== "hero") return;
     let done = false;
@@ -510,35 +513,23 @@ export function Poky({
       if (done || !el || now.current !== "resting" || reducedMotion()) return;
       if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 8) return;
       done = true;
-      const { r, size } = restOf(el);
+      const { r } = restOf(el);
       const from = positionOf(el);
       go("moving");
-      // 1) it jumps up and out of the top of the screen
-      const G = 2400;
-      const vy0 = -Math.sqrt(2 * G * (from.y + size + 60)); // just enough to clear the top
-      const t0 = performance.now();
-      let raf = 0;
-      const out = (t: number) => {
-        const s = (t - t0) / 1000;
-        const y = from.y + vy0 * s + 0.5 * G * s * s;
-        place(el, from.x, y, from.spin - s * 540);
-        if (y > -size - 20) return void (raf = requestAnimationFrame(out));
-        // 2) a beat later it falls back in from above, over its corner, and plays the round on "Say hi!" (playBall.ts)
-        const wait = window.setTimeout(() => {
-          const homeX = restOf(el).x + r;
-          stop = playBall(el, {
-            home: () => ({ x: restOf(el).x + r, y: restOf(el).y + r }),
-            from: { x: homeX, y: -size },
-            done: () => {
-              settle(el); // docked in its corner
-              go("resting", "about");
-            },
-          });
-        }, 700);
-        stop = () => window.clearTimeout(wait);
-      };
-      raf = requestAnimationFrame(out);
-      stop = () => cancelAnimationFrame(raf);
+      // a small hop where it sits (a "here we go"), then the round on "Say hi!" from where it lands (playBall.ts)
+      const hop = arcTo(el, from.x, from.y, 70);
+      stop = simulate(el, { vx: 0, vy: hop.vy }, [], () => {
+        squash(el);
+        const at = positionOf(el);
+        stop = playBall(el, {
+          home: () => ({ x: restOf(el).x + r, y: restOf(el).y + r }),
+          from: { x: at.x + r, y: at.y + r },
+          done: () => {
+            settle(el); // docked in its corner
+            go("resting", "about");
+          },
+        });
+      });
     };
     const tick = window.setInterval(check, 400);
     window.addEventListener("scroll", check, { passive: true });

@@ -2664,9 +2664,9 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 .reading-path__dot { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; }
 .reading-path__dot.is-on { opacity: 0.45; }
 @media (prefers-reduced-motion: no-preference) {
-  .reading-path__dot.is-on.is-pop { animation: rp-dot-pop 420ms var(--ease-expo); } /* the zip in: each dot pops as it lands */
+  .reading-path__dot.is-on.is-pop { animation: rp-dot-pop 360ms var(--ease-expo); } /* the draw in: each dot settles in as the line reaches it */
 }
-@keyframes rp-dot-pop { 0% { transform: scale(0); opacity: 1; } 45% { transform: scale(2.4); opacity: 1; } 100% { transform: none; } }
+@keyframes rp-dot-pop { from { transform: scale(0.4); opacity: 0; } }
 .reading-path.is-carrying .reading-path__dot { transition: opacity 320ms var(--ease-expo); }
 .reading-path__dot.is-on.is-near { opacity: 0.7; } /* Poky is carried close by: it could land here (ReadingPath.tsx) */
 .reading-path__eaten { fill: var(--bg); display: none; }

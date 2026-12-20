@@ -34,7 +34,7 @@ const PAC_R = 13;
 const STATION_R = 4;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
-const INTRO_MS = 1100; // the zip in: from the right edge, over the headline and round it (eases out)
+const INTRO_MS = 1300; // the draw in: from the right edge, over the headline and round it (eases out)
 const FOLLOW_LAZY = 7; // coast after the wheel slows (keeps close to the scroll)
 const FOLLOW_FAST = 22; // keep up with a fast flick
 const DOT_STEP = () => DOT_PITCH / 4;
@@ -263,10 +263,7 @@ export function ReadingPath() {
       // "through" points keep the line straight (the drop through the rings).
       type V = Pt & { through?: boolean; r?: number }; // r: turn size
       const route: V[] = [
-        { x: W + P * 4, y: heroRunY + P * 4 }, // in from the right edge, smooth and flowing
-        { x: stepX + P * 2, y: heroRunY + P * 4, r: P * 3.5 },
-        { x: stepX + P * 2, y: heroRunY, r: P * 3.5 },
-        { x: stepX, y: heroRunY, r: P * 2.5 },
+        { x: stepX, y: heroRunY }, // where the swoop in from the right edge levels out (see swoop below)
         { x: edgeL, y: heroRunY, r: turn * 1.8 }, // round the headline on its left, in one wide curve
         { x: edgeL, y: intoPulse },
         { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
@@ -316,7 +313,14 @@ export function ReadingPath() {
         const end = route[route.length - 1];
         return { d: d + ` L ${f(end.x)} ${f(end.y)}`, floorStart };
       };
-      const { d, floorStart } = rounded(route);
+      const { d: rest, floorStart } = rounded(route);
+      // the start: one long, easy S from low on the right edge that rises and levels out over the headline,
+      // like a thread drawn in by hand (no steps or corners)
+      const f1 = (n: number) => n.toFixed(1);
+      const run = W + P * 3 - stepX;
+      const lowY = heroRunY + P * 6;
+      const swoop = `M ${f1(W + P * 3)} ${f1(lowY)} C ${f1(W + P * 3 - run * 0.42)} ${f1(lowY)} ${f1(stepX + run * 0.5)} ${f1(heroRunY)} ${f1(stepX)} ${f1(heroRunY)}`;
+      const d = swoop + rest.replace(/^M [-\d.]+ [-\d.]+/, "");
       // park on the incoming turn, in the empty field — not on the kicker
       // the zip in stops once it has gone round the headline, on its left, level with the line under it
       const now = $(".home-hero__now") ?? sub;
@@ -477,14 +481,10 @@ export function ReadingPath() {
       const target = drawnNow();
       if (introing && viewY() <= 8) {
         const t = Math.min(1, (now - (introClock.current ?? now)) / INTRO_MS);
-        // a whoosh: slow off the mark, fast over the headline, easing round its corner
-        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        // drawn in like a pen stroke: quick off the edge, slowing as it rounds the headline
+        const e = 1 - Math.pow(1 - t, 3);
         drawnSoFar = from + (marks.introLen - from) * e;
-        if (t >= 1) {
-          introing = false;
-          const end = marks.dots.find((q) => q.len >= marks.introLen);
-          if (end) tap(end); // it lands: the dot grid ripples where it stops
-        }
+        if (t >= 1) introing = false;
       } else if (arriving()) {
         introing = false;
         drawnSoFar = target;
