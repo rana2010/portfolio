@@ -1377,7 +1377,7 @@ body { font-family: var(--font-sans); }
   flex-direction: column;
   justify-content: center;
   min-height: calc(88svh - 64px); /* the headline sits a little below the middle of the first screen; the work starts just below it */
-  padding: calc(var(--section-pad) + 11svh) 0 var(--section-pad);
+  padding: calc(var(--section-pad) + 16svh) 0 var(--section-pad); /* room above for the line's run over the headline */
 }
 /* where Rana is now: one quiet line under the headline */
 .home-hero__now { margin: 10px 0 0; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-body); } /* right under the sentence it follows */

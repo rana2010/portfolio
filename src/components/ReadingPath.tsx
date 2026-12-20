@@ -203,7 +203,7 @@ export function ReadingPath() {
       // Horizontal run above the kicker. Step up a grid row until Pac-Man's mouth has air
       // above the words (the sprite sits on the line and is painted over the type).
       const pacR = viewH() < 900 && W <= PHONE ? 11 : PAC_R;
-      let heroRunY = gy(label.t - P - pacR); // just over the label, so it reads as running over the headline
+      let heroRunY = gy(label.t - P * 2 - pacR); // a little over the label, so it reads as running over the headline
       while (heroRunY + pacR + P > label.t) heroRunY -= P;
       // hugging the content's left edge. On a phone the grid column lands right on the text edge, so the line
       // sits halfway into the margin instead (off the grid) and never touches the first letters
@@ -253,15 +253,13 @@ export function ReadingPath() {
       // Ticket Creation (the right one): the line passes behind its top right corner, near its edge
       const ticketX = smallCards.length > 1 ? gx(smallCards[1].r - P * 2) : hugR;
       const aboutL = slim ? edgeL : gx(L + P * 0.5); // the wide loop round the statement, out in the gutter
-      const word = $(".home-hero__title em");
-      const stepX = gx(Math.min(W - P * 2, (word?.r ?? L + Wm * 0.7) + P * 2));
 
       // the route: level runs across the page joined by round turns at the edges. Corners are listed here;
       // "through" points keep the line straight (the drop through the rings).
-      type V = Pt & { through?: boolean; r?: number }; // r: turn size
+      type V = Pt & { through?: boolean; r?: number; wide?: number }; // r: turn size; wide: how much wider than tall it may be (1.6)
       // Every corner becomes a quarter ellipse: it takes up to half of each side it shares with another
       // corner (all of a side that ends in a straight-through point), capped so turns stay generous but
-      // round, never wider than 1.6× their height.
+      // round, never wider than 1.6× their height (or `wide`×).
       const K = 0.5523; // cubic handle length for a quarter circle
       const rounded = (route: V[]) => {
         const isCorner = (i: number) => i > 0 && i < route.length - 1 && !route[i].through;
@@ -277,7 +275,7 @@ export function ReadingPath() {
           const outDir = { x: dir(next.x - here.x), y: dir(next.y - here.y) };
           let rIn = side(i - 1, i), rOut = side(i, i + 1);
           const v = inDir.y ? rIn : rOut; // the vertical radius
-          const h = Math.min(inDir.x ? rIn : rOut, here.r ?? P * 10, Math.max(v * 1.6, P * 2));
+          const h = Math.min(inDir.x ? rIn : rOut, here.r ?? P * 10, Math.max(v * (here.wide ?? 1.6), P * 2));
           const vv = Math.min(v, here.r ?? P * 14);
           if (inDir.x) [rIn, rOut] = [h, vv];
           else [rIn, rOut] = [vv, h];
@@ -291,8 +289,10 @@ export function ReadingPath() {
       };
 
       const head: V[] = [
-        { x: stepX, y: heroRunY }, // where the swoop in from the right edge levels out (see swoop below)
-        { x: edgeL, y: heroRunY, r: turn * 1.8 }, // round the headline on its left, in one wide curve
+        // in from the right edge, one straight run over the headline, then a long, gentle sweep down round its left
+        // (Rana's sketch, 20 Dec): it starts to fall well before the left edge
+        { x: W + P * 3, y: heroRunY },
+        { x: edgeL, y: heroRunY, r: Math.max(turn * 1.8, W * (slim ? 0.3 : 0.42)), wide: slim ? 1.6 : 2.4 },
         { x: edgeL, y: intoPulse },
         { x: pulseX, y: intoPulse }, // over to Pulse and down behind it
         { x: pulseX, y: rowY, r: P * 6 },
@@ -322,16 +322,7 @@ export function ReadingPath() {
         ...tail,
       ]);
 
-      // the start: a soft, hand-drawn wave in from the right edge: it dips gently once, then rises and levels out over
-      // the headline (flat at both ends and at the dip, so there are no corners anywhere)
-      const f1 = (n: number) => n.toFixed(1);
-      const run = W + P * 3 - stepX;
-      const S = { x: W + P * 3, y: heroRunY + P * 1.5 };
-      const T = { x: stepX + run * 0.55, y: heroRunY + P * 3.2 };
-      const swoop =
-        `M ${f1(S.x)} ${f1(S.y)} C ${f1(S.x - run * 0.2)} ${f1(S.y)} ${f1(T.x + run * 0.2)} ${f1(T.y)} ${f1(T.x)} ${f1(T.y)}` +
-        ` C ${f1(T.x - run * 0.22)} ${f1(T.y)} ${f1(stepX + run * 0.22)} ${f1(heroRunY)} ${f1(stepX)} ${f1(heroRunY)}`;
-      const d = swoop + rest.replace(/^M [-\d.]+ [-\d.]+/, "");
+      const d = rest;
       // park on the incoming turn, in the empty field — not on the kicker
       // the zip in stops once it has gone round the headline, on its left, level with the line under it
       const now = $(".home-hero__now") ?? sub;
