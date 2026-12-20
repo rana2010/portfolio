@@ -1133,10 +1133,10 @@ body { font-family: var(--font-sans); }
 }
 .site-footer__base p, .site-footer__base a { font-size: var(--t-label); line-height: var(--lh-label); }
 /* Home's sign-off (CraftSign.tsx): "Check out my handcrafted work." in Rana's hand, on the base line at its right end;
-   white, orange on hover. The join point (the C's left edge, 80.6 of the drawing's 160 units down, 1151 wide) sits on
+   white, orange on hover. The join point (the C's left edge, 85.6 of the drawing's 160 units down, 1085 wide) sits on
    the reading line, which stops just before it. */
 .site-footer__base { position: relative; }
-.site-footer__base .craft-sign { --sign-w: clamp(260px, 24vw, 340px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 79.4 / 1151); width: var(--sign-w); margin: 0; }
+.site-footer__base .craft-sign { --sign-w: clamp(250px, 23vw, 320px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 74.4 / 1085); width: var(--sign-w); margin: 0; }
 .site-footer__base .craft-sign__link { position: relative; display: block; color: var(--ink); transition: color 300ms var(--ease-expo); }
 .site-footer__base .craft-sign__link:hover, .site-footer__base .craft-sign__link:focus-visible { color: var(--signal); }
 .craft-sign__link:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; border-radius: 6px; }
