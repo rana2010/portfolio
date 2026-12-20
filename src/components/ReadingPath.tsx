@@ -36,6 +36,7 @@ const PAC_R = 13;
 const STATION_R = 4;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
+const PEN_SPEED = 2600; // px of line a second, at least: how fast it catches up where a little scroll asks for a lot of line
 const INTRO_MS = 1300; // the draw in: from the right edge to halfway over the headline (eases out)
 const DOT_STEP = () => DOT_PITCH / 4;
 
@@ -511,11 +512,15 @@ export function ReadingPath() {
         introing = false;
         drawnSoFar = target;
       } else {
-        // after the draw in, the line is exactly where your scroll puts it: your own speed, momentum and stops,
-        // with no easing of its own
+        // after the draw in, the line goes where your scroll puts it: your own speed, momentum and stops, with no
+        // easing of its own. It never teleports, though: where a little scroll asks for a lot of line at once (a long
+        // run across the page, or the "Say hi!" circles and the footer at the very end), it draws there like a quick
+        // pen stroke, never slower than your scroll
         introing = false;
         scrollVel *= Math.exp(-dt * 5);
-        drawnSoFar = target;
+        const gap = target - drawnSoFar;
+        const pen = Math.max(PEN_SPEED, Math.abs(scrollVel) * 3) * dt;
+        drawnSoFar = Math.abs(gap) <= pen ? target : drawnSoFar + Math.sign(gap) * pen;
       }
       const drawn = drawnSoFar;
       drawnRef.current = drawn;
