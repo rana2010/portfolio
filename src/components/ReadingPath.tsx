@@ -34,9 +34,7 @@ const PAC_R = 13;
 const STATION_R = 4;
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
-const INTRO_MS = 1300; // the draw in: from the right edge, over the headline and round it (eases out)
-const FOLLOW_LAZY = 7; // coast after the wheel slows (keeps close to the scroll)
-const FOLLOW_FAST = 22; // keep up with a fast flick
+const INTRO_MS = 1300; // the draw in: from the right edge to halfway over the headline (eases out)
 const DOT_STEP = () => DOT_PITCH / 4;
 
 function nearestOnPath(path: Sampler, pt: Pt, searchTo: number) {
@@ -323,10 +321,9 @@ export function ReadingPath() {
       ]);
 
       const d = rest;
-      // park on the incoming turn, in the empty field — not on the kicker
-      // the zip in stops once it has gone round the headline, on its left, level with the line under it
-      const now = $(".home-hero__now") ?? sub;
-      setRoute({ d, floorY, laneY, intro: { x: edgeL, y: Math.min(intoPulse - P, gy(now.b + P)) }, straight: floorR - floorStart, ox, oy, stations: phone ? [] : stations });
+      // the draw in stops halfway along the run over the headline; your scroll draws the rest
+      const title = $(".home-hero__title");
+      setRoute({ d, floorY, laneY, intro: { x: title ? title.cx : W / 2, y: heroRunY }, straight: floorR - floorStart, ox, oy, stations: phone ? [] : stations });
     };
 
     let t = 0;
@@ -482,7 +479,7 @@ export function ReadingPath() {
       const target = drawnNow();
       if (introing && viewY() <= 8) {
         const t = Math.min(1, (now - (introClock.current ?? now)) / INTRO_MS);
-        // drawn in like a pen stroke: quick off the edge, slowing as it rounds the headline
+        // drawn in like a pen stroke: quick off the edge, slowing as it reaches the middle of the headline
         const e = 1 - Math.pow(1 - t, 3);
         drawnSoFar = from + (marks.introLen - from) * e;
         if (t >= 1) introing = false;
@@ -490,12 +487,11 @@ export function ReadingPath() {
         introing = false;
         drawnSoFar = target;
       } else {
+        // after the draw in, the line is exactly where your scroll puts it: your own speed, momentum and stops,
+        // with no easing of its own
         introing = false;
         scrollVel *= Math.exp(-dt * 5);
-        const u = Math.min(1, Math.abs(scrollVel) / 1400);
-        const follow = FOLLOW_LAZY + (FOLLOW_FAST - FOLLOW_LAZY) * u;
-        const gap = target - drawnSoFar;
-        drawnSoFar = Math.abs(gap) < 0.5 ? target : drawnSoFar + gap * (1 - Math.exp(-dt * follow));
+        drawnSoFar = target;
       }
       const drawn = drawnSoFar;
       drawnRef.current = drawn;
@@ -523,7 +519,9 @@ export function ReadingPath() {
       const pac = chomping && live && (!pokyOut() || document.documentElement.classList.contains("ball-pacman"));
       document.documentElement.classList.toggle("ball-chomping", pac);
       if (head) {
-        head.style.opacity = live && !pac && moving ? "1" : "0"; // the tip shows only while the line is moving, never parked over text
+        // the tip shows only while the line is moving, never parked over text, and never on the footer run: the line
+        // just stops before the handwriting, with no dot
+        head.style.opacity = live && !pac && moving && drawn < floorLen ? "1" : "0";
         if (tip) {
           head.setAttribute("cx", String(tip.x));
           head.setAttribute("cy", String(tip.y));

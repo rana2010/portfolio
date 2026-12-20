@@ -535,7 +535,14 @@ export function Poky({
             document.documentElement.classList.add("ball-pacman"); // from now on, scrolling back up, the line's tip is Pac-Man (ReadingPath)
             const rest = restOf(el);
             if (Math.abs(live.y - r - rest.y) < 1 && Math.abs(live.x - r - rest.x) < 1) settle(el); // no line: docked in its corner
-            else place(el, live.x - r, live.y - r, 0); // sitting on the footer line
+            else {
+              // sitting on the footer line: put it exactly on the line as it is now, wherever the round thought it was
+              // (the footer can still be settling in while the round plays)
+              const floorY = Number(document.querySelector<SVGElement>(".reading-path")?.dataset.floorY);
+              const lineY = floorY ? floorY - window.scrollY : NaN;
+              const y = Number.isFinite(lineY) && Math.abs(lineY - (live.y + r)) < 120 ? lineY - 2 * r : live.y - r;
+              place(el, live.x - r, y, 0);
+            }
             go("resting", "about");
           },
         });
