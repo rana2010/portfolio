@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
+import { HowIWork } from "../components/HowIWork";
 import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
@@ -11,13 +12,6 @@ const career = [
   { company: "noon", years: "Jan 2025 – Present" },
   { company: "Fawry", years: "Jan – Sep 2024" },
   { company: "Promolinks International", years: "May – Nov 2023" },
-];
-
-const flow = [
-  { step: "Research", tools: "Dovetail" },
-  { step: "Design", tools: "Figma" },
-  { step: "Build", tools: "Claude and Cursor" },
-  { step: "Ship", tools: "GitHub" },
 ];
 
 export function Home() {
@@ -82,16 +76,7 @@ export function Home() {
             </ol>
 
             <h3 className="home-about__sub">How I work</h3>
-            <div className="home-flow-wrap">
-              <ol className="home-flow">
-                {flow.map((f) => (
-                  <li key={f.step}>
-                    <span className="home-flow__step">{f.step}</span>
-                    <span className="home-flow__tools">{f.tools}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <HowIWork />
           </div>
         </section>
       </main>
