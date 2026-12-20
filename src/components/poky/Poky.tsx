@@ -503,16 +503,24 @@ export function Poky({
   }, [landed, entrance]);
 
   // hero: at the bottom of the page Poky does a small hop where it sits, then plays the end-of-page round: along the
-  // footer line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana"
+  // footer line, onto "Say hi!", across and back to its corner (playBall.ts), then "Ask me about Rana".
+  // Scrolled back up mid-round: the round stops where Poky is and real physics takes over, so it keeps its speed and
+  // bounces on the line (moving with the page) until it settles; leaving the bottom and coming back plays the round again.
+  // Left resting up on the line, a later scroll drops it to the bottom of the screen.
   useEffect(() => {
     if (entrance !== "hero") return;
-    let done = false;
+    let playing = false;
+    let armed = true; // a round plays once per visit to the bottom: leaving the bottom arms it again
+    let inRound = false; // past the small hop: playBall moves it, and `live` says where it is
     let stop = () => {};
+    const live = { x: 0, y: 0, vx: 0, vy: 0 };
+    const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8;
     const check = () => {
       const el = ball.current;
-      if (done || !el || now.current !== "resting" || reducedMotion()) return;
-      if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 8) return;
-      done = true;
+      if (playing || !armed || !el || now.current !== "resting" || reducedMotion() || !atBottom()) return;
+      if (document.querySelector(".poky__ball.is-held")) return;
+      playing = true;
+      armed = false;
       const { r } = restOf(el);
       const from = positionOf(el);
       go("moving");
@@ -521,21 +529,51 @@ export function Poky({
       stop = simulate(el, { vx: 0, vy: hop.vy }, [], () => {
         squash(el);
         const at = positionOf(el);
+        Object.assign(live, { x: at.x + r, y: at.y + r, vx: 0, vy: 0 });
+        inRound = true;
         stop = playBall(el, {
           home: () => ({ x: restOf(el).x + r, y: restOf(el).y + r }),
           from: { x: at.x + r, y: at.y + r },
+          live,
           done: () => {
+            playing = inRound = false;
             settle(el); // docked in its corner
             go("resting", "about");
           },
         });
       });
     };
+    // scrolled up while it plays: cut the round short and let it fall and bounce on the line from where it is
+    const cut = () => {
+      const el = ball.current;
+      if (!playing || !el || atBottom()) return;
+      stop();
+      const { r } = restOf(el);
+      const at = positionOf(el);
+      if (inRound) place(el, live.x - r, live.y - r, at.spin); // the round drew it itself: put it where it is
+      const v = inRound ? { vx: live.vx * 0.6, vy: live.vy } : { vx: 0, vy: 0 };
+      playing = inRound = false;
+      stop = simulate(el, v, playPlatforms(), () => go("resting"), true);
+    };
+    // resting up on the line (or a card) after that: the page moves it away, so it drops to the bottom of the screen
+    const drop = () => {
+      const el = ball.current;
+      if (playing || !el || now.current !== "resting" || !isAway(el) || atBottom()) return;
+      if (positionOf(el).y >= restOf(el).y - 1) return;
+      go("moving");
+      stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
+    };
+    const onScroll = () => {
+      if (!atBottom()) armed = true;
+      cut();
+      drop();
+      check();
+    };
     const tick = window.setInterval(check, 400);
-    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.clearInterval(tick);
-      window.removeEventListener("scroll", check);
+      window.removeEventListener("scroll", onScroll);
       stop();
     };
   }, [entrance]);

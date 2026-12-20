@@ -24,7 +24,10 @@ const PACMAN = "ball-pacman";
 // opts (Home on the web, Poky.tsx): play the same round on another element (Poky), starting from where it is
 // (`from`, its centre) and ending at `home()` (its corner, centre); `done` when it has settled there. No drop-in,
 // no dissolve, no Pac-Man, not tied to the scroll.
-type RoundOpts = { home: () => { x: number; y: number }; from: { x: number; y: number }; done: () => void };
+// live: kept up to date every frame with where the ball is (centre) and how fast it moves, so the caller can cut the
+// round short and hand the ball to its own physics mid-flight
+type Live = { x: number; y: number; vx: number; vy: number };
+type RoundOpts = { home: () => { x: number; y: number }; from: { x: number; y: number }; done: () => void; live?: Live };
 
 export function playBall(el: HTMLElement, opts?: RoundOpts) {
   const G = 2600; // gravity, px/s²
@@ -222,6 +225,7 @@ export function playBall(el: HTMLElement, opts?: RoundOpts) {
     const y = tt < a.tUp ? a.Y + 0.5 * G * (a.tUp - tt) ** 2 : a.Y + 0.5 * a.gDown * (tt - a.tUp) ** 2;
     vy = tt < a.tUp ? -G * (a.tUp - tt) : a.gDown * (tt - a.tUp);
     pos = { x, y };
+    if (opts?.live) Object.assign(opts.live, { x, y, vx: (a.b.x - a.a.x) / T, vy });
     if (t >= T) {
       const impact = a.gDown * a.tDown;
       squash = Math.min(1, impact / 1500);

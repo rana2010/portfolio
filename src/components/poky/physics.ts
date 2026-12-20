@@ -52,7 +52,9 @@ const BOUNCE = 0.58; // how much speed a bounce keeps
 const ROLL_DRAG = 420; // px/s² slowing it down while it rolls: it settles soon after landing, no long slides
 const REST_PAUSE = 250; // ms of stillness that count as "at rest"
 
-export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platforms: Platform[], done: () => void) {
+// follow: the platforms are page content, so they move with the scroll (Home's end-of-page round, cut short)
+export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platforms: Platform[], done: () => void, follow = false) {
+  const scroll0 = window.scrollY;
   const { size, r, y: floorY } = restOf(el);
   const right = window.innerWidth - size;
   let { x, y, spin } = positionOf(el);
@@ -82,9 +84,11 @@ export function simulate(el: HTMLElement, v0: { vx: number; vy: number }, platfo
     // what is under the ball: a piece's top edge, or the floor
     const cx = x + r;
     let surface: { top: number; platform?: Platform } | null = null;
+    const shift = follow ? scroll0 - window.scrollY : 0;
     for (const p of platforms) {
-      if (vy >= 0 && cx >= p.left && cx <= p.right && prevBottom <= p.top + 6 && y + size >= p.top) {
-        if (!surface || p.top < surface.top) surface = { top: p.top, platform: p };
+      const top = p.top + shift;
+      if (vy >= 0 && cx >= p.left && cx <= p.right && prevBottom <= top + 6 && y + size >= top) {
+        if (!surface || top < surface.top) surface = { top, platform: p };
       }
     }
     if (!surface && y >= floorY) surface = { top: floorY + size };
