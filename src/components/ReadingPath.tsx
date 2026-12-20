@@ -32,15 +32,16 @@ type Sampler = ReturnType<typeof pathSampler>;
 const PHONE = 640;
 const PAC_R = 13;
 const STATION_R = 4;
-// The line's two curls round "Check out my handcrafted work" (CraftTeaser.tsx), traced from Rana's sketch, in the
-// sketch's own pixels. IN runs from the top of the curl on the left to the start of the words; OUT from the end of
-// the words to where the line heads down to About. SKETCH_SPAN is how wide the words were in the sketch.
+// The line's two small knots round "Check out my handcrafted work" (CraftTeaser.tsx), traced from Rana's sketch, in
+// the sketch's own pixels. IN runs from the top of the knot on the left to the start of the words; OUT from the end of
+// the words to where the line heads down to About. SKETCH_SPAN is how wide the words were in the sketch; KNOT draws
+// the knots a little smaller than in the sketch, so the words keep the space they need and no more.
 const SKETCH_SPAN = 1120;
+const KNOT = 0.75;
 const CURL_IN: Pt[] = [
-  { x: 103, y: 670 }, { x: 122, y: 730 }, { x: 155, y: 778 }, { x: 200, y: 812 }, { x: 248, y: 825 }, { x: 302, y: 817 },
-  { x: 345, y: 793 }, { x: 349, y: 760 }, { x: 318, y: 737 }, { x: 276, y: 734 }, { x: 233, y: 752 }, { x: 205, y: 780 },
-  { x: 196, y: 822 }, { x: 205, y: 865 }, { x: 242, y: 908 }, { x: 292, y: 936 }, { x: 345, y: 970 }, { x: 400, y: 1018 },
-  { x: 460, y: 1062 }, { x: 530, y: 1096 }, { x: 585, y: 1110 },
+  { x: 122, y: 730 }, { x: 155, y: 778 }, { x: 200, y: 812 }, { x: 248, y: 825 }, { x: 302, y: 817 }, { x: 345, y: 793 },
+  { x: 349, y: 760 }, { x: 318, y: 737 }, { x: 276, y: 734 }, { x: 233, y: 752 }, { x: 205, y: 780 }, { x: 196, y: 822 },
+  { x: 205, y: 865 }, { x: 250, y: 918 }, { x: 335, y: 960 }, // the knot, then straight into the words (sketch tail cut short)
 ];
 const CURL_OUT: Pt[] = [
   { x: 1705, y: 1120 }, { x: 1760, y: 1090 }, { x: 1840, y: 1084 }, { x: 1912, y: 1084 }, { x: 1988, y: 1098 },
@@ -338,7 +339,7 @@ export function ReadingPath() {
       // curls out again and heads down to About, as in Rana's sketch. The words themselves are the line in between.
       // Without the room for both curls (phones, narrow windows) the line just passes them on the left.
       const span = words ? (words.r - words.l) * ((CRAFT_WORDS.end.x - CRAFT_WORDS.start.x) / CRAFT_WORDS.w) : 0;
-      const k = span / SKETCH_SPAN;
+      const k = (span / SKETCH_SPAN) * KNOT;
       const at = (o: Pt, from: Pt) => (q: Pt) => ({ x: o.x + (q.x - from.x) * k, y: o.y + (q.y - from.y) * k });
       const wordsH = words ? words.b - words.t : 0;
       const ws = words && { x: words.l + (CRAFT_WORDS.start.x / CRAFT_WORDS.w) * (words.r - words.l), y: words.t + (CRAFT_WORDS.start.y / CRAFT_WORDS.h) * wordsH };
@@ -346,10 +347,10 @@ export function ReadingPath() {
       const curlIn = ws ? CURL_IN.map(at(ws, CURL_IN[CURL_IN.length - 1])) : [];
       const curlOut = we ? CURL_OUT.map(at(we, CURL_OUT[0])) : [];
       const top = curlIn[0], down = curlOut[curlOut.length - 1];
-      const runUnder = gy(lastB + P * 1.5); // under the projects, over to the curl
+      const runUnder = gy(lastB + P); // out of the projects, over to the knot
       const overAbout = gy(aboutTop - (careerTop - para.b) / 2); // so the statement is centred in the loop round it
       const curls =
-        !phone && top && down && top.x > P * 0.5 && down.x < W - P * 0.5 && top.y > runUnder + P * 2 && down.y < overAbout - P * 2;
+        !phone && top && down && top.x > P * 0.5 && down.x < W - P * 0.5 && top.y > runUnder + P && down.y < overAbout - P * 1.5;
 
       let rest: string;
       let floorStart: number;
@@ -357,13 +358,13 @@ export function ReadingPath() {
         const intoCurl = rounded([
           ...head,
           { x: ticketX, y: runUnder, r: P * 6 },
-          { x: top.x, y: runUnder, r: P * 4 }, // back under the Bot to the left, then down into the curl
+          { x: top.x, y: runUnder, r: P * 2 }, // back under the Bot to the left, then down into the knot
           top,
         ]);
         const u = P * k * 4; // how far ahead the curve looks at its two loose ends
         const inD = through(curlIn, { x: top.x, y: top.y - u }, { x: ws!.x + u, y: ws!.y - u * 0.4 });
         const outD = through(curlOut, { x: we!.x - u, y: we!.y + u * 0.4 }, { x: down.x, y: down.y + u });
-        const toAbout = rounded([down, { x: down.x, y: overAbout, r: P * 4 }, { x: aboutL, y: overAbout, r: P * 8 }, ...tail]);
+        const toAbout = rounded([down, { x: down.x, y: overAbout, r: P * 3 }, { x: aboutL, y: overAbout, r: P * 8 }, ...tail]);
         const f = (n: number) => n.toFixed(1);
         rest = intoCurl.d + inD + ` M ${f(we!.x)} ${f(we!.y)}` + outD + toAbout.d.replace(/^M [-\d.]+ [-\d.]+/, "");
         floorStart = toAbout.floorStart;
