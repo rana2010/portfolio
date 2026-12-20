@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
-import { CraftTeaser } from "../components/CraftTeaser";
 import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
@@ -55,8 +54,6 @@ export function Home() {
 
         <WorkList />
 
-        <CraftTeaser />
-
         <section className="home-about" id="about">
           <h2 className="sr-only">About</h2>
           <div className="home-about__body">
@@ -98,7 +95,7 @@ export function Home() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer craft />
       <Poky entrance={web ? "hero" : "summoned"} starters={PAGE_STARTERS.home} />
     </div>
   );

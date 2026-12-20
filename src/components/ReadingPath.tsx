@@ -32,34 +32,6 @@ type Sampler = ReturnType<typeof pathSampler>;
 const PHONE = 640;
 const PAC_R = 13;
 const STATION_R = 4;
-// The line's two small knots round "Check out my handcrafted work" (CraftTeaser.tsx), traced from Rana's sketch, in
-// the sketch's own pixels. IN runs from the top of the knot on the left to the start of the words; OUT from the end of
-// the words to where the line heads down to About. SKETCH_SPAN is how wide the words were in the sketch; KNOT draws
-// the knots a little smaller than in the sketch, so the words keep the space they need and no more.
-const SKETCH_SPAN = 1120;
-const KNOT = 0.75;
-const CURL_IN: Pt[] = [
-  { x: 122, y: 730 }, { x: 155, y: 778 }, { x: 200, y: 812 }, { x: 248, y: 825 }, { x: 302, y: 817 }, { x: 345, y: 793 },
-  { x: 349, y: 760 }, { x: 318, y: 737 }, { x: 276, y: 734 }, { x: 233, y: 752 }, { x: 205, y: 780 }, { x: 196, y: 822 },
-  { x: 205, y: 865 }, { x: 250, y: 918 }, { x: 335, y: 960 }, // the knot, then straight into the words (sketch tail cut short)
-];
-const CURL_OUT: Pt[] = [
-  { x: 1705, y: 1120 }, { x: 1760, y: 1090 }, { x: 1840, y: 1084 }, { x: 1912, y: 1084 }, { x: 1988, y: 1098 },
-  { x: 2038, y: 1128 }, { x: 2050, y: 1165 }, { x: 2026, y: 1192 }, { x: 1985, y: 1198 }, { x: 1940, y: 1186 },
-  { x: 1922, y: 1150 }, { x: 1926, y: 1108 }, { x: 1955, y: 1088 }, { x: 2005, y: 1100 }, { x: 2065, y: 1132 },
-  { x: 2120, y: 1162 }, { x: 2165, y: 1205 }, { x: 2195, y: 1250 }, { x: 2208, y: 1295 },
-];
-// a smooth curve through every point (Catmull-Rom as cubic C commands); before and after set the direction at the ends
-function through(pts: Pt[], before: Pt, after: Pt) {
-  const all = [before, ...pts, after];
-  const f = (n: number) => n.toFixed(1);
-  let d = "";
-  for (let i = 1; i < all.length - 2; i++) {
-    const [a, b, c, e] = [all[i - 1], all[i], all[i + 1], all[i + 2]];
-    d += ` C ${f(b.x + (c.x - a.x) / 6)} ${f(b.y + (c.y - a.y) / 6)} ${f(c.x - (e.x - b.x) / 6)} ${f(c.y - (e.y - b.y) / 6)} ${f(c.x)} ${f(c.y)}`;
-  }
-  return d;
-}
 const viewH = () => window.visualViewport?.height ?? window.innerHeight;
 const viewY = () => window.visualViewport?.pageTop ?? window.scrollY;
 const INTRO_MS = 1300; // the draw in: from the right edge, over the headline and round it (eases out)
@@ -180,8 +152,16 @@ export function ReadingPath() {
       };
 
       const baseB = unfade(base, box(base)!);
-      const floorY = gy(baseB.t);
-      const floorR = gx(mainR.right);
+      // Home: the floor ends where "Check out my handcrafted work." starts, level with the tip of the C, so the line
+      // turns into Rana's handwriting (CraftSign.tsx)
+      const wordsRaw = box(document.querySelector(".craft-sign__words"));
+      const words = wordsRaw ? unfade(base, wordsRaw) : null; // the base line fades in with its words
+      const ink = words && W > PHONE && {
+        x: words.l + (CRAFT_WORDS.start.x / CRAFT_WORDS.w) * (words.r - words.l),
+        y: words.t + (CRAFT_WORDS.start.y / CRAFT_WORDS.h) * (words.b - words.t),
+      };
+      const floorY = ink ? ink.y : gy(baseB.t);
+      const floorR = ink ? ink.x : gx(mainR.right);
       const phone = W <= PHONE;
       const slim = W <= 1100; // phone + iPad: keep turns on-screen and scaled to the width
       document.documentElement.classList.toggle("has-reading-reveal", !phone && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -214,9 +194,6 @@ export function ReadingPath() {
       if (hiEl) hiWords.selectNodeContents(hiEl);
       const hiRaw = hiEl ? box({ getBoundingClientRect: () => hiWords.getBoundingClientRect() } as Element) : null;
       const hi = hiRaw ? unfade(hiEl, hiRaw) : null;
-      const wordsEl = document.querySelector(".craft-teaser__words");
-      const wordsRaw = box(wordsEl);
-      const words = wordsRaw ? unfade(wordsEl!.closest("p"), wordsRaw) : null;
       if (!label || !sub || !bigCard || !para) return;
       if (!careerList || !flowLabel || !steps.length || !stepNames.length || !hi) return;
       if (aboutTop == null || careerTop == null || eduTop == null) return;
@@ -335,50 +312,15 @@ export function ReadingPath() {
         { x: floorR, y: floorY },
       ];
 
-      // "Check out my handcrafted work": the line curls down into the start of the words and, after the last letter,
-      // curls out again and heads down to About, as in Rana's sketch. The words themselves are the line in between.
-      // Without the room for both curls (phones, narrow windows) the line just passes them on the left.
-      const span = words ? (words.r - words.l) * ((CRAFT_WORDS.end.x - CRAFT_WORDS.start.x) / CRAFT_WORDS.w) : 0;
-      const k = (span / SKETCH_SPAN) * KNOT;
-      const at = (o: Pt, from: Pt) => (q: Pt) => ({ x: o.x + (q.x - from.x) * k, y: o.y + (q.y - from.y) * k });
-      const wordsH = words ? words.b - words.t : 0;
-      const ws = words && { x: words.l + (CRAFT_WORDS.start.x / CRAFT_WORDS.w) * (words.r - words.l), y: words.t + (CRAFT_WORDS.start.y / CRAFT_WORDS.h) * wordsH };
-      const we = words && { x: words.l + (CRAFT_WORDS.end.x / CRAFT_WORDS.w) * (words.r - words.l), y: words.t + (CRAFT_WORDS.end.y / CRAFT_WORDS.h) * wordsH };
-      const curlIn = ws ? CURL_IN.map(at(ws, CURL_IN[CURL_IN.length - 1])) : [];
-      const curlOut = we ? CURL_OUT.map(at(we, CURL_OUT[0])) : [];
-      const top = curlIn[0], down = curlOut[curlOut.length - 1];
-      const runUnder = gy(lastB + P); // out of the projects, over to the knot
-      const overAbout = gy(aboutTop - (careerTop - para.b) / 2); // so the statement is centred in the loop round it
-      const curls =
-        !phone && top && down && top.x > P * 0.5 && down.x < W - P * 0.5 && top.y > runUnder + P && down.y < overAbout - P * 1.5;
-
-      let rest: string;
-      let floorStart: number;
-      if (curls) {
-        const intoCurl = rounded([
-          ...head,
-          { x: ticketX, y: runUnder, r: P * 6 },
-          { x: top.x, y: runUnder, r: P * 2 }, // back under the Bot to the left, then down into the knot
-          top,
-        ]);
-        const u = P * k * 4; // how far ahead the curve looks at its two loose ends
-        const inD = through(curlIn, { x: top.x, y: top.y - u }, { x: ws!.x + u, y: ws!.y - u * 0.4 });
-        const outD = through(curlOut, { x: we!.x - u, y: we!.y + u * 0.4 }, { x: down.x, y: down.y + u });
-        const toAbout = rounded([down, { x: down.x, y: overAbout, r: P * 3 }, { x: aboutL, y: overAbout, r: P * 8 }, ...tail]);
-        const f = (n: number) => n.toFixed(1);
-        rest = intoCurl.d + inD + ` M ${f(we!.x)} ${f(we!.y)}` + outD + toAbout.d.replace(/^M [-\d.]+ [-\d.]+/, "");
-        floorStart = toAbout.floorStart;
-      } else {
-        // the run under the projects sits as far above the About statement as the next run sits below it, so the
-        // statement is centred in the loop the line makes round it
-        const underY = gy(Math.max(lastB + P, overAbout));
-        ({ d: rest, floorStart } = rounded([
-          ...head,
-          { x: ticketX, y: underY, r: P * 6 },
-          { x: aboutL, y: underY, r: P * 8 }, // back under the Bot, then a long curve down to hug About
-          ...tail,
-        ]));
-      }
+      // the run under the projects sits as far above the About statement as the next run sits below it, so the
+      // statement is centred in the loop the line makes round it
+      const underY = gy(Math.max(lastB + P, aboutTop - (careerTop - para.b) / 2));
+      const { d: rest, floorStart } = rounded([
+        ...head,
+        { x: ticketX, y: underY, r: P * 6 },
+        { x: aboutL, y: underY, r: P * 8 }, // back under the Bot, then a long curve down to hug About
+        ...tail,
+      ]);
 
       // the start: a soft, hand-drawn wave in from the right edge: it dips gently once, then rises and levels out over
       // the headline (flat at both ends and at the dip, so there are no corners anywhere)

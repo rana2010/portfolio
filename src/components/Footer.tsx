@@ -1,17 +1,21 @@
 import { Link } from "react-router-dom";
+import { CraftSign } from "./CraftSign";
 
 export function Footer({
   next,
   plain,
+  craft,
 }: {
   giant?: boolean;
   next?: { name: string; to: string };
   plain?: boolean; // just the base line, no "Say hi!"
+  craft?: boolean; // Home: the handwritten link to Handcrafted on the right end of the base line
 }) {
   // the bottom line: just the name (Email and LinkedIn are in the nav's Contact menu, the resume is in the nav)
   const base = (
     <div className="site-footer__base">
       <p>© 2026 Rana Ebrahim</p>
+      {craft && <CraftSign />}
     </div>
   );
 

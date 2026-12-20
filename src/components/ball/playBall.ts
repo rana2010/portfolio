@@ -9,13 +9,14 @@ import { pokyWaiting, summonPoky } from "../poky/summon";
    via the "ball-pacman" class on <html>). Every flight is a true parabola under one gravity; bounce heights
    follow a coefficient of restitution. Returns a cleanup function. */
 /* The footer line the ball plays on: the reading path's dotted floor when the home page has one,
-   otherwise the footer hairline. Viewport coordinates. */
+   otherwise the footer hairline. Viewport coordinates. On Home the line ends where the handwriting starts. */
 function footerLine() {
   const base = document.querySelector<HTMLElement>(".site-footer__base")?.getBoundingClientRect();
   if (!base) return undefined;
   const floorY = Number(document.querySelector<SVGElement>(".reading-path")?.dataset.floorY);
   const top = floorY && Math.abs(floorY - window.scrollY - base.top) < 30 ? floorY - window.scrollY : base.top;
-  return { top, left: base.left, right: base.right };
+  const sign = document.querySelector(".craft-sign__words")?.getBoundingClientRect();
+  return { top, left: base.left, right: sign && sign.top < base.top ? sign.left : base.right }; // phones: the words sit under the line
 }
 
 let playedThisLoad = false;
