@@ -587,11 +587,24 @@ export function ReadingPath() {
       next.forEach((d) => d.classList.add("is-near"));
       near = next;
     };
+    // a How I work step is hovered (HowIWork.tsx): its dot on the line grows a little
+    const onFlowHover = (e: Event) => {
+      const at = (e as CustomEvent<{ x: number } | null>).detail;
+      groups.stations.forEach((el) => el.classList.remove("is-hover"));
+      if (!at) return;
+      const box = svg.getBoundingClientRect();
+      let best = -1;
+      marks.stations.forEach((st, i) => {
+        if (Math.abs(box.left + st.x - STATION_R - at.x) < 24 && (best < 0 || Math.abs(box.left + st.x - at.x) < Math.abs(box.left + marks.stations[best].x - at.x))) best = i;
+      });
+      if (best >= 0) groups.stations[best]?.classList.add("is-hover");
+    };
     const moved = () => (readerMoved.current = true);
     window.addEventListener("wheel", moved, { passive: true });
     window.addEventListener("touchmove", moved, { passive: true });
     window.addEventListener("keydown", moved);
     window.addEventListener("line-hit", onLineHit);
+    window.addEventListener("flow-hover", onFlowHover);
     window.addEventListener(CARRY, onCarry);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.visualViewport?.addEventListener("scroll", onScroll, { passive: true });
@@ -601,6 +614,7 @@ export function ReadingPath() {
       window.removeEventListener("touchmove", moved);
       window.removeEventListener("keydown", moved);
       window.removeEventListener("line-hit", onLineHit);
+      window.removeEventListener("flow-hover", onFlowHover);
       window.removeEventListener(CARRY, onCarry);
       window.clearTimeout(carryEnd);
       window.removeEventListener("scroll", onScroll);

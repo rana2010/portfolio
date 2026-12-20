@@ -500,12 +500,13 @@ export function Poky({
   // footer line, onto "Say hi!", then a couple of hops back on the line, where it stays (playBall.ts), then "Ask me
   // about Rana".
   // Scrolled back up mid-round: the round stops where Poky is and real physics takes over, so it keeps its speed and
-  // bounces on the line (moving with the page) until it settles; leaving the bottom and coming back plays the round again.
+  // bounces on the line (moving with the page) until it settles. The round plays once per visit to the page: the first
+  // time you reach the bottom, never again after scrolling up and back down.
   // Left resting up on the line, a later scroll drops it to the bottom of the screen.
   useEffect(() => {
     if (entrance !== "hero") return;
     let playing = false;
-    let armed = true; // a round plays once per visit to the bottom: leaving the bottom arms it again
+    let armed = true; // the round plays once: the first time you reach the bottom
     let inRound = false; // past the small hop: playBall moves it, and `live` says where it is
     let stop = () => {};
     const live = { x: 0, y: 0, vx: 0, vy: 0 };
@@ -569,7 +570,6 @@ export function Poky({
       stop = simulate(el, { vx: 0, vy: 0 }, [], () => go("resting"));
     };
     const onScroll = () => {
-      if (!atBottom()) armed = true;
       cut();
       drop();
       check();

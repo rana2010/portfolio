@@ -2692,6 +2692,7 @@ html.vt-theme .ds-hero__name, html.vt-theme .site-nav__theme svg { transition: t
 /* the hovered project's ring fills with orange */
 .reading-path__station { fill: var(--signal); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 400ms var(--ease-expo), transform 500ms var(--ease-expo); }
 .reading-path__station.is-on { opacity: 1; transform: none; }
+.reading-path__station.is-on.is-hover { transform: scale(1.7); transition: transform 280ms var(--ease-expo); } /* its How I work step is hovered (HowIWork.tsx) */
 .reading-path__station.is-on { animation: rp-pop 520ms var(--ease-expo); } /* a small pop when the line arrives */
 @keyframes rp-pop { 0% { transform: scale(0.3); } 55% { transform: scale(1.35); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -2762,15 +2763,13 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 }
 .home-flow li { display: flex; flex-direction: column; gap: 6px; }
 /* hovering a step: a small window above it with a screenshot of that step's work (HowIWork.tsx) */
-.home-flow__shot { position: absolute; bottom: calc(100% + 28px); z-index: 4; width: 240px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 14px 34px rgba(18, 18, 17, 0.18); pointer-events: none; opacity: 0; transform: translateY(10px) scale(0.96); transform-origin: 0 100%; transition: opacity 240ms var(--ease-expo), transform 400ms var(--ease-expo), left 400ms var(--ease-expo); }
-.home-flow__shot.is-on { opacity: 1; transform: none; }
+/* it just fades in where it is: no slide, no glide from step to step */
+.home-flow__shot { position: absolute; bottom: calc(100% + 28px); z-index: 4; width: 240px; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 14px 34px rgba(18, 18, 17, 0.18); pointer-events: none; opacity: 0; transition: opacity 220ms var(--ease-expo); }
+.home-flow__shot.is-on { opacity: 1; }
 .home-flow__shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transition: opacity 260ms var(--ease-expo); }
 .home-flow__shot img.is-shown { opacity: 1; }
 @media (hover: none) {
   .home-flow__shot { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-flow__shot { transition: opacity 200ms; }
 }
 .home-flow__tools {
   color: var(--signal);
