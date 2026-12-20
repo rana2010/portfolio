@@ -107,7 +107,9 @@ export function Poky({
         cancelAnimationFrame(track);
         window.removeEventListener("scroll", dropNow);
         go("resting");
-        later(300, () => now.current === "resting" && setTip("hello")); // a beat after it has landed and is still
+        // a beat after it has landed and is still, and only if you are still at the top: once you are scrolling down
+        // you are already doing what it would ask
+        later(300, () => now.current === "resting" && window.scrollY < 40 && setTip("hello"));
       };
       let scrolledFirst = false; // the reader scrolled before the entrance began
       let gone = false; // unmounted (or React's second mount in development) before the fonts were in

@@ -522,7 +522,8 @@ export function ReadingPath() {
         const gap = target - drawnSoFar;
         const glide = gap * (1 - Math.exp(-dt * GLIDE));
         const pen = Math.max(PEN_SPEED, Math.abs(scrollVel) * 3) * dt;
-        drawnSoFar = Math.abs(gap) < 0.5 ? target : drawnSoFar + Math.sign(glide) * Math.min(Math.abs(glide), pen);
+        drawnSoFar += Math.sign(glide) * Math.min(Math.abs(glide), pen);
+        if (Math.abs(target - drawnSoFar) < 1) drawnSoFar = target; // a glide never quite arrives: land on it
       }
       const drawn = drawnSoFar;
       drawnRef.current = drawn;
