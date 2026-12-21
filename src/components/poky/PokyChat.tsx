@@ -5,7 +5,6 @@ import { PokyFace } from "./PokyFace";
 import { askPoky, POKY_HELLO, type PokyMessage } from "./reply";
 import { LINKEDIN } from "./answers";
 
-const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const NEAR_BOTTOM = 80; // px: closer than this counts as "reading the latest"
 
 // Poky's words, with every "LinkedIn" in them as the link to Rana's profile
@@ -133,7 +132,6 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
                 </>
               ) : null}
             </p>
-            <time dateTime={new Date(m.at).toISOString()}>{time(m.at)}</time>
           </li>
         ))}
         {thinking ? (
@@ -174,8 +172,10 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
           enterKeyHint="send"
           autoComplete="off"
         />
-        <button type="submit" disabled={!draft.trim() || thinking}>
-          Send
+        <button type="submit" disabled={!draft.trim() || thinking} aria-label="Send">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2" />
+          </svg>
         </button>
       </form>
     </section>
