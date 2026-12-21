@@ -2709,6 +2709,16 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky-face .line { fill: none; stroke: var(--poky-eye, #141414); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .poky-face .shine-line { stroke: var(--poky-shine, #f2f0eb); stroke-width: 1.4; }
 .poky-face .pupils { transition: transform 120ms linear; }
+/* thinking: the eyes glance up left, then up right, and the three dots pop in one after another, like a typing indicator */
+.poky-face .think-eyes { animation: poky-ponder 2.4s ease-in-out infinite; }
+.poky-face .think-dot { transform-box: fill-box; transform-origin: center; animation: poky-think 1.2s ease-in-out infinite; }
+.poky-face .think-dot:nth-of-type(2) { animation-delay: 0.2s; }
+.poky-face .think-dot:nth-of-type(3) { animation-delay: 0.4s; }
+@keyframes poky-ponder { 0%, 100% { translate: -4px -1px; } 40%, 60% { translate: 4px -1px; } }
+@keyframes poky-think { 0%, 70%, 100% { opacity: 0.2; scale: 0.6; } 30% { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .poky-face .think-eyes, .poky-face .think-dot { animation: none; }
+}
 .poky-chat__mark { position: relative; display: grid; flex: none; }
 /* "psst, drag me": a small wiggle */
 .poky__ball.is-wiggling :is(.poky-mark, .poky-face) { animation: poky-wiggle 650ms var(--ease-expo); }

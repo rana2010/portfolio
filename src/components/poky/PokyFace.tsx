@@ -47,16 +47,18 @@ export function PokyFace() {
         <path d="M-12.5 3 Q-9 -3.5 -5.5 3 M5.5 3 Q9 -3.5 12.5 3" className="line" />
         <path d="M-3.8 8 Q0 14 3.8 8 Z" className="ink" />
       </g>
-      {/* thinking */}
+      {/* thinking: the eyes wander up left and right, and the dots pop in one after another (CSS) */}
       <g data-f="thinking">
-        <ellipse cx="-10" cy="-2" rx="3.1" ry="3.9" className="ink" />
-        <ellipse cx="8" cy="-2" rx="3.1" ry="3.9" className="ink" />
-        <circle cx="-10.8" cy="-3.8" r="1.2" className="shine" />
-        <circle cx="7.2" cy="-3.8" r="1.2" className="shine" />
-        <path d="M0 10.5 h4" className="line" />
-        <circle cx="30" cy="-30" r="1.6" className="shine" />
-        <circle cx="36" cy="-36" r="2.1" className="shine" />
-        <circle cx="43" cy="-42" r="2.6" className="shine" />
+        <g className="think-eyes">
+          <ellipse cx="-9" cy="-2" rx="3.1" ry="3.9" className="ink" />
+          <ellipse cx="9" cy="-2" rx="3.1" ry="3.9" className="ink" />
+          <circle cx="-9.8" cy="-3.8" r="1.2" className="shine" />
+          <circle cx="8.2" cy="-3.8" r="1.2" className="shine" />
+        </g>
+        <path d="M-2 10.5 h4" className="line" />
+        <circle cx="31" cy="-29" r="2.6" className="shine think-dot" />
+        <circle cx="39" cy="-36" r="3.3" className="shine think-dot" />
+        <circle cx="48" cy="-43" r="4" className="shine think-dot" />
       </g>
       {/* sleepy */}
       <g data-f="sleepy">
