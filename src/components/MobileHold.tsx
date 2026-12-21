@@ -20,8 +20,9 @@ export function usePhone() {
   return phone;
 }
 
-// Phones, until the mobile version is ready: a friendly holding page instead of the site. Poky says the full thing
-// lives on a computer, and the essentials are still here: a copyable link, the résumé, email and LinkedIn.
+// Phones, until the mobile version is ready: a friendly holding page instead of the site. Poky hops on a short stretch
+// of the site's dotted line, says the full thing lives on a computer, and the essentials are still here: a copyable
+// link, the résumé, email and LinkedIn.
 export function MobileHold() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -36,14 +37,14 @@ export function MobileHold() {
 
   return (
     <main className="mobile-hold">
-      <span className="mobile-hold__poky" data-face="happy" aria-hidden="true">
-        <PokyMark />
-        <PokyFace />
+      <span className="mobile-hold__stage" aria-hidden="true">
+        <span className="mobile-hold__line" />
+        <span className="mobile-hold__poky" data-face="happy">
+          <PokyMark />
+          <PokyFace />
+        </span>
       </span>
-      <p className="mobile-hold__label">Rana Ebrahim, product designer in Cairo, Egypt</p>
-      <h1 className="mobile-hold__title">
-        I make <em>research-backed</em> design decisions and ship prototypes in code.
-      </h1>
+      <h1 className="mobile-hold__label">Rana Ebrahim, product designer in Cairo, Egypt</h1>
       <p className="mobile-hold__note">The phone version is still in the oven. For now, the full site lives on a computer.</p>
       <div className="mobile-hold__actions">
         <button type="button" className="mobile-hold__primary" onClick={() => void copy()}>
