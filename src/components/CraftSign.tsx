@@ -4,7 +4,7 @@ import { asset } from "../asset";
 import { CRAFT_WORDS } from "./handwriting";
 
 // Home's sign-off: "Check out my handcrafted work." in Rana's own hand. The reading line (ReadingPath.tsx) runs along
-// the footer and hands over to a hand-drawn arrow, in the same pen, that points into the words. White; orange on hover,
+// the footer and stops just before the words, with no dot. White; orange on hover,
 // when a small window onto the Handcrafted page appears above it and slowly scrolls down the whole page (one tall
 // capture of it, public/work/craft-scroll.webp; the scroll itself is CSS).
 export function CraftSign() {
@@ -22,7 +22,6 @@ export function CraftSign() {
         onBlur={() => setPeeking(false)}
       >
         <svg className="craft-sign__words" viewBox={`${CRAFT_WORDS.x0} 0 ${CRAFT_WORDS.w} ${CRAFT_WORDS.h}`} role="img" aria-label="Check out my handcrafted work.">
-          <path className="craft-sign__arrow" d={CRAFT_WORDS.arrow} strokeWidth={CRAFT_WORDS.stroke} />
           <path fillRule="evenodd" d={CRAFT_WORDS.d} />
           <path d={CRAFT_WORDS.dot} />
         </svg>

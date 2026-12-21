@@ -17,15 +17,30 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
   const [away, setAway] = useState(false); // scrolled up from the latest message
-  // the face on the header's Poky: happy as the chat opens, thinking while it types a reply, chatting as the reply
-  // appears, then no face
+  // the header's Poky always has a face while the chat is open, one at a time:
+  //   happy     as the chat opens (1.4s)
+  //   thinking  while it works on a reply
+  //   chatting  as the reply appears (1.8s)
+  //   nearby    otherwise: eyes open, blinking every 3-5s; while the visitor types they look down at the field
   const [face, setFace] = useState<"happy" | "chatting" | null>("happy");
+  const [blink, setBlink] = useState(false);
   useEffect(() => {
     if (!face) return;
     const t = window.setTimeout(() => setFace(null), face === "happy" ? 1400 : 1800);
     return () => window.clearTimeout(t);
   }, [face, messages.length]);
-  const shownFace = thinking ? "thinking" : face;
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let t = 0;
+    const next = () => (t = window.setTimeout(() => (setBlink(true), (t = window.setTimeout(() => (setBlink(false), next()), 120))), 3000 + Math.random() * 2000));
+    next();
+    return () => window.clearTimeout(t);
+  }, []);
+  const shownFace = thinking ? "thinking" : face ?? (blink ? "blink" : "nearby");
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    mark.current?.querySelector(".pupils")?.setAttribute("transform", draft ? "translate(0 3)" : "translate(0 0)");
+  }, [draft]);
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -77,7 +92,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
     <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
         <span className="poky-chat__who">
-          <span className="poky-chat__mark" data-face={shownFace ?? undefined}>
+          <span className="poky-chat__mark" ref={mark} data-face={shownFace}>
             <PokyMark small />
             <PokyFace />
           </span>

@@ -1,14 +1,17 @@
 import { positionOf, reducedMotion, restOf } from "./stage";
 
 // Which face Poky shows (PokyFace.tsx), decided every frame from what it is really doing. Sets `data-face` on the ball
-// (no attribute = no face, the default) and moves the pupils. Highest wins:
+// (no attribute = no face: a plain ball) and moves the pupils. One face at a time; highest wins:
 //   held      while it is being dragged
 //   flying    moving fast (thrown or falling): over FLY px/s, until it slows below LAND px/s
 //   a cue     dizzy after a hard, fast landing (1s); happy when it lands on the dotted line, reaches "Say hi!", or on
-//             a cue from Poky.tsx ("I can talk too"); nearby looking up at a tip (pupils toward it)
+//             a cue from Poky.tsx ("I can talk too")
+//   happy     the cursor is on it (is-hovered, set in Poky.tsx): a click opens the chat
+//   at a tip  eyes open, looking up at its tip ("help me get to the bottom", "psst, drag me", "Ask Poky!")
 //   sleepy    after 45s with no interaction; the cursor coming near wakes it with a blink
 //   nearby    the cursor within 120px; the pupils follow it by up to 2px. It stays for 3.5s after the cursor leaves
 //   none      otherwise
+// While the chat is open the ball is hidden and the chat header's Poky has its own faces (PokyChat.tsx).
 // Eyes open (nearby) blink every 3-5s for 120ms. Reduced motion: the faces stay, but no blinking or pupil following.
 export type Face = "nearby" | "blink" | "held" | "flying" | "dizzy" | "happy" | "thinking" | "sleepy" | "chatting";
 export type FaceApi = { cue: (face: Face, ms: number, look?: { x: number; y: number }) => void; stop: () => void };
@@ -96,7 +99,12 @@ export function startFaces(el: HTMLElement): FaceApi {
     if (held) f = "held";
     else if (flying) f = "flying";
     else if (cue && t < cue.until) (f = cue.face), (look = cue.look ?? null);
-    else if (sleeping) f = "sleepy";
+    else if (state === "resting" && el.classList.contains("is-hovered")) f = "happy";
+    else if (state === "resting" && el.querySelector(".poky__tip:not(.is-leaving)")) {
+      f = "nearby";
+      look = { x: el.dataset.side === "right" ? 1.4 : -1.4, y: -1.4 }; // the tip sits on that side, a little above
+      sleeping = false;
+    } else if (sleeping) f = "sleepy";
     else if (state === "resting" && t - lastNear < STAY) f = "nearby";
     else f = null;
     if (cue && t >= cue.until) cue = null;

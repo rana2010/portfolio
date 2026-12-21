@@ -15,13 +15,14 @@ import { entranceWanted } from "../heroIntro";
 
 // Poky: Rana's AI chat, as a ball. One set of states drives everything (see the design system):
 //
-//   state     | what it is                                  | core (black ball + waves) | tip
-//   ----------|---------------------------------------------|---------------------------|-----------
-//   waiting   | before the entrance                         | hidden (not on screen)    | none
-//   entering  | dribbled in from the left                   | off                       | none
-//   resting   | still, on the floor or a piece              | ON with a tip or on hover | Ask / Drag
-//   moving    | dragged, thrown, flying, jumping            | off                       | none
-//   chatting  | chat open; the ball hides, mark in header   | ON (in the header)        | none
+//   state     | what it is                                  | tip
+//   ----------|---------------------------------------------|-----------
+//   waiting   | before the entrance                         | none
+//   entering  | dribbled in from the left                   | none
+//   resting   | still, on the floor or a piece              | Ask / Drag
+//   moving    | dragged, thrown, flying, jumping            | none
+//   chatting  | chat open; the ball hides, mark in header   | none
+// Its face follows what it is doing (faceController.ts on the ball, PokyChat.tsx in the chat header).
 //
 // Tips: on Home, after the end round it settles on the line and shows "Ask Poky!" (no "Drag Poky!" there).
 // Elsewhere: "Ask Poky!" on entrance; after settling "Ask me about Rana", then 5s later "Drag Poky!"; "Drag Poky!"
@@ -129,8 +130,6 @@ export function Poky({
     visit.dragTips += 1;
     setTip("drag");
     if (!reducedMotion()) setWiggle(true);
-    const toTip = ball.current?.dataset.side === "right" ? 1 : -1; // the tip sits on that side of the ball
-    faces.current?.cue("nearby", DRAG_TIP_MS, { x: 1.4 * toTip, y: -1.4 });
   };
   useEffect(() => {
     if (!wiggle) return;
@@ -738,7 +737,6 @@ export function Poky({
     };
   }, [entrance, state]);
 
-  const core = state === "resting" && (!!tip || hover);
   return (
     <div className="poky">
       {state === "chatting" ? <PokyChat starters={starters} onClose={() => (go("resting"), ball.current?.focus())} /> : null}
@@ -746,7 +744,7 @@ export function Poky({
         ref={ball}
         type="button"
         data-state={state}
-        className={["poky__ball", landed && "is-in is-landed", core && "is-talking", wiggle && "is-wiggling"].filter(Boolean).join(" ")}
+        className={["poky__ball", landed && "is-in is-landed", state === "resting" && hover && "is-hovered", wiggle && "is-wiggling"].filter(Boolean).join(" ")}
         hidden={state === "chatting"}
         aria-label="Ask Poky"
         aria-expanded={state === "chatting"}
