@@ -1132,10 +1132,10 @@ body { font-family: var(--font-sans); }
 }
 .site-footer__base p, .site-footer__base a { font-size: var(--t-label); line-height: var(--lh-label); }
 /* Home's sign-off (CraftSign.tsx): "My hand crafted work." in Rana's hand, on the base line at its right end; white,
-   orange on hover. The M's entry stroke (61.7 of the drawing's 160 units down, 836.4 wide: 98.3 from the bottom) sits on
+   orange on hover. The M's entry stroke (65.1 of the drawing's 160 units down, 826.4 wide: 94.9 from the bottom) sits on
    the reading line, which stops just before it. */
 .site-footer__base { position: relative; }
-.site-footer__base .craft-sign { --sign-w: clamp(250px, 23vw, 330px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 98.3 / 836.4); width: var(--sign-w); margin: 0; }
+.site-footer__base .craft-sign { --sign-w: clamp(220px, 20vw, 290px); position: absolute; right: 0; bottom: calc(100% - var(--sign-w) * 94.9 / 826.4); width: var(--sign-w); margin: 0; }
 .site-footer__base .craft-sign__link { position: relative; display: block; color: var(--ink); transition: color 300ms var(--ease-expo); }
 .site-footer__base .craft-sign__link:hover, .site-footer__base .craft-sign__link:focus-visible { color: var(--signal); }
 .craft-sign__link:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; border-radius: 6px; }
@@ -1156,7 +1156,7 @@ body { font-family: var(--font-sans); }
 }
 /* phones: the line is too short to share, so the words get their own row under the name */
 @media (max-width: 640px) {
-  .site-footer__base .craft-sign { --sign-w: min(100%, 260px); position: static; }
+  .site-footer__base .craft-sign { --sign-w: min(100%, 240px); position: static; }
 }
 /* ---------- Home ---------- */
 .home-ds {
