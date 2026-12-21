@@ -51,16 +51,20 @@ const TIPS = {
   talk: "I can talk too",
   about: "Ask me about Rana",
   hello: "help me get to the bottom",
+  idle: "Take your time. I live here.",
 };
 type Tip = keyof typeof TIPS;
 const IDLE_MS = 10000;
 const TIP_MS = 6000;
 const DRAG_TIP_MS = 4000;
 const UNTOUCHED_MS = 8000; // Poky resting and untouched this long: the "drag me" hint (or "I can talk too" on touch)
+const QUIET_MS = 30000; // no input at all this long: now and then, "Take your time. I live here."
+const WHEE_SPEED = 900; // px/s: a throw at least this fast can make Poky shout "whee!"
 
 // hints across the whole visit (every page): "psst, drag me" at most twice and never on touch screens, "I can talk too"
-// once; all hints stop once the visitor has both dragged Poky and opened the chat
-const visit = { dragTips: 0, talked: false, dragged: false, chatted: false };
+// once; all hints stop once the visitor has both dragged Poky and opened the chat. Now and then, for fun: "whee!" on a
+// fast throw (1 in 4, at most twice a visit) and "Take your time. I live here." after a quiet spell (1 in 2, once a visit)
+const visit = { dragTips: 0, talked: false, dragged: false, chatted: false, whees: 0, quietSaid: false };
 const hintsOver = () => visit.dragged && visit.chatted;
 const touchOnly = () => window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
@@ -82,6 +86,7 @@ export function Poky({
   const [tip, setTip] = useState<Tip | null>(null);
   const [hover, setHover] = useState(false);
   const [note, setNote] = useState("");
+  const [whee, setWhee] = useState(false); // "whee!" while it flies from a fast throw
   const now = useRef<State>("waiting");
   now.current = state;
   const mustLeave = useRef(false); // after a move, the mouse has to leave Poky once before hover counts
@@ -561,6 +566,11 @@ export function Poky({
       canStart: () => now.current === "resting",
       onStart: () => ((visit.dragged = true), go("moving")),
       onEnd: () => (go("resting"), window.setTimeout(talkTip, 300)), // after the first throw: "I can talk too"
+      onThrow: (speed) => {
+        if (speed < WHEE_SPEED || visit.whees >= 2 || Math.random() > 0.25) return;
+        visit.whees += 1;
+        setWhee(true);
+      },
     });
   }, [landed]);
 
@@ -587,6 +597,37 @@ export function Poky({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => (window.removeEventListener("scroll", onScroll), stop());
   }, [landed, entrance]);
+
+  // "whee!": shown for a moment while it flies; the bubble keeps its side so it doesn't flip mid-air
+  useEffect(() => {
+    const el = ball.current;
+    if (!whee || !el) return;
+    el.dataset.sideLock = "1";
+    const t = window.setTimeout(() => setWhee(false), 1100);
+    return () => {
+      window.clearTimeout(t);
+      delete el.dataset.sideLock;
+    };
+  }, [whee]);
+
+  // a quiet spell (no input for QUIET_MS) while Poky rests with nothing to say: now and then, "Take your time. I live here."
+  useEffect(() => {
+    if (!landed) return;
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      if (visit.quietSaid) return;
+      timer = window.setTimeout(() => {
+        if (visit.quietSaid || now.current !== "resting" || tipNow.current || document.hidden) return;
+        visit.quietSaid = true; // one roll a visit: half the time it stays quiet
+        if (Math.random() < 0.5) setTip("idle");
+      }, QUIET_MS);
+    };
+    const events = ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, arm, { passive: true }));
+    arm();
+    return () => (window.clearTimeout(timer), events.forEach((e) => window.removeEventListener(e, arm)));
+  }, [landed]);
 
   // idle
   useEffect(() => {
@@ -752,6 +793,11 @@ export function Poky({
       >
         <PokyMark />
         <PokyFace />
+        {whee && state === "moving" && !shownTip ? (
+          <span className="poky__tip" role="status">
+            whee!
+          </span>
+        ) : null}
         {shownTip ? (
           <span className={shownTip.leaving ? "poky__tip is-leaving" : "poky__tip"} role="status">
             {shownTip.tip === "note" ? note : TIPS[shownTip.tip]}

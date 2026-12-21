@@ -351,7 +351,7 @@ export const TOPICS: Topic[] = [
   },
   {
     id: "offtopic",
-    words: [/\bweather\b/, /\bjoke\b/, /\bsing\b/, /\bpoem\b/, /\brecipe\b/, /\bfootball\b|\bsoccer\b/, /\bmovie\b/, /\bmeaning of life\b/, /\bfavou?rite (food|color|colour)\b/],
+    words: [/\bweather\b/, /\bsing\b/, /\bpoem\b/, /\brecipe\b/, /\bfootball\b|\bsoccer\b/, /\bmovie\b/, /\bmeaning of life\b/, /\bfavou?rite (food|color|colour)\b/],
     answer: "That's outside what I know. Try me on Rana's work: Pulse, the CS Analytics Bot, or how she researches.",
     next: ["What did Rana design at noon?", "How does the CS Analytics Bot work?"],
   },
@@ -368,13 +368,19 @@ export const TOPICS: Topic[] = [
     link: MAIL,
   },
   {
+    id: "joke",
+    words: [/\bjokes?\b/, /\bfunny\b/, /\bmake me laugh\b/],
+    answer: "A stakeholder walks into a bar. Asks if the bar can be bigger.",
+    next: ["Who is Rana?", "How does she work?"],
+  },
+  {
     id: "bye",
     words: [/\b(bye|goodbye|see you|later|cya)\b/],
     answer: "See you.",
   },
 ];
 
-export const UNKNOWN = "I don't actually know that. Better to ask Rana on LinkedIn than have me guess.";
+export const UNKNOWN = "I don't actually know that. Better to ask Rana on LinkedIn than have me guess. I can tell you a joke though.";
 export const ERROR = `Something went wrong on my side. You can still reach Rana at ${EMAIL}.`;
 
 // pick the topic whose words match best; ties go to the earlier, more specific topic

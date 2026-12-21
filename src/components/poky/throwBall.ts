@@ -9,7 +9,7 @@ export const CARRY = "poky-carry";
 // with a soft lag and never leaves the screen. A plain click still opens the chat.
 export function makeThrowable(
   el: HTMLElement,
-  hooks: { canStart: () => boolean; onStart: () => void; onEnd: () => void },
+  hooks: { canStart: () => boolean; onStart: () => void; onEnd: () => void; onThrow?: (speed: number) => void },
 ) {
   let start: { x: number; y: number; dx: number; dy: number; id: number } | null = null;
   let dragging = false;
@@ -81,6 +81,7 @@ export function makeThrowable(
     const cap = (v: number) => Math.max(-3000, Math.min(3000, v)); // lively, never wild
     const vx = dt ? cap((b.x - a.x) / dt) : 0;
     const vy = dt ? cap((b.y - a.y) / dt) : 0;
+    hooks.onThrow?.(Math.hypot(vx, vy));
     inFlight = true;
     stop = simulate(el, { vx, vy }, playPlatforms(), () => ((inFlight = false), hooks.onEnd()));
   };
