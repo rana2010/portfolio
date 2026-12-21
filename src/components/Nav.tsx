@@ -5,7 +5,7 @@ import { playBall } from "./ball/playBall";
 import { asset } from "../asset";
 import { ContactMenu } from "./ContactMenu";
 
-const RESUME = "/Rana_Ebrahim_resume.pdf"; // the current resume (Rana, 17 Dec, 12:17)
+export const RESUME = "/Rana_Ebrahim_resume.pdf"; // the current resume (Rana, 17 Dec, 12:17)
 
 export function Nav() {
   const { theme, toggle } = useTheme();

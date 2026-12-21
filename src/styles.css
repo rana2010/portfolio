@@ -2695,15 +2695,15 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky__ball.is-near .poky-face { scale: 1.025 0.975; }
 .poky__ball:active .poky-face { scale: 1.06 0.94; }
 .poky-face [data-f] { opacity: 0; } /* faces swap at once, like a cartoon: a fade would show two faces at a time */
-:is(.poky__ball, .poky-chat__mark)[data-face="nearby"] [data-f="nearby"],
-:is(.poky__ball, .poky-chat__mark)[data-face="blink"] [data-f="blink"],
-:is(.poky__ball, .poky-chat__mark)[data-face="held"] [data-f="held"],
-:is(.poky__ball, .poky-chat__mark)[data-face="flying"] [data-f="flying"],
-:is(.poky__ball, .poky-chat__mark)[data-face="dizzy"] [data-f="dizzy"],
-:is(.poky__ball, .poky-chat__mark)[data-face="happy"] [data-f="happy"],
-:is(.poky__ball, .poky-chat__mark)[data-face="thinking"] [data-f="thinking"],
-:is(.poky__ball, .poky-chat__mark)[data-face="sleepy"] [data-f="sleepy"],
-:is(.poky__ball, .poky-chat__mark)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="nearby"] [data-f="nearby"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="blink"] [data-f="blink"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="held"] [data-f="held"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="flying"] [data-f="flying"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="dizzy"] [data-f="dizzy"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="happy"] [data-f="happy"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="thinking"] [data-f="thinking"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="sleepy"] [data-f="sleepy"],
+:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
 .poky-face .ink { fill: var(--poky-eye, #141414); }
 .poky-face .shine { fill: var(--poky-shine, #f2f0eb); }
 .poky-face .line { fill: none; stroke: var(--poky-eye, #141414); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -3306,3 +3306,16 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .contact-menu__panel { animation: none; }
 }
+
+/* ---------- Phones, for now (MobileHold.tsx): a holding page until the mobile version is ready ---------- */
+.mobile-hold { display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 100svh; padding: 48px 24px calc(48px + env(safe-area-inset-bottom)); }
+.mobile-hold__poky { position: relative; display: grid; width: 30px; margin-bottom: 8px; animation: mobile-hold-hop 2.6s var(--ease-expo) infinite; }
+@keyframes mobile-hold-hop { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-14px); } 80% { transform: none; } 86% { transform: translateY(-5px); } 92% { transform: none; } }
+.mobile-hold__label { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); font-weight: 500; }
+.mobile-hold__title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: clamp(30px, 8.6vw, 40px); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; }
+.mobile-hold__title em { color: var(--signal); font-style: normal; font-weight: 400; }
+.mobile-hold__note { margin: 4px 0 0; color: var(--body); font-size: var(--t-body); line-height: var(--lh-body); }
+.mobile-hold__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mobile-hold__actions a, .mobile-hold__actions button { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--t-small); text-decoration: none; cursor: pointer; }
+.mobile-hold__actions .mobile-hold__primary { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+@media (prefers-reduced-motion: reduce) { .mobile-hold__poky { animation: none; } }
