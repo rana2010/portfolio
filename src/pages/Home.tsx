@@ -7,6 +7,7 @@ import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 import { WEB } from "../components/heroIntro";
+import { InkMark } from "../components/InkMark";
 
 const career = [
   { company: "noon", years: "Jan 2025 – Present" },
@@ -52,7 +53,7 @@ export function Home() {
           <h2 className="sr-only">About</h2>
           <div className="home-about__body">
             <p className="home-about__big">
-              I start with the job to be done, then how it should feel to do it. I began with ink and paper; now I design products and build them with AI.
+              I start with the job to be done, then how it should feel to do it. I began with <InkMark>ink and paper</InkMark>; now I design products and build them with AI.
               <span className="home-about__q">A question always running in the back of my head: how much can I hand over to AI before I lose my taste?</span>
             </p>
 
