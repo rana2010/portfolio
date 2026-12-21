@@ -2756,11 +2756,9 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky-chat__typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes poky-typing { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
 .poky-chat__list li.poky-chat__chips { margin-top: -6px; } /* suggestions are part of the conversation and scroll with it; they sit close under the reply */
-.poky-chat__chipbox { display: flex; flex-direction: column; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
-.poky-chat__chips button { padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--body); font: inherit; font-size: var(--t-label); line-height: var(--lh-label); text-align: left; cursor: pointer; transition: background-color 160ms var(--ease-expo), color 160ms var(--ease-expo); }
-.poky-chat__chips button + button { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 7%, transparent); } /* a hairline between rows */
-.poky-chat__chips button:hover, .poky-chat__chips button:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); box-shadow: none; outline: none; }
-.poky-chat__chips button:hover + button, .poky-chat__chips button:focus-visible + button { box-shadow: none; }
+.poky-chat__chipbox { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } /* one under the other, each outlined */
+.poky-chat__chips button { padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 999px; background: none; color: var(--body); font: inherit; font-size: var(--t-label); line-height: var(--lh-label); text-align: left; cursor: pointer; transition: border-color 160ms var(--ease-expo), color 160ms var(--ease-expo); }
+.poky-chat__chips button:hover, .poky-chat__chips button:focus-visible { border-color: var(--soft); color: var(--ink); outline: none; }
 .poky-chat__latest { position: absolute; left: 50%; bottom: 58px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 10px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, var(--bg)); color: var(--muted); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; transform: translateX(-50%); box-shadow: 0 0 0 1px var(--line), 0 4px 10px rgba(10, 10, 10, 0.12); animation: poky-pop 240ms var(--ease-expo); transition: color 160ms var(--ease-expo); }
 .poky-chat__latest:hover { color: var(--ink); }
 .poky-chat__latest svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -2772,8 +2770,9 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky-chat__form input { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--t-small); }
 .poky-chat__form input::placeholder { color: var(--muted); }
 .poky-chat__form input:focus { outline: none; }
-.poky-chat__form button { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: inherit; font-size: var(--t-label); font-weight: 500; cursor: pointer; }
+.poky-chat__form button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); cursor: pointer; } /* an arrow, not a word */
 .poky-chat__form button:disabled { opacity: 0.3; cursor: default; }
+.poky-chat__form button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 640px) {
   .poky { right: 16px; bottom: 16px; }
 }

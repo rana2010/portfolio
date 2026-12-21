@@ -147,7 +147,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
         ) : null}
         {chips.length ? (
           <li className="poky-chat__chips">
-            {/* the suggestions sit together in one box; the reply's time moves under them */}
+            {/* the suggestions stack together under the reply; the reply's time moves under them */}
             <div className="poky-chat__chipbox" role="group" aria-label="Suggested questions">
               {chips.map((q) => (
                 <button key={q} type="button" onClick={() => void ask(q)}>
@@ -178,8 +178,10 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
           enterKeyHint="send"
           autoComplete="off"
         />
-        <button type="submit" disabled={!draft.trim() || thinking}>
-          Send
+        <button type="submit" disabled={!draft.trim() || thinking} aria-label="Send">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2" />
+          </svg>
         </button>
       </form>
     </section>
