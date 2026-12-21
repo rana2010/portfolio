@@ -3353,6 +3353,3 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .mobile-hold__actions .mobile-hold__primary { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .mobile-hold__foot { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); }
 @media (prefers-reduced-motion: reduce) { .mobile-hold__line, .mobile-hold__device img { animation: none; } }
-
-/* Poky's portal into a case study (pokyPortal.ts): a circle in Poky's colour, above everything */
-.poky-portal { position: fixed; inset: 0; z-index: 10000; pointer-events: none; }

@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { pokyPortal } from "./poky/pokyPortal";
+import { Link } from "react-router-dom";
 
 export type Work = {
   key: string;
@@ -20,7 +19,6 @@ const SECONDS_PER_SCREEN = 2.2; // the glide keeps the same reading speed whatev
 // motion it comes into focus and stays at the top.
 export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
   const [peeking, setPeeking] = useState(false);
-  const navigate = useNavigate();
   const tall = item.shot.h / item.shot.w; // the capture's height / width
   const screens = tall / FRAME; // how many windows tall the capture is
   const glide = { "--travel": `${((1 - FRAME / tall) * -100).toFixed(2)}%`, "--glide": `${((screens - 1) * SECONDS_PER_SCREEN).toFixed(1)}s` } as CSSProperties;
@@ -35,13 +33,6 @@ export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
         onPointerLeave={() => setPeeking(false)}
         onFocus={() => setPeeking(true)}
         onBlur={() => setPeeking(false)}
-        onClick={(e) => {
-          // a plain click: Poky's portal into the case study (new tab, cmd-click and so on behave as usual)
-          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          e.preventDefault();
-          const card = e.currentTarget.getBoundingClientRect();
-          pokyPortal(() => navigate(item.to), card);
-        }}
       >
         <span className={["work-card__frame", peeking && "is-peeking"].filter(Boolean).join(" ")}>
           <img className="work-card__screen" style={glide} src={item.shot.src} width={item.shot.w} height={item.shot.h} alt={item.alt} loading="lazy" decoding="async" />
