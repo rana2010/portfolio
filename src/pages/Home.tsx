@@ -51,7 +51,9 @@ export function Home() {
         <section className="home-about" id="about">
           <h2 className="sr-only">About</h2>
           <div className="home-about__body">
-            <p className="home-about__big">I start with the job to be done, then how it should feel to do it. Sweating the details is what gives the final polish.</p>
+            <p className="home-about__big">
+              I start with the job to be done, then how it should feel to do it. I began with ink and paper; now I design products and build them with AI. A question always running in the back of my head: how much can I hand over to AI before I lose my taste?
+            </p>
 
             <ol className="home-career">
               {career.map((job) => (
