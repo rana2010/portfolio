@@ -6,7 +6,7 @@ export const work: Work[] = [
     name: "Pulse",
     to: "/work/pulse",
     description: "Everything agents need in one workspace, and 20% lower handling\u00a0time",
-    shot: { src: "/work/pulse-scroll.webp", w: 960, h: 2400 },
+    shot: { src: "/work/pulse-scroll.webp", w: 1800, h: 4500 },
     alt: "A preview of the Pulse case study page",
   },
   {
@@ -14,7 +14,7 @@ export const work: Work[] = [
     name: "CS Analytics Bot",
     to: "/work/analyst",
     description: "Ask your support data a question. Try the live\u00a0demo",
-    shot: { src: "/work/analyst-scroll.webp", w: 960, h: 1444 },
+    shot: { src: "/work/analyst-scroll.webp", w: 1800, h: 2708 },
     alt: "A preview of the CS Analytics Bot case study page",
   },
   {
@@ -22,7 +22,7 @@ export const work: Work[] = [
     name: "Ticket Creation",
     to: "/work/echo",
     description: "Three versions to get a form agents can fill\u00a0mid-call",
-    shot: { src: "/work/echo-scroll.webp", w: 960, h: 1907 },
+    shot: { src: "/work/echo-scroll.webp", w: 1800, h: 3576 },
     alt: "A preview of the Ticket Creation case study page",
   },
 ];
