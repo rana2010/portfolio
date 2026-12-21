@@ -133,7 +133,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
                 </>
               ) : null}
             </p>
-            <time dateTime={new Date(m.at).toISOString()}>{time(m.at)}</time>
+            {i === messages.length - 1 && chips.length ? null : <time dateTime={new Date(m.at).toISOString()}>{time(m.at)}</time>}
           </li>
         ))}
         {thinking ? (
@@ -146,12 +146,16 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
           </li>
         ) : null}
         {chips.length ? (
-          <li className="poky-chat__chips" aria-label="Suggested questions">
-            {chips.map((q) => (
-              <button key={q} type="button" onClick={() => void ask(q)}>
-                {q}
-              </button>
-            ))}
+          <li className="poky-chat__chips">
+            {/* the suggestions sit together in one box; the reply's time moves under them */}
+            <div className="poky-chat__chipbox" role="group" aria-label="Suggested questions">
+              {chips.map((q) => (
+                <button key={q} type="button" onClick={() => void ask(q)}>
+                  {q}
+                </button>
+              ))}
+            </div>
+            <time dateTime={new Date(last.at).toISOString()}>{time(last.at)}</time>
           </li>
         ) : null}
       </ol>
