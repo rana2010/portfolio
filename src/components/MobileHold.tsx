@@ -225,13 +225,13 @@ export function MobileHold() {
           <PokyFace />
         </span>
       </span>
-      {/* a teaser of what waits on a computer: an iPad and a phone slowly scrolling through the Pulse case study */}
+      {/* a teaser: an iPad and a phone slowly scrolling down the Pulse case study (captured at their own widths) */}
       <span className="mobile-hold__devices" aria-hidden="true">
         <span className="mobile-hold__device is-ipad">
-          <img src={asset("/work/pulse-scroll.webp")} alt="" decoding="async" />
+          <img src={asset("/work/pulse-ipad.webp")} alt="" decoding="async" />
         </span>
         <span className="mobile-hold__device is-phone">
-          <img src={asset("/work/pulse-scroll.webp")} alt="" decoding="async" />
+          <img src={asset("/work/pulse-phone.webp")} alt="" decoding="async" />
         </span>
       </span>
       <p className="mobile-hold__note">The phone version is still in the oven. For now, the full site lives on a computer.</p>

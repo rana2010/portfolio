@@ -3323,18 +3323,25 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 @keyframes mobile-hold-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .mobile-hold__poky { position: absolute; left: 0; top: 0; display: grid; transform: translate(-80px, 0); transform-origin: 50% 100%; will-change: transform; }
 .poky-mark.is-big { width: 52px; height: 52px; }
-/* the teaser: an iPad with a phone in front of it, both slowly scrolling the Pulse case study (desktop capture) */
-.mobile-hold__devices { position: relative; display: block; flex: none; width: 210px; height: 168px; margin: 4px 0 6px; }
-.mobile-hold__device { --screen-h: 140px; position: absolute; display: block; overflow: hidden; border: 5px solid var(--surface); border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 1px var(--line-strong), 0 14px 30px rgba(0, 0, 0, 0.35); }
-.mobile-hold__device.is-ipad { left: 0; top: 0; width: 160px; height: var(--screen-h); }
-.mobile-hold__device.is-phone { --screen-h: 118px; right: 0; bottom: 0; width: 62px; height: var(--screen-h); border-width: 4px; border-radius: 13px; }
-.mobile-hold__device img { display: block; width: 100%; height: auto; animation: mobile-hold-scroll 16s ease-in-out infinite alternate; }
-.mobile-hold__device.is-phone img { animation-delay: -5s; } /* out of step with the iPad, so they don't move as one */
-@keyframes mobile-hold-scroll { 0%, 8% { transform: translateY(0); } 92%, 100% { transform: translateY(calc(-100% + var(--screen-h))); } }
+/* the teaser: an iPad with a phone in front of it, each scrolling down the Pulse case study as it looks on that device
+   (real captures at 820 and 390 wide). It scrolls down only: at the end it fades, jumps back to the top and starts again */
+.mobile-hold__devices { position: relative; display: block; flex: none; width: 196px; height: 196px; margin: 4px 0 6px; }
+.mobile-hold__device { --screen-h: 180px; position: absolute; display: block; overflow: hidden; border: 5px solid var(--surface); border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 1px var(--line-strong), 0 14px 30px rgba(0, 0, 0, 0.35); }
+.mobile-hold__device.is-ipad { left: 0; top: 0; width: 125px; height: var(--screen-h); } /* 820 x 1180 */
+.mobile-hold__device.is-phone { --screen-h: 124px; right: 0; bottom: 0; width: 57px; height: var(--screen-h); border-width: 4px; border-radius: 13px; } /* 390 x 844 */
+.mobile-hold__device img { display: block; width: 100%; height: auto; animation: mobile-hold-scroll 18s linear infinite; }
+.mobile-hold__device.is-phone img { animation-delay: -6s; } /* out of step with the iPad, so they don't move as one */
+@keyframes mobile-hold-scroll {
+  0%, 6% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; transform: translateY(calc(-100% + var(--screen-h))); }
+  95% { opacity: 0; transform: translateY(calc(-100% + var(--screen-h))); }
+  96% { opacity: 0; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(0); }
+}
 @media (min-width: 641px) {
-  .mobile-hold__devices { width: 300px; height: 232px; }
-  .mobile-hold__device.is-ipad { --screen-h: 200px; width: 230px; }
-  .mobile-hold__device.is-phone { --screen-h: 160px; width: 84px; }
+  .mobile-hold__devices { width: 262px; height: 262px; }
+  .mobile-hold__device.is-ipad { --screen-h: 240px; width: 167px; }
+  .mobile-hold__device.is-phone { --screen-h: 166px; width: 77px; }
 }
 .mobile-hold__note { max-width: 36ch; margin: 0; color: var(--ink); font-size: var(--t-h4); line-height: var(--lh-h4); text-wrap: balance; }
 .mobile-hold__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
