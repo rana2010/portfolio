@@ -3331,16 +3331,17 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 .mobile-hold__device.is-phone { --screen-h: 124px; right: 0; bottom: 0; width: 57px; height: var(--screen-h); border-width: 4px; border-radius: 13px; } /* 390 x 844 */
 .mobile-hold__device img { display: block; width: 100%; height: auto; animation: mobile-hold-scroll 20s ease-in-out infinite; }
 .mobile-hold__device.is-phone img { animation-delay: -6s; } /* out of step with the iPad, so they don't move as one */
-@keyframes mobile-hold-scroll { /* like someone reading: scroll a bit, pause, scroll on down; then fade and start over */
-  0%, 6% { opacity: 1; transform: translateY(0); }
-  14%, 22% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.2)); }
-  30%, 38% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.4)); }
-  46%, 54% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.6)); }
-  62%, 70% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.8)); }
-  78%, 88% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 1)); }
-  94% { opacity: 0; transform: translateY(calc((-100% + var(--screen-h)) * 1)); }
-  95% { opacity: 0; transform: translateY(0); }
-  100% { opacity: 1; transform: translateY(0); }
+@keyframes mobile-hold-scroll { /* the page moves down the screen in steps (move a bit, pause, move on); then it fades and starts over */
+  0%, 6% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 1)); }
+  14%, 22% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.8)); }
+  30%, 38% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.6)); }
+  46%, 54% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.4)); }
+  62%, 70% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 0.2)); }
+  78%, 88% { opacity: 1; transform: translateY(0); }
+  94% { opacity: 0; transform: translateY(0); }
+  95% { opacity: 0; transform: translateY(calc((-100% + var(--screen-h)) * 1)); }
+  100% { opacity: 1; transform: translateY(calc((-100% + var(--screen-h)) * 1)); }
+}
 }
 @media (min-width: 641px) {
   .mobile-hold__devices { width: 340px; height: 352px; }
