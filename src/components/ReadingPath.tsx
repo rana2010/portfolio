@@ -171,7 +171,7 @@ export function ReadingPath() {
       };
 
       const baseB = unfade(base, box(base)!);
-      // Home: the floor ends just before "My Hand Crafted Work.", level with the M's entry stroke (CraftSign.tsx)
+      // Home: the floor ends just before "My hand crafted work.", level with the M's entry stroke (CraftSign.tsx)
       const wordsRaw = box(document.querySelector(".craft-sign__words"));
       const words = wordsRaw ? unfade(base, wordsRaw) : null; // the base line fades in with its words
       const ink = words && W > PHONE && {

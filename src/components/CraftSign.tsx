@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { asset } from "../asset";
 import { CRAFT_WORDS } from "./handwriting";
 
-// Home's sign-off: "My Hand Crafted Work." in Rana's own hand. The reading line (ReadingPath.tsx) runs along
+// Home's sign-off: "My hand crafted work." in Rana's own hand. The reading line (ReadingPath.tsx) runs along
 // the footer and stops just before the words, with no dot. White; orange on hover,
 // when a small window onto the Handcrafted page appears above it and slowly scrolls down the whole page (one tall
 // capture of it, public/work/craft-scroll.webp; the scroll itself is CSS).
