@@ -3342,7 +3342,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   95% { opacity: 0; transform: translateY(0); }
   100% { opacity: 1; transform: translateY(0); }
 }
-}
 @media (min-width: 641px) {
   .mobile-hold__devices { width: 340px; height: 352px; }
   .mobile-hold__device.is-ipad { --screen-h: 330px; width: 229px; border-width: 7px; border-radius: 20px; }
