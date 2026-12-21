@@ -1250,12 +1250,11 @@ body { font-family: var(--font-sans); }
   color: var(--ink);
   letter-spacing: -0.01em;
 }
-/* "ink and paper": a light, crinkly hand-drawn underline in the headline's orange that draws itself in once (InkMark.tsx) */
+/* "ink and paper": a light, crinkly hand-drawn underline in the headline's orange that draws as you scroll (InkMark.tsx) */
 .ink-mark { position: relative; white-space: nowrap; }
 .ink-mark__pen { position: absolute; left: -3%; bottom: -0.34em; width: 106%; height: 0.5em; overflow: visible; pointer-events: none; }
-.ink-mark__pen path { fill: none; stroke: var(--signal-display); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s; }
-.ink-mark.is-drawn .ink-mark__pen path { stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: reduce) { .ink-mark__pen path { stroke-dashoffset: 0; transition: none; } }
+.ink-mark__pen path { fill: none; stroke: var(--signal-display); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; } /* InkMark.tsx draws it with the scroll */
+@media (prefers-reduced-motion: reduce) { .ink-mark__pen path { stroke-dashoffset: 0; } }
 .home-about__q { display: block; margin-top: 14px; color: var(--muted); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); letter-spacing: 0; }
 .home-about__body > p:not(.home-about__big):not(.home-about__tools) {
   max-width: var(--reading-width);
