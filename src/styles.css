@@ -3308,17 +3308,17 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 }
 
 /* ---------- Phones and iPads, for now (MobileHold.tsx): a holding page until the mobile version is ready ---------- */
-.mobile-hold { display: flex; flex-direction: column; gap: 16px; min-height: 100svh; padding: 40px 24px calc(28px + env(safe-area-inset-bottom)); }
-/* the star: Poky hopping along a wavy stretch of the dotted line, which draws in from the left */
-.mobile-hold__stage { position: relative; display: block; flex: 1; min-height: 260px; max-height: 52svh; margin: auto -24px 8px; overflow: hidden; }
+/* centred: Poky's stage fills the middle, the note and buttons sit under it, the name at the bottom */
+.mobile-hold { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 100svh; padding: 32px 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; }
+.mobile-hold__stage { position: relative; display: block; flex: 1; width: calc(100% + 48px); min-height: 300px; max-height: 58svh; margin: auto -24px 0; overflow: hidden; }
 .mobile-hold__line { position: absolute; inset: 0; overflow: visible; animation: mobile-hold-draw 1.6s var(--ease-expo) both; }
 .mobile-hold__line path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
 @keyframes mobile-hold-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.mobile-hold__poky { position: absolute; left: 0; top: 0; display: grid; transform-origin: 50% 100%; will-change: transform; }
+.mobile-hold__poky { position: absolute; left: 0; top: 0; display: grid; transform: translate(-80px, 0); transform-origin: 50% 100%; will-change: transform; }
 .poky-mark.is-big { width: 52px; height: 52px; }
-.mobile-hold__note { max-width: 420px; margin: 0; color: var(--ink); font-size: var(--t-body); line-height: var(--lh-body); }
-.mobile-hold__actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.mobile-hold__actions a, .mobile-hold__actions button { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--t-small); text-decoration: none; cursor: pointer; }
+.mobile-hold__note { max-width: 30ch; margin: 0; color: var(--ink); font-size: var(--t-h4); line-height: var(--lh-h4); text-wrap: balance; }
+.mobile-hold__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
+.mobile-hold__actions a, .mobile-hold__actions button { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--t-small); text-decoration: none; cursor: pointer; }
 .mobile-hold__actions .mobile-hold__primary { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-.mobile-hold__foot { margin-top: auto; padding-top: 24px; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); }
+.mobile-hold__foot { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); }
 @media (prefers-reduced-motion: reduce) { .mobile-hold__line { animation: none; } }
