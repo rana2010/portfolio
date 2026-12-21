@@ -179,7 +179,7 @@ export function ReadingPath() {
         y: words.t + (CRAFT_WORDS.start.y / CRAFT_WORDS.h) * (words.b - words.t),
       };
       const floorY = ink ? ink.y : gy(baseB.t);
-      const floorR = ink ? ink.x - P * 0.2 : gx(mainR.right); // a hair before the M
+      const floorR = ink ? ink.x - P * 0.1 : gx(mainR.right); // a hair before the M
       const phone = W <= PHONE;
       const slim = W <= 1100; // phone + iPad: keep turns on-screen and scaled to the width
       document.documentElement.classList.toggle("has-reading-reveal", !phone && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
