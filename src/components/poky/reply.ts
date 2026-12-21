@@ -1,4 +1,4 @@
-import { ERROR, findTopic, LINKEDIN, STARTERS, UNKNOWN, type PokyLink } from "./answers";
+import { ERROR, findTopic, STARTERS, UNKNOWN, type PokyLink } from "./answers";
 
 // Poky's answers. Today they come from answers.ts, written only from Rana's facts file. If
 // VITE_POKY_URL is set (an AI relay that holds the key and the same facts), Poky asks it first and
@@ -17,7 +17,7 @@ const pause = (ms: number) => new Promise((done) => setTimeout(done, ms)); // a 
 
 function fromFacts(question: string): Omit<PokyMessage, "at"> {
   const topic = findTopic(question);
-  if (!topic) return { from: "poky", text: UNKNOWN, link: { label: "Message Rana on LinkedIn", to: LINKEDIN, external: true }, next: STARTERS.slice(0, 2) };
+  if (!topic) return { from: "poky", text: UNKNOWN, next: STARTERS.slice(0, 2) }; // "LinkedIn" in the text is the link
   return { from: "poky", text: topic.answer, link: topic.link, next: topic.next };
 }
 

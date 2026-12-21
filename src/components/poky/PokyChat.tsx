@@ -3,9 +3,22 @@ import { Link } from "react-router-dom";
 import { PokyMark } from "./PokyMark";
 import { PokyFace } from "./PokyFace";
 import { askPoky, POKY_HELLO, type PokyMessage } from "./reply";
+import { LINKEDIN } from "./answers";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const NEAR_BOTTOM = 80; // px: closer than this counts as "reading the latest"
+
+// Poky's words, with every "LinkedIn" in them as the link to Rana's profile
+const withLinks = (text: string) =>
+  text.split(/(LinkedIn)/).map((part, i) =>
+    part === "LinkedIn" ? (
+      <a key={i} href={LINKEDIN} target="_blank" rel="noreferrer">
+        LinkedIn
+      </a>
+    ) : (
+      part
+    ),
+  );
 
 // The small chat box that opens above Poky. States: opening line with suggested questions, a
 // question in flight (typing dots in the thread only), an answer with an optional link into the site
@@ -104,7 +117,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
         {messages.map((m, i) => (
           <li key={i} className={m.from === "you" ? "is-you" : undefined}>
             <p>
-              {m.text}
+              {m.from === "poky" ? withLinks(m.text) : m.text}
               {m.link ? (
                 <>
                   {" "}

@@ -291,7 +291,7 @@ export const TOPICS: Topic[] = [
   {
     id: "how-work",
     words: [/\bhow does she work\b/, /\bhow (do )?you work\b/, /\bhow i work\b/, /\bday[- ]to[- ]day\b/, /\btools?\b/, /\bskills?\b/, /\bfigma\b/, /\bstack\b/, /\bsoftware\b/, /\breact\b/],
-    answer: "Same loop every time: research in Dovetail, design in Figma, then she builds it with Claude and Cursor and ships on GitHub.",
+    answer: "It depends on the project. At the start she spends most of her time benchmarking and looking for inspiration before her first drafts, then she keeps iterating on them.",
     next: ["What's her process?", "Who is Rana?"],
   },
   {
