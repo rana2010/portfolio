@@ -1246,12 +1246,11 @@ body { font-family: var(--font-sans); }
 .home-about__body { grid-column: 2 / 6; max-width: 800px; }
 /* the statement is the paragraph; the question she keeps asking sits under it as a small, quiet note */
 .home-about__big {
-  max-width: 34ch;
-  margin: 0;
+  margin: 0; /* full width, like the sections under it */
   color: var(--ink);
   letter-spacing: -0.01em;
 }
-.home-about__q { display: block; max-width: 52ch; margin-top: 14px; color: var(--muted); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); letter-spacing: 0; }
+.home-about__q { display: block; margin-top: 14px; color: var(--muted); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); letter-spacing: 0; }
 .home-about__body > p:not(.home-about__big):not(.home-about__tools) {
   max-width: var(--reading-width);
   margin: 0;
