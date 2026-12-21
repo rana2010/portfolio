@@ -1168,7 +1168,7 @@ body { font-family: var(--font-sans); }
 }
 .home-hero__title { font-size: var(--t-display); line-height: var(--lh-display); }
 .home-hero__sub { font-size: var(--t-h4); line-height: var(--lh-h4); }
-.home-about__big { font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 400; font-style: italic; font-synthesis: style; letter-spacing: -0.015em; }
+.home-about__big { font-family: var(--font-display); font-size: clamp(21px, 2vw, 27px); line-height: 1.34; font-weight: 400; letter-spacing: -0.015em; text-wrap: pretty; }
 /* Home hierarchy: label (12, caps) → item title (Bricolage 600) → caption (14) → date (14, muted). */
 .home-career__co,
 .home-edu li > span:nth-child(1),
@@ -1244,11 +1244,15 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .home-about__body { grid-column: 2 / 6; max-width: 800px; }
+/* the statement: what she does in the page's body colour, then the question she keeps asking on its own line, in
+   italic and full ink, so it lands last */
 .home-about__big {
+  max-width: 34ch;
   margin: 0;
-  color: var(--ink);
+  color: var(--body);
   letter-spacing: -0.01em;
 }
+.home-about__q { display: block; margin-top: 0.7em; color: var(--ink); font-style: italic; font-synthesis: style; }
 .home-about__body > p:not(.home-about__big):not(.home-about__tools) {
   max-width: var(--reading-width);
   margin: 0;
@@ -2818,7 +2822,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .home-hero__title em { white-space: nowrap; }
   .home-hero__br { display: inline; } /* iPad keeps the two-line headline; phone overrides below */
   .home-about__sub { margin-bottom: var(--space-3); }
-  .home-about__big { font-size: clamp(20px, 2.6vw, 28px); }
+  .home-about__big { font-size: clamp(19px, 2.4vw, 24px); }
 }
 
 /* iPad: keep the line-reveal, drop the blur (it smears on Safari) */
