@@ -1244,15 +1244,14 @@ body { font-family: var(--font-sans); }
   border-top: 1px solid var(--line);
 }
 .home-about__body { grid-column: 2 / 6; max-width: 800px; }
-/* the statement: what she does in the page's body colour, then the question she keeps asking on its own line, in
-   italic and full ink, so it lands last */
+/* the statement is the paragraph; the question she keeps asking sits under it as a small, quiet note */
 .home-about__big {
   max-width: 34ch;
   margin: 0;
-  color: var(--body);
+  color: var(--ink);
   letter-spacing: -0.01em;
 }
-.home-about__q { display: block; margin-top: 0.7em; color: var(--ink); font-style: italic; font-synthesis: style; }
+.home-about__q { display: block; max-width: 52ch; margin-top: 14px; color: var(--muted); font-family: var(--font-sans); font-size: var(--t-body); line-height: var(--lh-body); letter-spacing: 0; }
 .home-about__body > p:not(.home-about__big):not(.home-about__tools) {
   max-width: var(--reading-width);
   margin: 0;
