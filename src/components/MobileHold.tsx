@@ -140,7 +140,7 @@ export function MobileHold() {
           const dir = x < w / 2 ? 1 : -1;
           const tx = Math.max(R + 12, Math.min(w - R - 12, x + dir * w * (0.3 + Math.random() * 0.14)));
           const ty = base(tx);
-          const peak = Math.min(y, ty) - Math.min(150, h * 0.42);
+          const peak = Math.min(y, ty) - Math.max(40, Math.min(150, Math.min(y, ty) - SIZE - 8)); // as high as fits on the stage
           vy = -Math.sqrt(2 * G * (y - peak));
           const t = (-vy + Math.sqrt(vy * vy - 2 * G * (y - ty))) / G;
           vx = (tx - x) / t;
@@ -223,6 +223,15 @@ export function MobileHold() {
         <span className="mobile-hold__poky" ref={poky} data-face="happy">
           <PokyMark big />
           <PokyFace />
+        </span>
+      </span>
+      {/* a teaser of what waits on a computer: an iPad and a phone slowly scrolling through the Pulse case study */}
+      <span className="mobile-hold__devices" aria-hidden="true">
+        <span className="mobile-hold__device is-ipad">
+          <img src={asset("/work/pulse-scroll.webp")} alt="" decoding="async" />
+        </span>
+        <span className="mobile-hold__device is-phone">
+          <img src={asset("/work/pulse-scroll.webp")} alt="" decoding="async" />
         </span>
       </span>
       <p className="mobile-hold__note">The phone version is still in the oven. For now, the full site lives on a computer.</p>
