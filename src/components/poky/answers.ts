@@ -371,7 +371,13 @@ export const TOPICS: Topic[] = [
     id: "joke",
     words: [/\bjokes?\b/, /\bfunny\b/, /\bmake me laugh\b/],
     answer: "A stakeholder walks into a bar. Asks if the bar can be bigger.",
-    next: ["Who is Rana?", "How does she work?"],
+    next: ["Are you AI?", "Who is Rana?"],
+  },
+  {
+    id: "are-you-ai",
+    words: [/\bare (you|u) (an? )?(ai|bot|robot|chatbot|chat ?gpt|gpt|claude|real|human)\b/, /\bis this (an? )?(ai|bot|chatbot)\b/, /\bwho wrote (you|your answers)\b/],
+    answer: "Nope. Rana wrote my answers. I'm just the face.",
+    next: ["Who is Rana?", "Tell me a joke"],
   },
   {
     id: "bye",
