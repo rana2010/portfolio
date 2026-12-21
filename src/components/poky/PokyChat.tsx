@@ -19,9 +19,9 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
   const [away, setAway] = useState(false); // scrolled up from the latest message
   // the header's Poky always has a face while the chat is open, one at a time:
   //   happy     as the chat opens (1.4s)
-  //   thinking  while it works on a reply
+  //   thinking  while it works on a reply, and while the visitor is typing a question
   //   chatting  as the reply appears (1.8s)
-  //   nearby    otherwise: eyes open, blinking every 3-5s; while the visitor types they look down at the field
+  //   nearby    otherwise: eyes open, blinking every 3-5s
   const [face, setFace] = useState<"happy" | "chatting" | null>("happy");
   const [blink, setBlink] = useState(false);
   useEffect(() => {
@@ -36,11 +36,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
     next();
     return () => window.clearTimeout(t);
   }, []);
-  const shownFace = thinking ? "thinking" : face ?? (blink ? "blink" : "nearby");
-  const mark = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    mark.current?.querySelector(".pupils")?.setAttribute("transform", draft ? "translate(0 3)" : "translate(0 0)");
-  }, [draft]);
+  const shownFace = thinking ? "thinking" : face ?? (draft.trim() ? "thinking" : blink ? "blink" : "nearby");
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
@@ -92,7 +88,7 @@ export function PokyChat({ onClose, starters }: { onClose: () => void; starters?
     <section className="poky-chat" role="dialog" aria-label="Chat with Poky">
       <header className="poky-chat__head">
         <span className="poky-chat__who">
-          <span className="poky-chat__mark" ref={mark} data-face={shownFace}>
+          <span className="poky-chat__mark" data-face={shownFace}>
             <PokyMark small />
             <PokyFace />
           </span>

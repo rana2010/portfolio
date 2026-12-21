@@ -4,6 +4,7 @@ import { positionOf, reducedMotion, restOf } from "./stage";
 // (no attribute = no face: a plain ball) and moves the pupils. One face at a time; highest wins:
 //   held      while it is being dragged
 //   flying    moving fast (thrown or falling): over FLY px/s, until it slows below LAND px/s
+//   on the go moving slower (the intro hops, idle hops, a roll): eyes open, looking where it is heading
 //   a cue     dizzy after a hard, fast landing (1s); happy when it lands on the dotted line, reaches "Say hi!", or on
 //             a cue from Poky.tsx ("I can talk too")
 //   happy     the cursor is on it (is-hovered, set in Poky.tsx): a click opens the chat
@@ -37,6 +38,7 @@ export function startFaces(el: HTMLElement): FaceApi {
   let blinkUntil = 0;
   let last: { x: number; y: number; t: number } | null = null;
   let speed = 0;
+  let heading = { x: 0, y: 0 }; // which way it is travelling, smoothed
   let wasMoving = false;
   let impact = 0;
   let flying = false;
@@ -66,6 +68,7 @@ export function startFaces(el: HTMLElement): FaceApi {
     if (last) {
       const dt = (t - last.t) / 1000;
       if (dt > 0) speed = speed * 0.5 + (Math.hypot(c.x - last.x, c.y - last.y) / dt) * 0.5;
+      heading = { x: heading.x * 0.7 + (c.x - last.x) * 0.3, y: heading.y * 0.7 + (c.y - last.y) * 0.3 };
     }
     last = { x: c.x, y: c.y, t };
     const held = "held" in el.dataset;
@@ -99,6 +102,7 @@ export function startFaces(el: HTMLElement): FaceApi {
     if (held) f = "held";
     else if (flying) f = "flying";
     else if (cue && t < cue.until) (f = cue.face), (look = cue.look ?? null);
+    else if (moving) (f = "nearby"), (look = { x: heading.x * 2, y: heading.y * 2 });
     else if (state === "resting" && el.classList.contains("is-hovered")) f = "happy";
     else if (state === "resting" && el.querySelector(".poky__tip:not(.is-leaving)")) {
       f = "nearby";
