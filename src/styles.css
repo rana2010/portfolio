@@ -3316,8 +3316,13 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 @keyframes mobile-hold-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .mobile-hold__poky { position: absolute; left: 0; top: 0; display: grid; transform: translate(-80px, 0); transform-origin: 50% 100%; will-change: transform; }
 .poky-mark.is-big { width: 52px; height: 52px; }
-.mobile-hold__note { max-width: 30ch; margin: 0; color: var(--ink); font-size: var(--t-h4); line-height: var(--lh-h4); text-wrap: balance; }
+.mobile-hold__note { max-width: 36ch; margin: 0; color: var(--ink); font-size: var(--t-h4); line-height: var(--lh-h4); text-wrap: balance; }
 .mobile-hold__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
+/* iPads: the note runs wider (two lines) and the buttons fit on one row */
+@media (min-width: 641px) {
+  .mobile-hold__note { max-width: 46ch; }
+  .mobile-hold__actions { max-width: none; }
+}
 .mobile-hold__actions a, .mobile-hold__actions button { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--t-small); text-decoration: none; cursor: pointer; }
 .mobile-hold__actions .mobile-hold__primary { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .mobile-hold__foot { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); }
