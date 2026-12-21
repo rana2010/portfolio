@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { MoonIcon, SunIcon, useTheme } from "./theme";
 import { playBall } from "./ball/playBall";
 import { asset } from "../asset";
@@ -36,9 +36,6 @@ export function Nav() {
           <span className="site-nav__sig" style={{ "--sig": `url(${asset("/signature.png?v=7")})` } as CSSProperties} />
         </Link>
         <nav className="site-nav__links" aria-label="Main">
-          <NavLink className="site-nav__link" to="/handcrafted" viewTransition>
-            Handcrafted
-          </NavLink>
           <ContactMenu />
           <a className="site-nav__link" href={asset(RESUME)} target="_blank" rel="noreferrer" aria-label="Résumé, PDF, opens in a new tab">
             Résumé

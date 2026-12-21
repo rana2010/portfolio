@@ -224,6 +224,9 @@ export function ReadingPath() {
       const pacR = viewH() < 900 && W <= PHONE ? 11 : PAC_R;
       let heroRunY = gy(label.t - P * 2 - pacR); // a little over the label, so it reads as running over the headline
       while (heroRunY + pacR + P > label.t) heroRunY -= P;
+      // computers: the headline sits low on the first screen, so the run goes up into the space above it (about an
+      // eighth of the screen), never closer than 140px to the top, under the nav
+      if (W > PHONE) heroRunY = Math.max(gy(140), gy(heroRunY - viewH() * 0.12));
       // hugging the content's left edge. On a phone the grid column lands right on the text edge, so the line
       // sits halfway into the margin instead (off the grid) and never touches the first letters
       const edgeL = phone ? Math.round(L * 0.45) : gx(Math.max(P * 0.5, L - (slim ? 0 : P)));
