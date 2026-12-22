@@ -5,6 +5,7 @@ import { LINKEDIN } from "./ContactMenu";
 import { RESUME } from "./Nav";
 import { PokyMark } from "./poky/PokyMark";
 import { PokyFace } from "./poky/PokyFace";
+import { DeviceScroll } from "./DeviceScroll";
 
 // phones and iPads (touch screens up to iPad Pro width) get the holding page for now
 const HOLD = "(max-width: 1100px), (pointer: coarse) and (max-width: 1400px)";
@@ -227,12 +228,8 @@ export function MobileHold() {
       </span>
       {/* a teaser: an iPad and a phone slowly scrolling down the Pulse case study (captured at their own widths) */}
       <span className="mobile-hold__devices" aria-hidden="true">
-        <span className="mobile-hold__device is-ipad">
-          <img src={asset("/work/pulse-ipad.webp")} alt="" decoding="async" />
-        </span>
-        <span className="mobile-hold__device is-phone">
-          <img src={asset("/work/pulse-phone.webp")} alt="" decoding="async" />
-        </span>
+        <DeviceScroll kind="ipad" src={asset("/work/pulse-ipad.webp")} />
+        <DeviceScroll kind="phone" src={asset("/work/pulse-phone.webp")} />
       </span>
       <p className="mobile-hold__note">The phone version is still in the oven. For now, the full site lives on a computer.</p>
       <div className="mobile-hold__actions">
