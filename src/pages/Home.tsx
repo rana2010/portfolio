@@ -54,7 +54,7 @@ export function Home() {
           <div className="home-about__body">
             <p className="home-about__big">
               I start with the job to be done, then how it should feel to do it. I began with <InkMark>ink and paper</InkMark>; now I design products and build with AI.
-              <span className="home-about__q">A question always running in the back of my head: how much can I hand over to AI before I lose my taste?</span>
+              <span className="home-about__q">A question always running in the back of my head: how much can I hand over to AI without losing my taste?</span>
             </p>
 
             <ol className="home-career">
