@@ -10,7 +10,8 @@ import { positionOf, reducedMotion, restOf } from "./stage";
 //   happy     the cursor is on it (is-hovered, set in Poky.tsx): a click opens the chat
 //   at a tip  eyes open, looking up at its tip ("help me get to the bottom", "psst, drag me", "Ask Poky!")
 //   sleepy    after 45s with no interaction; the cursor coming near wakes it with a blink
-//   nearby    the cursor within 120px; the pupils follow it by up to 2px. It stays for 3.5s after the cursor leaves
+//   nearby    the cursor within 120px; the pupils follow it by up to 2px. It stays for 3.5s after the cursor leaves or
+//             after it lands
 //   none      otherwise
 // While the chat is open the ball is hidden and the chat header's Poky has its own faces (PokyChat.tsx).
 // Eyes open (nearby) blink every 3-5s for 120ms. Reduced motion: the faces stay, but no blinking or pupil following.
@@ -84,6 +85,9 @@ export function startFaces(el: HTMLElement): FaceApi {
     }
     wasMoving = moving;
 
+    // moving keeps the eyes open, and they stay open for a while after it lands (STAY), so a run of hops never makes
+    // the face blink on and off
+    if (moving) lastNear = t;
     const near = !!cursor && Math.hypot(cursor.x - c.x, cursor.y - c.y) < NEAR && state === "resting";
     if (near) {
       if (sleeping) (sleeping = false), (blinkUntil = t + 120); // woken by the cursor: a blink first
