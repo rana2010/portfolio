@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 // have come in (the paragraph fades in when the reading line reaches it: .is-reached, 0.6 s) and then draws as the
 // reader scrolls on, over the next stretch of scrolling (like the reading line). If the paragraph goes away again
 // (scrolled back up past it), the underline goes with it. Used for "ink and paper" in Home's About.
-const SETTLE_MS = 700; // the words' fade-in, plus a beat
-const STRETCH = 0.25; // of the screen's height: how much scrolling draws the whole stroke
+const SETTLE_MS = 400; // most of the words' fade-in (0.6 s): the pen starts as they finish appearing
+const STRETCH = 0.12; // of the screen's height: how much scrolling draws the whole stroke
 
 export function InkMark({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);
