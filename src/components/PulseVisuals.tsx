@@ -179,7 +179,7 @@ function Icon({ name }: { name: string }) {
 }
 
 export function PulsePrototype() {
-  const [ver, setVer] = useState<Version>("v2");
+  const [ver, setVer] = useState<Version>("v1"); // opens on what shipped; v2 was proposed, never built
   const [view, setView] = useState<View>("agent");
   const [drawer, setDrawer] = useState(false);
   const timer = useRef<number | null>(null);
