@@ -144,7 +144,7 @@ export const TOPICS: Topic[] = [
   {
     id: "who-poky",
     words: [/\bwho('?s| is| are)? (poky|you)\b/, /\bwhat('?s| is| are) (poky|you)\b/, /\bare you (an? )?(ai|bot|real|human|rana)\b/],
-    answer: "I'm Poky — I live on this site and I only talk about Rana's work. If I don't know it, I'll say so.",
+    answer: "I'm Poky. I live on this site and I only talk about Rana's work. If I don't know it, I'll say so.",
     next: ["Who is Rana?", "How can I contact Rana?"],
   },
   {
@@ -285,7 +285,7 @@ export const TOPICS: Topic[] = [
     id: "experience",
     words: [/\bexperience\b/, /\byears?\b/, /\bcareer\b/, /\bcv\b/, /\bresume\b/, /\bfawry\b/, /\bpromolinks\b/, /\bprevious\b/, /\bseniority\b/, /\blevel\b/],
     answer:
-      "About three years, all in Cairo. Noon since January 2025 — Product Designer II since June 2026. Before that, Fawry in 2024 and Promolinks in 2023.",
+      "About three years, all in Cairo. Noon since January 2025, Product Designer II since June 2026. Before that, Fawry in 2024 and Promolinks in 2023.",
     next: ["What did Rana design at noon?", "Where did she study?"],
   },
   {
@@ -315,7 +315,7 @@ export const TOPICS: Topic[] = [
     id: "hire",
     words: [/\bhir(e|ing)\b/, /\bavailab/, /\bopen to\b/, /\blooking for\b/, /\bjob\b/, /\bopportunit/, /\brelocat/, /\bvisa\b/, /\bremote\b/, /\bstart date\b/, /\bnotice\b/],
     answer:
-      "She's open to full-time product design roles. Timing, location, your team — better to ask her directly.",
+      "She's open to full-time product design roles. For timing, location or your team, better to ask her directly.",
     link: MAIL,
     next: ["What did Rana design at noon?", "How can I contact Rana?"],
   },
@@ -329,7 +329,7 @@ export const TOPICS: Topic[] = [
   {
     id: "contact",
     words: [/\bcontact\b/, /\bemail\b/, /\breach\b/, /\blinkedin\b/, /\btalk to\b/, /\bcall\b/, /\bmeet\b/, /\bphone\b/],
-    answer: `Email is best: ${EMAIL}. She's on LinkedIn too — a real conversation beats anything I can tell you.`,
+    answer: `Email is best: ${EMAIL}. She's on LinkedIn too. A real conversation beats anything I can tell you.`,
     link: MAIL,
     next: ["What did Rana design at noon?", "How does the CS Analytics Bot work?"],
   },
@@ -346,7 +346,7 @@ export const TOPICS: Topic[] = [
     id: "about",
     words: [/\bwho('?s| is) rana\b/, /\babout (rana|her)\b/, /\btell me about\b/, /\bintroduce\b/, /\bbackground\b/, /\bsummary\b/],
     answer:
-      "She's a Product Designer II at noon in Cairo. Three-plus years in e-commerce and fintech — she designs AI-assisted workflows and ships the prototypes in code.",
+      "She's a Product Designer II at noon in Cairo. About three years in e-commerce and fintech. She designs AI-assisted workflows and ships the prototypes in code.",
     next: ["How does she work?", "What's her process?"],
   },
   {

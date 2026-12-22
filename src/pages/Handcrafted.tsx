@@ -72,7 +72,7 @@ export function Handcrafted() {
   });
 
   useEffect(() => {
-    document.title = "Handcrafted · Rana Ebrahim";
+    document.title = "Handcrafted — Rana Ebrahim";
   }, []);
 
   useEffect(() => {

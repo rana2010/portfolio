@@ -40,7 +40,7 @@ function Shot({ src, alt, zoom }: { src: string; alt: string; zoom?: Zoom }) {
 
 export function Echo() {
   useEffect(() => {
-    document.title = "Ticket Creation · Rana Ebrahim";
+    document.title = "Ticket Creation — Rana Ebrahim";
   }, []);
 
   return (
@@ -54,7 +54,7 @@ export function Echo() {
             <div className="ds-intro__head">
               <p className="ds-intro__eyebrow">
                 <span>Ticket Creation</span>
-                <span> · noon</span>
+                <span> at noon</span>
               </p>
               <h1 className="ds-intro__title">A ticket form agents fill mid-call</h1>
               <p className="ds-intro__lede">

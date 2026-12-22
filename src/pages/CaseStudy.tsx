@@ -30,7 +30,7 @@ const decisions = [
 
 export function CaseStudy() {
   useEffect(() => {
-    document.title = "Pulse · Rana Ebrahim";
+    document.title = "Pulse — Rana Ebrahim";
   }, []);
 
   return (
@@ -44,7 +44,7 @@ export function CaseStudy() {
             <div className="ds-intro__head">
               <p className="ds-intro__eyebrow">
                 <span className="ds-hero__name" style={{ viewTransitionName: "work-pulse" }}>Pulse</span>
-                <span> · noon</span>
+                <span> at noon</span>
               </p>
               <h1 className="ds-intro__title">Removing the detours</h1>
               <p className="ds-intro__lede">
@@ -240,7 +240,7 @@ export function CaseStudy() {
               </article>
             ))}
           </div>
-          <p className="ds-close">Context in the chat. Breaches live. Average handling time down 20% in six months.</p>
+          <p className="ds-close">Agents now have the context inside the chat, leads see breaches as they happen, and average handling time dropped 20% in the six months after launch.</p>
         </Section>
           </div>
         </div>

@@ -8,7 +8,7 @@ export type PokyMessage = { from: "poky" | "you"; text: string; at: number; link
 
 export const POKY_HELLO: Omit<PokyMessage, "at"> = {
   from: "poky",
-  text: "Hi, I'm Poky. I know Rana's work — who she is, how she works, how she thinks. What do you want to know?",
+  text: "Hi, I'm Poky. I know Rana's work: who she is, how she works, how she thinks. What do you want to know?",
   next: STARTERS,
 };
 

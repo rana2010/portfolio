@@ -102,7 +102,7 @@ export function Analyst() {
   const { box, scale } = useScreenScale();
 
   useEffect(() => {
-    document.title = "CS Analytics Bot · Rana Ebrahim";
+    document.title = "CS Analytics Bot — Rana Ebrahim";
   }, []);
 
   return (
@@ -116,7 +116,7 @@ export function Analyst() {
             <div className="ds-intro__head">
               <p className="ds-intro__eyebrow">
                 <span>CS Analytics Bot</span>
-                <span> · noon</span>
+                <span> at noon</span>
               </p>
               <h1 className="ds-intro__title">Why do customers come back after they complain?</h1>
               <p className="ds-intro__lede">

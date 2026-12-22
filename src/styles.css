@@ -1081,11 +1081,10 @@ body { font-family: var(--font-sans); }
   background: none;
   color: var(--muted);
   font-family: var(--font-sans);
-  font-size: var(--t-label);
-  line-height: var(--lh-label);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0; /* sentence case, like the rest of the site's labels */
   text-decoration: none;
   cursor: pointer;
   transition: color 240ms var(--ease);
