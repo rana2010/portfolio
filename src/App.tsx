@@ -11,8 +11,11 @@ import { MobileHold, usePhone } from "./components/MobileHold";
 
 type GoatCounter = { count: (vars?: { path?: string }) => void };
 
-// Count each page view in this single-page app (GoatCounter only counts the first load on its own).
+// Count each page view in this single-page app (GoatCounter only counts the first load on its own), on the real site only.
+const COUNTED_HOST = "www.ranaebrahim.net"; // only the real site counts (not localhost, Vercel previews or GitHub Pages)
+
 function countView(path: string) {
+  if (window.location.hostname !== COUNTED_HOST) return;
   try {
     if (localStorage.getItem("skipgc") === "t") return; // this browser opted out via #toggle-goatcounter
   } catch {
