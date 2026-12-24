@@ -9,8 +9,8 @@ type Pluck = { x: number; a: number; at: number };
 
 // a hand-drawn-feeling line: a smooth curve through hills of different sizes (not a regular wave)
 function curve(w: number, h: number) {
-  const a = Math.min(44, h * 0.15);
-  const base = h * 0.7;
+  const a = Math.min(64, h * 0.16); // bigger hills on taller stages
+  const base = h * 0.58; // a little below the middle: room above for the jumps, a short gap below before the work
   const anchors: [number, number][] = [
     [-60, base + a * 0.3],
     [w * 0.14, base - a * 0.75],

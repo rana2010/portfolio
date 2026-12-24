@@ -2873,7 +2873,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
     --project-pad: 16px;
     --gutter: 16px;
   }
-  .home-hero__title { font-size: clamp(28px, 8.2vw, 36px); }
+  .home-hero__title { font-size: clamp(34px, 10.4vw, 46px); line-height: 1.04; }
   .home-about__big { font-size: 20px; line-height: 1.28; }
   .home-hero__sub { font-size: 17px; }
   .site-nav {
@@ -2883,8 +2883,10 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   }
   .site-nav__sig { width: 70px; height: 30px; }
   .site-nav__links { gap: var(--space-2); }
-  .home-hero { min-height: calc(80svh - 56px); }
-  .home-hero__br { display: none; } /* 32px type already wraps as I make research-backed / design decisions */
+  /* the first screen is composed for the phone: the words near the top, Poky's line filling the rest of the screen as its
+     ground (PokyWave.tsx), and the work starting right below */
+  .home-hero { min-height: calc(100svh - 56px); justify-content: flex-start; padding: clamp(28px, 6svh, 56px) 0 0; }
+  .home-hero__br { display: none; } /* the headline wraps on its own: I make / research-backed / design decisions */
   .home-hero__sub { margin-top: var(--space-2); }
   .home-about { padding: var(--section-pad) 0 calc(var(--section-pad) + env(safe-area-inset-bottom)); }
   .home-career li {
@@ -2950,13 +2952,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 
 /* Small phones (≤480): the hero is no longer a full screen. The headline sits in the top third and the
    first project peeks in above the fold, so the page shows at once that it goes on. */
-@media (max-width: 480px) {
-  .home-hero {
-    min-height: 0;
-    justify-content: flex-start;
-    padding-top: clamp(40px, 9svh, 80px);
-  }
-}
 
 /* ---------- UX law label (UxLaw.tsx): the principle behind a decision, the same on every case study.
    A defined term (dotted underline) with a small card that explains it on hover or keyboard focus. ---------- */
@@ -3323,7 +3318,7 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 }
 
 /* ---------- Phones: Poky hopping on a stretch of the dotted line under Home's headline (PokyWave.tsx) ---------- */
-.poky-wave { position: relative; display: block; width: calc(100% + 2 * var(--page-pad)); height: 210px; margin: 8px calc(-1 * var(--page-pad)) -24px; overflow: hidden; pointer-events: none; }
+.poky-wave { position: relative; display: block; flex: 1 1 auto; width: calc(100% + 2 * var(--page-pad)); min-height: 180px; margin: 12px calc(-1 * var(--page-pad)) 0; overflow: hidden; pointer-events: none; } /* fills the rest of the first screen */
 .poky-wave__line { position: absolute; inset: 0; overflow: visible; animation: poky-wave-draw 1.6s var(--ease-expo) both; }
 .poky-wave__line path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
 @keyframes poky-wave-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
