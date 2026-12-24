@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Dots, Footer, Nav } from "../components/Chrome";
 import { WorkList } from "../components/WorkList";
@@ -6,9 +6,7 @@ import { HowIWork } from "../components/HowIWork";
 import { ReadingPath } from "../components/ReadingPath";
 import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
-import { WEB } from "../components/heroIntro";
 import { InkMark } from "../components/InkMark";
-import { PokyWave } from "../components/PokyWave";
 
 const career = [
   { company: "noon", years: "Jan 2025 – Present" },
@@ -17,8 +15,6 @@ const career = [
 ];
 
 export function Home() {
-  // web: Poky lives in the hero from the start; phones keep the end-of-page ball
-  const [web] = useState(() => window.matchMedia(WEB).matches);
   useEffect(() => {
     document.title = "Rana Ebrahim";
   }, []);
@@ -46,7 +42,6 @@ export function Home() {
           </h1>
           <p className="home-hero__sub">and ship prototypes in code.</p>
           <p className="home-hero__now">Currently designing at <b>noon</b></p>
-          {web ? null : <PokyWave />}
         </section>
 
         <WorkList />
@@ -87,7 +82,7 @@ export function Home() {
         </section>
       </main>
       <Footer craft />
-      <Poky entrance={web ? "hero" : "summoned"} starters={PAGE_STARTERS.home} />
+      <Poky entrance="hero" starters={PAGE_STARTERS.home} />
     </div>
   );
 }

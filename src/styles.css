@@ -2710,15 +2710,15 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky__ball.is-near .poky-face { scale: 1.025 0.975; }
 .poky__ball:active .poky-face { scale: 1.06 0.94; }
 .poky-face [data-f] { opacity: 0; } /* faces swap at once, like a cartoon: a fade would show two faces at a time */
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="nearby"] [data-f="nearby"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="blink"] [data-f="blink"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="held"] [data-f="held"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="flying"] [data-f="flying"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="dizzy"] [data-f="dizzy"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="happy"] [data-f="happy"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="thinking"] [data-f="thinking"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="sleepy"] [data-f="sleepy"],
-:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
+:is(.poky__ball, .poky-chat__mark)[data-face="nearby"] [data-f="nearby"],
+:is(.poky__ball, .poky-chat__mark)[data-face="blink"] [data-f="blink"],
+:is(.poky__ball, .poky-chat__mark)[data-face="held"] [data-f="held"],
+:is(.poky__ball, .poky-chat__mark)[data-face="flying"] [data-f="flying"],
+:is(.poky__ball, .poky-chat__mark)[data-face="dizzy"] [data-f="dizzy"],
+:is(.poky__ball, .poky-chat__mark)[data-face="happy"] [data-f="happy"],
+:is(.poky__ball, .poky-chat__mark)[data-face="thinking"] [data-f="thinking"],
+:is(.poky__ball, .poky-chat__mark)[data-face="sleepy"] [data-f="sleepy"],
+:is(.poky__ball, .poky-chat__mark)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
 .poky-face .ink { fill: var(--poky-eye, #141414); }
 .poky-face .shine { fill: var(--poky-shine, #f2f0eb); }
 .poky-face .line { fill: none; stroke: var(--poky-eye, #141414); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -2883,9 +2883,9 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   }
   .site-nav__sig { width: 70px; height: 30px; }
   .site-nav__links { gap: var(--space-2); }
-  /* the first screen is composed for the phone: the words near the top, Poky's line filling the rest of the screen as its
-     ground (PokyWave.tsx), and the work starting right below */
-  .home-hero { min-height: calc(100svh - 56px); justify-content: flex-start; padding: clamp(28px, 6svh, 56px) 0 0; }
+  /* the first screen on a phone, like the web: the headline alone, with room above it for the line's run in from the
+     right (ReadingPath.tsx), which then sweeps down round the headline's left */
+  .home-hero { min-height: calc(100svh - 56px); justify-content: center; padding: clamp(80px, 14svh, 120px) 0 clamp(40px, 8svh, 72px); }
   .home-hero__br { display: none; } /* the headline wraps on its own: I make / research-backed / design decisions */
   .home-hero__sub { margin-top: var(--space-2); }
   .home-about { padding: var(--section-pad) 0 calc(var(--section-pad) + env(safe-area-inset-bottom)); }
@@ -3225,9 +3225,6 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
 }
 @media (max-width: 767px) {
 
-  /* Home: the dotted line and its circles are for big screens */
-  .reading-path { display: none; }
-
   /* Poky sits bottom-right, clear of the notch; the footer leaves room under it so it never covers a link */
   .poky { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
   .site-footer { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
@@ -3317,11 +3314,3 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .contact-menu__panel { animation: none; }
 }
 
-/* ---------- Phones: Poky hopping on a stretch of the dotted line under Home's headline (PokyWave.tsx) ---------- */
-.poky-wave { position: relative; display: block; flex: 1 1 auto; width: calc(100% + 2 * var(--page-pad)); min-height: 180px; margin: 12px calc(-1 * var(--page-pad)) 0; overflow: hidden; pointer-events: none; } /* fills the rest of the first screen */
-.poky-wave__line { position: absolute; inset: 0; overflow: visible; animation: poky-wave-draw 1.6s var(--ease-expo) both; }
-.poky-wave__line path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
-@keyframes poky-wave-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.poky-wave__poky { position: absolute; left: 0; top: 0; display: grid; transform: translate(-80px, 0); transform-origin: 50% 100%; will-change: transform; }
-.poky-mark.is-big { width: 52px; height: 52px; }
-@media (prefers-reduced-motion: reduce) { .poky-wave__line { animation: none; } }
