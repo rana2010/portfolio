@@ -8,6 +8,7 @@ import { Poky } from "../components/poky/Poky";
 import { PAGE_STARTERS } from "../components/poky/answers";
 import { WEB } from "../components/heroIntro";
 import { InkMark } from "../components/InkMark";
+import { PokyWave } from "../components/PokyWave";
 
 const career = [
   { company: "noon", years: "Jan 2025 – Present" },
@@ -45,6 +46,7 @@ export function Home() {
           </h1>
           <p className="home-hero__sub">and ship prototypes in code.</p>
           <p className="home-hero__now">Currently designing at <b>noon</b></p>
+          {web ? null : <PokyWave />}
         </section>
 
         <WorkList />

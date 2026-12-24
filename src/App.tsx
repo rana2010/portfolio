@@ -7,7 +7,6 @@ import { Analyst } from "./pages/Analyst";
 import { Handcrafted } from "./pages/Handcrafted";
 import { ZoomView } from "./components/ZoomView";
 import { ThemeProvider, useTapRing } from "./components/Chrome";
-import { MobileHold, usePhone } from "./components/MobileHold";
 
 type GoatCounter = { count: (vars?: { path?: string }) => void };
 
@@ -34,7 +33,6 @@ export function App() {
   const { pathname, search, hash } = useLocation();
 
   useTapRing();
-  const phone = usePhone(); // phones get a holding page until the mobile version is ready
 
   useLayoutEffect(() => {
     const target = hash ? document.getElementById(hash.slice(1)) : null;
@@ -50,10 +48,7 @@ export function App() {
   return (
     <ThemeProvider>
       <ZoomView />
-      {phone ? (
-        <MobileHold />
-      ) : (
-        <Routes>
+      <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/chat" element={<Navigate to="/" replace />} /> {/* chatbot parked for now (pages/Chat.tsx) */}
@@ -62,8 +57,7 @@ export function App() {
         <Route path="/work/pulse" element={<CaseStudy />} />
         <Route path="/work/echo" element={<Echo />} />
         <Route path="/work/analyst" element={<Analyst />} />
-        </Routes>
-      )}
+      </Routes>
     </ThemeProvider>
   );
 }

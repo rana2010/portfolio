@@ -1224,7 +1224,11 @@ body { font-family: var(--font-sans); }
 @media (max-width: 767px) {
   .work-list { padding-bottom: var(--section-pad); }
   .work-list__grid { grid-template-columns: 1fr; gap: 48px; }
-  .work-card__screen { filter: blur(1.5px); }
+}
+/* touch screens can't hover to bring a card into focus, so the page shows sharp, with a dark fade only behind the words */
+@media (hover: none) {
+  .work-card__screen { filter: none; transform: none; }
+  .work-card__veil { background: linear-gradient(to top, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.55) 45%, rgba(10, 10, 10, 0.08) 100%); }
 }
 
 .home-hero__title {
@@ -2151,7 +2155,11 @@ body { font-family: var(--font-sans); }
   .pv-device__lid { padding: 2.4%; border-radius: 12px 12px 4px 4px; }
   .pv-device__base { height: 8px; }
 }
-/* hero before/after sits on the field; tabs line up with Pulse · noon */
+/* tablets: the laptop's base sticks out less, so it stays inside the screen (it pushed the page 12-16px wide) */
+@media (max-width: 1100px) {
+  .pv-device__base { margin: 0 -1.5%; }
+}
+/* hero before/after sits on the field; tabs line up with the "Pulse at noon" label */
 .ds-hero-compare .pv-compare {
   display: block;
   height: auto;
@@ -2702,15 +2710,15 @@ html.ball-chomping .home-ds { z-index: 3; } /* and still under the project cards
 .poky__ball.is-near .poky-face { scale: 1.025 0.975; }
 .poky__ball:active .poky-face { scale: 1.06 0.94; }
 .poky-face [data-f] { opacity: 0; } /* faces swap at once, like a cartoon: a fade would show two faces at a time */
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="nearby"] [data-f="nearby"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="blink"] [data-f="blink"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="held"] [data-f="held"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="flying"] [data-f="flying"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="dizzy"] [data-f="dizzy"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="happy"] [data-f="happy"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="thinking"] [data-f="thinking"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="sleepy"] [data-f="sleepy"],
-:is(.poky__ball, .poky-chat__mark, .mobile-hold__poky)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="nearby"] [data-f="nearby"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="blink"] [data-f="blink"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="held"] [data-f="held"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="flying"] [data-f="flying"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="dizzy"] [data-f="dizzy"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="happy"] [data-f="happy"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="thinking"] [data-f="thinking"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="sleepy"] [data-f="sleepy"],
+:is(.poky__ball, .poky-chat__mark, .poky-wave__poky)[data-face="chatting"] [data-f="chatting"] { opacity: 1; }
 .poky-face .ink { fill: var(--poky-eye, #141414); }
 .poky-face .shine { fill: var(--poky-shine, #f2f0eb); }
 .poky-face .line { fill: none; stroke: var(--poky-eye, #141414); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -3314,35 +3322,11 @@ html { scroll-padding-top: 72px; overflow-x: clip; }
   .contact-menu__panel { animation: none; }
 }
 
-/* ---------- Phones and iPads, for now (MobileHold.tsx): a holding page until the mobile version is ready ---------- */
-/* centred: Poky's stage fills the middle, the note and buttons sit under it, the name at the bottom */
-.mobile-hold { display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 100svh; padding: 32px 24px calc(24px + env(safe-area-inset-bottom)); text-align: center; }
-.mobile-hold__stage { position: relative; display: block; flex: 1; width: calc(100% + 48px); min-height: 230px; max-height: 46svh; margin: auto -24px 0; overflow: hidden; }
-.mobile-hold__line { position: absolute; inset: 0; overflow: visible; animation: mobile-hold-draw 1.6s var(--ease-expo) both; }
-.mobile-hold__line path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
-@keyframes mobile-hold-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.mobile-hold__poky { position: absolute; left: 0; top: 0; display: grid; transform: translate(-80px, 0); transform-origin: 50% 100%; will-change: transform; }
+/* ---------- Phones: Poky hopping on a stretch of the dotted line under Home's headline (PokyWave.tsx) ---------- */
+.poky-wave { position: relative; display: block; width: calc(100% + 2 * var(--page-pad)); height: 210px; margin: 8px calc(-1 * var(--page-pad)) -24px; overflow: hidden; pointer-events: none; }
+.poky-wave__line { position: absolute; inset: 0; overflow: visible; animation: poky-wave-draw 1.6s var(--ease-expo) both; }
+.poky-wave__line path { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
+@keyframes poky-wave-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.poky-wave__poky { position: absolute; left: 0; top: 0; display: grid; transform: translate(-80px, 0); transform-origin: 50% 100%; will-change: transform; }
 .poky-mark.is-big { width: 52px; height: 52px; }
-/* the teaser: an iPad with a phone in front of it, each scrolling down the Pulse case study as it looks on that device
-   (real captures at 820 and 390 wide; DeviceScroll.tsx does the scrolling) */
-.mobile-hold__devices { position: relative; display: block; flex: none; width: 196px; height: 196px; margin: 4px 0 6px; }
-.mobile-hold__device { --screen-h: 180px; position: absolute; display: block; overflow: hidden; border: 5px solid var(--surface); border-radius: 14px; background: var(--bg); box-shadow: 0 0 0 1px var(--line-strong), 0 14px 30px rgba(0, 0, 0, 0.35); }
-.mobile-hold__device.is-ipad { left: 0; top: 0; width: 125px; height: var(--screen-h); } /* 820 x 1180 */
-.mobile-hold__device.is-phone { --screen-h: 124px; right: 0; bottom: 0; width: 57px; height: var(--screen-h); border-width: 4px; border-radius: 13px; } /* 390 x 844 */
-.mobile-hold__device img { display: block; width: 100%; height: auto; will-change: transform; } /* DeviceScroll.tsx scrolls it */
-@media (min-width: 641px) {
-  .mobile-hold__devices { width: 340px; height: 352px; }
-  .mobile-hold__device.is-ipad { --screen-h: 330px; width: 229px; border-width: 7px; border-radius: 20px; }
-  .mobile-hold__device.is-phone { --screen-h: 212px; width: 98px; border-width: 5px; border-radius: 16px; }
-}
-.mobile-hold__note { max-width: 36ch; margin: 0; color: var(--ink); font-size: var(--t-h4); line-height: var(--lh-h4); text-wrap: balance; }
-.mobile-hold__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
-/* iPads: the note runs wider (two lines) and the buttons fit on one row */
-@media (min-width: 641px) {
-  .mobile-hold__note { max-width: 46ch; }
-  .mobile-hold__actions { max-width: none; }
-}
-.mobile-hold__actions a, .mobile-hold__actions button { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--t-small); text-decoration: none; cursor: pointer; }
-.mobile-hold__actions .mobile-hold__primary { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-.mobile-hold__foot { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-small); }
-@media (prefers-reduced-motion: reduce) { .mobile-hold__line { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .poky-wave__line { animation: none; } }

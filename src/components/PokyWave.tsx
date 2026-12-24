@@ -1,27 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { asset } from "../asset";
-import { EMAIL } from "./CopyEmail";
-import { LINKEDIN } from "./ContactMenu";
-import { RESUME } from "./Nav";
 import { PokyMark } from "./poky/PokyMark";
 import { PokyFace } from "./poky/PokyFace";
-import { DeviceScroll } from "./DeviceScroll";
 
-// phones and iPads (touch screens up to iPad Pro width) get the holding page for now
-const HOLD = "(max-width: 1100px), (pointer: coarse) and (max-width: 1400px)";
-
-export function usePhone() {
-  const [hold, setHold] = useState(() => window.matchMedia(HOLD).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(HOLD);
-    const on = () => setHold(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return hold;
-}
-
-const SIZE = 52; // Poky's size here, px (it is the main thing on this page)
+const SIZE = 52; // Poky's size here, px (PokyMark big)
 const R = SIZE / 2;
 const G = 2400; // gravity, px/s², the same as Poky's physics on the web
 type Pluck = { x: number; a: number; at: number };
@@ -56,15 +37,12 @@ function curve(w: number, h: number) {
   };
 }
 
-// Phones and iPads, until the mobile version is ready: a holding page instead of the site. Poky is the star. It
-// dribbles in along a curvy stretch of the site's dotted line, settles, does a few small dribbles, settles again, then
-// takes a big jump somewhere else on the line, bouncing out the landing, again and again. It moves with real gravity,
-// and the line gives under it like a string when it lands. Its reactions match the web: eyes on where it's going in
-// the air (the flying face when it's fast), a squash and a happy face on a big landing, blinking while it rests.
-// Under it: the note, a copyable link, the résumé, email and LinkedIn, and "Rana Ebrahim, product designer" at the
-// bottom.
-export function MobileHold() {
-  const [copied, setCopied] = useState(false);
+// Phones, under Home's headline: a playful stretch of the site's dotted line with Poky on it. Poky moves with real
+// gravity: it dribbles in, settles, does a few small dribbles, then takes a big jump somewhere else on the line and
+// bounces out the landing; the line gives under it like a string. Its faces match the web (eyes on where it's going,
+// the flying face when fast, a squash and a happy face on a big landing, blinks while it rests). Decoration only: the
+// real, tappable Poky still comes in at the end of the page.
+export function PokyWave() {
   const stage = useRef<HTMLSpanElement>(null);
   const line = useRef<SVGPathElement>(null);
   const poky = useRef<HTMLSpanElement>(null);
@@ -205,46 +183,15 @@ export function MobileHold() {
     return () => cancelAnimationFrame(raf);
   }, [size]);
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      /* clipboard blocked: the address bar still has the link */
-    }
-  };
-
   return (
-    <main className="mobile-hold">
-      <span className="mobile-hold__stage" ref={stage} aria-hidden="true">
-        <svg className="mobile-hold__line" width={size?.w ?? 0} height={size?.h ?? 0} viewBox={`0 0 ${size?.w ?? 0} ${size?.h ?? 0}`}>
-          <path ref={line} />
-        </svg>
-        <span className="mobile-hold__poky" ref={poky} data-face="happy">
-          <PokyMark big />
-          <PokyFace />
-        </span>
+    <span className="poky-wave" ref={stage} aria-hidden="true">
+      <svg className="poky-wave__line" width={size?.w ?? 0} height={size?.h ?? 0} viewBox={`0 0 ${size?.w ?? 0} ${size?.h ?? 0}`}>
+        <path ref={line} />
+      </svg>
+      <span className="poky-wave__poky" ref={poky} data-face="happy">
+        <PokyMark big />
+        <PokyFace />
       </span>
-      {/* a teaser: an iPad and a phone slowly scrolling down the Pulse case study (captured at their own widths) */}
-      <span className="mobile-hold__devices" aria-hidden="true">
-        <DeviceScroll kind="ipad" src={asset("/work/pulse-ipad.webp")} />
-        <DeviceScroll kind="phone" src={asset("/work/pulse-phone.webp")} />
-      </span>
-      <p className="mobile-hold__note">The phone version is still in the oven. For now, the full site lives on a computer.</p>
-      <div className="mobile-hold__actions">
-        <button type="button" className="mobile-hold__primary" onClick={() => void copy()}>
-          {copied ? "Link copied" : "Copy link"}
-        </button>
-        <a href={asset(RESUME)} target="_blank" rel="noreferrer">
-          Résumé
-        </a>
-        <a href={`mailto:${EMAIL}`}>Email</a>
-        <a href={LINKEDIN} target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
-      </div>
-      <footer className="mobile-hold__foot">Rana Ebrahim, product designer</footer>
-    </main>
+    </span>
   );
 }
