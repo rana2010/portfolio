@@ -1204,7 +1204,12 @@ body { font-family: var(--font-sans); }
    (--travel and --glide from WorkCard.tsx), then eases back up when the pointer leaves */
 .work-card__screen { position: absolute; top: 0; left: 0; width: 100%; height: auto; transform: translateY(0) scale(1.02); transform-origin: top center; filter: blur(2px); transition: transform 900ms var(--ease-expo), filter 450ms var(--ease-expo); }
 .work-card__frame.is-peeking .work-card__screen { transform: translateY(var(--travel)) scale(1); filter: none; transition: transform var(--glide) cubic-bezier(0.45, 0, 0.35, 1) 350ms, filter 450ms var(--ease-expo); }
-.work-card__veil { position: absolute; inset: 0; background: rgba(10, 10, 10, 0.62); transition: opacity 500ms var(--ease-expo); } /* the dark site's page colour, in both modes */
+.work-card__veil { position: absolute; inset: 0; background: rgba(10, 10, 10, 0.62); transition: opacity 500ms var(--ease-expo); } /* the dark site's page colour */
+/* light mode: the light captures under a light veil, with dark words */
+:root[data-theme="light"] .work-card__screen.is-dark, :root:not([data-theme="light"]) .work-card__screen.is-light { display: none; }
+:root[data-theme="light"] .work-card__veil { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+:root[data-theme="light"] .work-card__body { color: var(--ink); }
+:root[data-theme="light"] .work-card__meta { color: var(--body); }
 .work-card__body { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 6px; padding: clamp(20px, 2.6vw, 36px); color: #f4f4f2; transition: opacity 360ms var(--ease-expo), transform 360ms var(--ease-expo); }
 .work-card__name { font-family: var(--font-display); font-size: var(--t-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; }
 .work-card--big .work-card__name { font-size: var(--t-h2); line-height: var(--lh-h2); }
@@ -1229,6 +1234,7 @@ body { font-family: var(--font-sans); }
 @media (hover: none) {
   .work-card__screen { filter: none; transform: none; }
   .work-card__veil { background: linear-gradient(to top, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.55) 45%, rgba(10, 10, 10, 0.08) 100%); }
+  :root[data-theme="light"] .work-card__veil { background: linear-gradient(to top, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 45%, color-mix(in srgb, var(--bg) 6%, transparent) 100%); }
 }
 
 .home-hero__title {

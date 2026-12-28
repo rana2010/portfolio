@@ -6,7 +6,7 @@ export type Work = {
   name: string;
   to: string;
   description: string;
-  shot: { src: string; w: number; h: number }; // one tall capture of the case study page, from the top down
+  shot: { src: string; light: string; w: number; h: number }; // one tall capture of the case study page, from the top down, in dark and light mode
   alt: string;
 };
 
@@ -35,7 +35,9 @@ export function WorkCard({ item, big }: { item: Work; big?: boolean }) {
         onBlur={() => setPeeking(false)}
       >
         <span className={["work-card__frame", peeking && "is-peeking"].filter(Boolean).join(" ")}>
-          <img className="work-card__screen" style={glide} src={item.shot.src} width={item.shot.w} height={item.shot.h} alt={item.alt} loading="lazy" decoding="async" />
+          {/* the capture in the site's current theme; the other one is hidden, so it never loads */}
+          <img className="work-card__screen is-dark" style={glide} src={item.shot.src} width={item.shot.w} height={item.shot.h} alt={item.alt} loading="lazy" decoding="async" />
+          <img className="work-card__screen is-light" style={glide} src={item.shot.light} width={item.shot.w} height={item.shot.h} alt={item.alt} loading="lazy" decoding="async" />
           <span className="work-card__veil" aria-hidden="true" />
           <span className="work-card__body">
             <span className="work-card__name" style={{ viewTransitionName: `work-${item.key}` }}>
