@@ -11,7 +11,7 @@ export type Work = {
 };
 
 const FRAME = 10 / 16; // the card's window: height / width
-const SECONDS_PER_SCREEN = 2.2; // the glide keeps the same reading speed whatever the page's length
+const SECONDS_PER_SCREEN = 3.2; // the glide keeps the same reading speed whatever the page's length
 
 // One project on Home: a window onto the case study page. At rest its first screen sits softly blurred under a dark
 // veil, behind the project's name and one line (the same in light and dark mode). Hover it (or tab to it) and it comes
