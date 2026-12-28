@@ -16,9 +16,8 @@ const decisions = [
   },
   {
     constraint: "AI drafts were slow to fix",
-    decision: "Drafts stay editable before sending, so a quick edit is enough.",
-    tradeoff: "No global off switch: agents turn AI off chat by chat, with a confirm step, so AI stays the default.",
-    law: LAWS.control,
+    decision: "Agents skipped AI drafts because long ones took too long to fix. We kept drafts editable and let agents turn AI off per chat. Draft length is what I’d tackle next.",
+    tradeoff: "No global off switch, so AI stays the default.",
   },
   {
     constraint: "Team leads saw numbers they couldn’t act on",
@@ -235,7 +234,7 @@ export function CaseStudy() {
                   <p className="ds-dgrid__trade">
                     <b>Trade-off:</b> {d.tradeoff}
                   </p>
-                  <UxLaw law={d.law} />
+                  {"law" in d && d.law ? <UxLaw law={d.law} /> : null}
                 </div>
               </article>
             ))}
